@@ -316,6 +316,11 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
 .repl-prompt { color: #9fb4ff; font-family: "JetBrains Mono", Consolas, monospace; font-weight: 700; padding-top: 4px; }
 .repl-in { flex: 1; border: none; outline: none; background: transparent; color: #e7ecff; font-family: "JetBrains Mono", Consolas, monospace; font-size: 13.5px; resize: vertical; min-height: 22px; }
 
+/* ---------- roadmap codespaces footer ---------- */
+.rm-foot { margin-top: 6px; padding: 12px 14px; border: 1px dashed var(--accent); border-radius: 10px; background: rgba(124,92,255,.08); font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+.rm-foot a { color: var(--accent2); }
+.rm-foot code { background: #0b0f1f; padding: 1px 5px; border-radius: 5px; }
+
 </style>
   <!-- Pyodide: runs real Python in your browser -->
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
@@ -2452,7 +2457,7 @@ else:
   File "scan.py", line 31, in main
     host = record["hostname"]
 KeyError: 'hostname'          &lt;- type: KeyError, at scan.py line 31</pre>
-<p><b>Run it for real (outside this sandbox):</b> <code>python -m venv .venv</code> → activate it → <code>pip install requests</code> → <code>python scan.py</code>. When it throws, you'll read exactly this. True hands-on confidence comes from doing this loop in a real terminal — the browser can't replace it.</p>`,
+<p><b>Run it for real (outside this sandbox):</b> <code>python -m venv .venv</code> → activate it → <code>pip install requests</code> → <code>python scan.py</code>. When it throws, you'll read exactly this. For a real terminal with no setup, open this repo in <b>GitHub Codespaces</b> and do the <code>labs/</code> exercises (threads, multiprocessing, subprocess, sockets) — the one thing a browser genuinely can't do. The Roadmap has the one-click link.</p>`,
     why: `"Walk me through this error" is a staple. Reading a traceback fast — exception at the bottom, culprit in the last in-code frame — is a daily skill and an instant credibility signal.`,
     keyPoints: [
       "Last line = exception type + message. Read tracebacks bottom-up.",
@@ -7899,6 +7904,10 @@ function renderRoadmap() {
     tierEl.innerHTML = `<div class="rm-tier-head"><span>${info.emoji}</span><span class="tier-badge tier-${tier}">${tier}</span><span class="rm-tier-desc">${escapeHtml(info.desc)}</span></div><div class="rm-tier-body">${rows}</div>`;
     body.appendChild(tierEl);
   });
+  const foot = document.createElement("div");
+  foot.className = "rm-foot";
+  foot.innerHTML = '🖥️ <b>Real-OS labs</b> — OS threads, multiprocessing, subprocess and raw sockets can\'t run in any browser, so they live in a real Linux terminal: open this repo in <a href="https://codespaces.new/teamshieldops-maker/python" target="_blank" rel="noopener noreferrer">GitHub Codespaces</a> and run <code>cd labs &amp;&amp; python check.py</code> (see the <a href="https://github.com/teamshieldops-maker/python/tree/main/labs" target="_blank" rel="noopener noreferrer">labs/ folder</a>). Everything else runs right here in your browser.';
+  body.appendChild(foot);
   body.querySelectorAll(".rm-world").forEach(el => {
     if (el.dataset.unlocked === "1" && el.dataset.first) {
       el.onclick = () => { state.currentLessonId = el.dataset.first; save(); render(); closeRoadmap(); };

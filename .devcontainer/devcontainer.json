@@ -1,0 +1,11 @@
+{
+  "name": "Python Quest — Real-OS Labs",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r requirements.txt",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  },
+  "postAttachCommand": "echo '👉  Run the real-OS labs:  cd labs && python check.py'"
+}

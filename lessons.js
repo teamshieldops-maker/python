@@ -1571,7 +1571,7 @@ else:
   File "scan.py", line 31, in main
     host = record["hostname"]
 KeyError: 'hostname'          &lt;- type: KeyError, at scan.py line 31</pre>
-<p><b>Run it for real (outside this sandbox):</b> <code>python -m venv .venv</code> → activate it → <code>pip install requests</code> → <code>python scan.py</code>. When it throws, you'll read exactly this. True hands-on confidence comes from doing this loop in a real terminal — the browser can't replace it.</p>`,
+<p><b>Run it for real (outside this sandbox):</b> <code>python -m venv .venv</code> → activate it → <code>pip install requests</code> → <code>python scan.py</code>. When it throws, you'll read exactly this. For a real terminal with no setup, open this repo in <b>GitHub Codespaces</b> and do the <code>labs/</code> exercises (threads, multiprocessing, subprocess, sockets) — the one thing a browser genuinely can't do. The Roadmap has the one-click link.</p>`,
     why: `"Walk me through this error" is a staple. Reading a traceback fast — exception at the bottom, culprit in the last in-code frame — is a daily skill and an instant credibility signal.`,
     keyPoints: [
       "Last line = exception type + message. Read tracebacks bottom-up.",

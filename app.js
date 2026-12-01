@@ -922,6 +922,10 @@ function renderRoadmap() {
     tierEl.innerHTML = `<div class="rm-tier-head"><span>${info.emoji}</span><span class="tier-badge tier-${tier}">${tier}</span><span class="rm-tier-desc">${escapeHtml(info.desc)}</span></div><div class="rm-tier-body">${rows}</div>`;
     body.appendChild(tierEl);
   });
+  const foot = document.createElement("div");
+  foot.className = "rm-foot";
+  foot.innerHTML = '🖥️ <b>Real-OS labs</b> — OS threads, multiprocessing, subprocess and raw sockets can\'t run in any browser, so they live in a real Linux terminal: open this repo in <a href="https://codespaces.new/teamshieldops-maker/python" target="_blank" rel="noopener noreferrer">GitHub Codespaces</a> and run <code>cd labs &amp;&amp; python check.py</code> (see the <a href="https://github.com/teamshieldops-maker/python/tree/main/labs" target="_blank" rel="noopener noreferrer">labs/ folder</a>). Everything else runs right here in your browser.';
+  body.appendChild(foot);
   body.querySelectorAll(".rm-world").forEach(el => {
     if (el.dataset.unlocked === "1" && el.dataset.first) {
       el.onclick = () => { state.currentLessonId = el.dataset.first; save(); render(); closeRoadmap(); };
