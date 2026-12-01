@@ -741,6 +741,57 @@ function labCheckSub() {
   fb.innerHTML = `<div class="lab-summary ${ok ? "ok" : "bad"}">${ok ? "✔ Correct!" : "✘ Not quite — the answer is <b>" + escapeHtml(labSubChallenge.a) + "</b>."}</div>`;
 }
 
+/* ---------------- interview drill (timed, hint-free rule writing) ---------------- */
+let drillLesson = null, drillTimerId = null, drillStart = 0;
+function drillPool() { return LESSONS.filter(l => l.kind === "firewall" || l.kind === "l7"); }
+function drillFmt(ms) { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function startDrillTimer() {
+  drillStart = Date.now(); clearInterval(drillTimerId);
+  const el = document.getElementById("drill-timer"); if (el) el.textContent = "00:00";
+  drillTimerId = setInterval(() => { const e = document.getElementById("drill-timer"); if (e) e.textContent = drillFmt(Date.now() - drillStart); }, 1000);
+}
+function stopDrillTimer() { clearInterval(drillTimerId); }
+function pickDrill() {
+  const pool = drillPool();
+  drillLesson = pool[Math.floor(Math.random() * pool.length)];
+  const world = WORLDS.find(w => w.id === drillLesson.world);
+  document.getElementById("drill-task").innerHTML = `<b>🎯 ${escapeHtml(drillLesson.title)}</b><br>${drillLesson.task}`;
+  const tb = document.getElementById("drill-tier");
+  tb.textContent = world && world.tier ? world.tier : "";
+  tb.className = "tier-badge" + (world && world.tier ? " tier-" + world.tier : "");
+  document.getElementById("drill-fname").textContent = drillLesson.kind === "l7" ? "waf.rules" : "firewall.rules";
+  document.getElementById("drill-ed").value = drillLesson.starter || "";
+  document.getElementById("drill-out").innerHTML = "⏱️ Timer running — write the rules, then Check.";
+  startDrillTimer();
+}
+function drillRow(r) {
+  if (r.flow) return labVerdictRow(r.flow.proto.toUpperCase(), `${r.flow.src} → ${r.flow.dst}:${r.flow.port}`, r.flow.desc, r.flow.expect, r.result, r.correct);
+  const q = r.req;
+  const payload = `${q.method} ${q.path}` + (q.query ? ` ?${q.query}` : "") + (q.role ? ` · role:${q.role}` : "") + (q.token !== undefined ? ` · token:${q.token ? "present" : "none"}` : "");
+  return labVerdictRow("HTTP", payload, q.desc, q.expect, r.result, r.correct);
+}
+function drillCheck() {
+  if (!drillLesson) { pickDrill(); return; }
+  const out = document.getElementById("drill-out");
+  const text = document.getElementById("drill-ed").value;
+  const ev = drillLesson.kind === "l7"
+    ? NetEngine.evaluateL7(text, drillLesson.requests, drillLesson.defaultAction)
+    : NetEngine.evaluate(text, drillLesson.flows);
+  const elapsed = drillFmt(Date.now() - drillStart);
+  if (ev.errors.length) { out.innerHTML = `<div class="lab-err">${escapeHtml(ev.errors[0].msg)}</div>`; return; }
+  const ok = ev.results.length && ev.results.every(r => r.correct);
+  const rows = ev.results.map(drillRow).join("");
+  if (ok) { stopDrillTimer(); out.innerHTML = `<div class="lab-summary ok">✅ PASS in ${elapsed} — all ${ev.results.length} correct. 🎯</div>` + rows; }
+  else { const n = ev.results.filter(r => r.correct).length; out.innerHTML = `<div class="lab-summary bad">❌ Not yet (${elapsed}) — ${n}/${ev.results.length} correct. Keep going.</div>` + rows; }
+}
+function drillReveal() {
+  if (!drillLesson) return;
+  stopDrillTimer();
+  document.getElementById("drill-out").innerHTML = `<div class="lab-summary">Reference solution:</div><pre class="lab-sol">${escapeHtml(drillLesson.solution || drillLesson.solutionText || "")}</pre>`;
+}
+function openDrill() { if (!drillLesson) pickDrill(); document.getElementById("drill-modal").classList.add("show"); }
+function closeDrill() { stopDrillTimer(); document.getElementById("drill-modal").classList.remove("show"); }
+
 /* ---------------- roadmap / path outline ---------------- */
 function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
@@ -792,6 +843,11 @@ window.addEventListener("DOMContentLoaded", () => {
   const wire = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
   wire("roadmap-btn", openRoadmap);
   wire("roadmap-close", closeRoadmap);
+  wire("drill-btn", openDrill);
+  wire("drill-close", closeDrill);
+  wire("drill-new", pickDrill);
+  wire("drill-check", drillCheck);
+  wire("drill-reveal", drillReveal);
   wire("backup-btn", openBackup);
   wire("close-modal", closeBackup);
   wire("copy-code", copyBackup);
