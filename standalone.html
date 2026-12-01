@@ -2457,7 +2457,16 @@ else:
   File "scan.py", line 31, in main
     host = record["hostname"]
 KeyError: 'hostname'          &lt;- type: KeyError, at scan.py line 31</pre>
-<p><b>Run it for real (outside this sandbox):</b> <code>python -m venv .venv</code> → activate it → <code>pip install requests</code> → <code>python scan.py</code>. When it throws, you'll read exactly this. For a real terminal with no setup, open this repo in <b>GitHub Codespaces</b> and do the <code>labs/</code> exercises (threads, multiprocessing, subprocess, sockets) — the one thing a browser genuinely can't do. The Roadmap has the one-click link.</p>`,
+<p><b>Run it for real (outside this sandbox):</b> <code>python -m venv .venv</code> → activate it → <code>pip install requests</code> → <code>python scan.py</code>. When it throws, you'll read exactly this traceback.</p>
+<p><b>🖥️ Hands-on real-OS labs — step by step.</b> OS threads, multiprocessing, subprocess and raw sockets can't run in any browser, so do them in a free cloud Linux terminal (no setup):</p>
+<ol>
+<li>Open <a href="https://codespaces.new/teamshieldops-maker/python" target="_blank" rel="noopener noreferrer">codespaces.new/teamshieldops-maker/python</a> — or on GitHub, the green <b>Code</b> button → <b>Codespaces</b> tab → <b>Create codespace on main</b>.</li>
+<li>Wait ~1–2 min while it builds. The devcontainer auto-installs <code>cryptography</code>, <code>requests</code> and <code>pytest</code> for you.</li>
+<li>In the terminal at the bottom, run: <code>cd labs &amp;&amp; python check.py</code></li>
+<li>You should see <b>6 passed, 0 failed</b>. Also try <code>pytest -q</code> (5 tests).</li>
+<li>Read each <code>labs/lab1_threads.py</code> … <code>lab4_sockets.py</code>, then open <code>labs/TASKS.md</code> and attempt the extension challenges (the checks must still pass).</li>
+</ol>
+<p><b>No Codespaces?</b> Same thing on any machine with Python 3.11+: <code>git clone https://github.com/teamshieldops-maker/python</code> → <code>pip install -r requirements.txt</code> → <code>cd labs &amp;&amp; python check.py</code>.</p>`,
     why: `"Walk me through this error" is a staple. Reading a traceback fast — exception at the bottom, culprit in the last in-code frame — is a daily skill and an instant credibility signal.`,
     keyPoints: [
       "Last line = exception type + message. Read tracebacks bottom-up.",
@@ -2488,7 +2497,8 @@ else:
     return f"{host}:open"
 
 results = await asyncio.gather(*[probe(h) for h in hosts])</pre>
-<p>This is <b>real concurrency</b>: 500 probes that each wait 0.1s finish in ~0.1s, not 50s — the waits overlap. (Threads would also work locally, but asyncio is the modern default for I/O-bound security tooling, and it runs right here in the browser.)</p>`,
+<p>This is <b>real concurrency</b>: 500 probes that each wait 0.1s finish in ~0.1s, not 50s — the waits overlap. (Threads would also work locally, but asyncio is the modern default for I/O-bound security tooling, and it runs right here in the browser.)</p>
+<p>Want to run <b>real OS threads and multiprocessing</b> yourself? Follow the step-by-step Codespaces labs in the <b>"Read the Traceback (and run locally)"</b> lesson of this world — <code>lab1_threads.py</code> and <code>lab2_multiprocessing.py</code> are waiting for you.</p>`,
     why: `"How would you speed up a scanner hitting thousands of endpoints?" The strong answer is asyncio for I/O-bound work (overlap the waits), threads/processes only where they fit. Saying <i>why</i> asyncio shows real depth.`,
     keyPoints: [
       "async def + await; await yields so other coroutines run.",
