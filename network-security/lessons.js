@@ -7,27 +7,35 @@
    ============================================================ */
 
 const WORLDS = [
-  { id: "w1", name: "Net Foundations",   emoji: "🌐", blurb: "OSI, TCP/UDP, ports & masks — the vocabulary." },
-  { id: "w2", name: "Subnetting",        emoji: "🧮", blurb: "CIDR math: networks, broadcasts, host counts." },
-  { id: "w3", name: "Firewalls & ACLs",  emoji: "🧱", blurb: "Write rules; watch packets pass or drop live." },
-  { id: "w4", name: "Segmentation",      emoji: "🔀", blurb: "Zones, zero trust & least-privilege flows." },
-  { id: "w5", name: "Secure Protocols",  emoji: "🔐", blurb: "TLS, VPN/IPSec, DNS security, SSH." },
-  { id: "w6", name: "Threat Detection",  emoji: "🛰️", blurb: "Scans, IDS/IPS, exfiltration & response." },
-  { id: "w7", name: "Boss: Secure It",   emoji: "🏆", blurb: "Design a full, locked-down enterprise network." },
-  { id: "w8", name: "WAF & AppSec",      emoji: "🧯", blurb: "Layer-7 defense: block SQLi, XSS & path traversal live." },
-  { id: "w9", name: "API Security",      emoji: "🔑", blurb: "AuthN/Z, RBAC, JWT & the OWASP API Top 10." },
-  { id: "w10", name: "CI/CD & Supply Chain", emoji: "⚙️", blurb: "Secrets, SAST/DAST/SCA, signing & pipeline hardening." },
-  { id: "w11", name: "Advanced Networking", emoji: "🛰️", blurb: "mTLS, DDoS, cloud NSG/NACL & DNS tunneling." },
-  { id: "w12", name: "Cloud Security",   emoji: "☁️", blurb: "IAM least privilege, S3/bucket exposure, KMS & SSRF." },
-  { id: "w13", name: "Container & K8s",  emoji: "🐳", blurb: "NetworkPolicies, pod security, RBAC & admission control." },
-  { id: "w14", name: "Detection Eng",   emoji: "🚨", blurb: "SIEM, MITRE ATT&CK, Sigma, UEBA & SOAR." },
-  { id: "w15", name: "Secrets Mgmt",    emoji: "🔑", blurb: "Vaults, rotation, dynamic secrets & leak response." },
-  { id: "w16", name: "Incident Response", emoji: "🧭", blurb: "NIST lifecycle, forensics, chain of custody & metrics." },
-  { id: "w17", name: "IAM & KMS",       emoji: "🔐", blurb: "Roles, SCPs/boundaries, key rotation & key policies." },
-  { id: "w18", name: "Threat Modeling", emoji: "🧩", blurb: "STRIDE, trust boundaries, secure defaults & defense in depth." },
-  { id: "w19", name: "Web Exploitation", emoji: "🕷️", blurb: "CSRF, IDOR, open redirect, clickjacking & headers." },
-  { id: "w20", name: "Compliance",      emoji: "📋", blurb: "SOC 2, ISO 27001, GDPR, PCI DSS & governance." },
+/* tier: Foundation | Core | Advanced | Expert — drives roadmap grouping & difficulty badge. */
+  { id: "w1", name: "Net Foundations",   emoji: "🌐", tier: "Foundation", blurb: "OSI, TCP/UDP, ports & masks — the vocabulary.", prereq: "None — start here.", outcome: "Speak the language: OSI layers, TCP/UDP, ports, and masks." },
+  { id: "w2", name: "Subnetting",        emoji: "🧮", tier: "Foundation", blurb: "CIDR math: networks, broadcasts, host counts.", prereq: "World 1", outcome: "Do CIDR math: network, broadcast, host range, membership." },
+  { id: "w3", name: "Firewalls & ACLs",  emoji: "🧱", tier: "Foundation", blurb: "Write rules; watch packets pass or drop live.", prereq: "Worlds 1–2", outcome: "Write stateful firewall rules and reason about rule order." },
+  { id: "w4", name: "Segmentation",      emoji: "🔀", tier: "Core", blurb: "Zones, zero trust & least-privilege flows.", prereq: "Worlds 1–3", outcome: "Design zones and least-privilege flows; stop lateral movement." },
+  { id: "w5", name: "Secure Protocols",  emoji: "🔐", tier: "Core", blurb: "TLS, VPN/IPSec, DNS security, SSH.", prereq: "Worlds 1–3", outcome: "Choose the right secure protocol and know what each protects." },
+  { id: "w6", name: "Threat Detection",  emoji: "🛰️", tier: "Core", blurb: "Scans, IDS/IPS, exfiltration & response.", prereq: "Worlds 1–5", outcome: "Spot scans, exfiltration, and decide IDS vs IPS placement." },
+  { id: "w7", name: "Boss: Secure It",   emoji: "🏆", tier: "Core", blurb: "Design a full, locked-down enterprise network.", prereq: "Worlds 1–6", outcome: "Combine it all to lock down an enterprise network." },
+  { id: "w8", name: "WAF & AppSec",      emoji: "🧯", tier: "Advanced", blurb: "Layer-7 defense: block SQLi, XSS & path traversal live.", prereq: "Worlds 3 & 5", outcome: "Write L7 rules to block SQLi, XSS and path traversal." },
+  { id: "w9", name: "API Security",      emoji: "🔑", tier: "Advanced", blurb: "AuthN/Z, RBAC, JWT & the OWASP API Top 10.", prereq: "Worlds 5 & 8", outcome: "Enforce authN/Z, RBAC and JWT checks on APIs." },
+  { id: "w10", name: "CI/CD & Supply Chain", emoji: "⚙️", tier: "Advanced", blurb: "Secrets, SAST/DAST/SCA, signing & pipeline hardening.", prereq: "World 9", outcome: "Harden pipelines: secrets, scanning, signing, provenance." },
+  { id: "w11", name: "Advanced Networking", emoji: "🛰️", tier: "Advanced", blurb: "mTLS, DDoS, cloud NSG/NACL & DNS tunneling.", prereq: "Worlds 3–6", outcome: "Reason about mTLS, DDoS, cloud NSG/NACL and DNS tunneling." },
+  { id: "w12", name: "Cloud Security",   emoji: "☁️", tier: "Advanced", blurb: "IAM least privilege, S3/bucket exposure, KMS & SSRF.", prereq: "Worlds 4–5 & 9", outcome: "Lock down cloud: IAM, bucket exposure, KMS, SSRF." },
+  { id: "w13", name: "Container & K8s",  emoji: "🐳", tier: "Advanced", blurb: "NetworkPolicies, pod security, RBAC & admission control.", prereq: "Worlds 4 & 12", outcome: "Secure Kubernetes: NetworkPolicies, pod security, admission." },
+  { id: "w14", name: "Detection Eng",   emoji: "🚨", tier: "Advanced", blurb: "SIEM, MITRE ATT&CK, Sigma, UEBA & SOAR.", prereq: "Worlds 6 & 11", outcome: "Build detections and map them to MITRE ATT&CK." },
+  { id: "w15", name: "Secrets Mgmt",    emoji: "🔑", tier: "Advanced", blurb: "Vaults, rotation, dynamic secrets & leak response.", prereq: "Worlds 9–10", outcome: "Run secret hygiene: vaults, rotation, dynamic secrets." },
+  { id: "w16", name: "Incident Response", emoji: "🧭", tier: "Expert", blurb: "NIST lifecycle, forensics, chain of custody & metrics.", prereq: "Worlds 6 & 14", outcome: "Run the NIST IR lifecycle with sound forensics." },
+  { id: "w17", name: "IAM & KMS",       emoji: "🔐", tier: "Expert", blurb: "Roles, SCPs/boundaries, key rotation & key policies.", prereq: "Worlds 9 & 12", outcome: "Design least-privilege IAM and sound key management." },
+  { id: "w18", name: "Threat Modeling", emoji: "🧩", tier: "Expert", blurb: "STRIDE, trust boundaries, secure defaults & defense in depth.", prereq: "Worlds 8–9 & 16", outcome: "Threat-model a system with STRIDE and trust boundaries." },
+  { id: "w19", name: "Web Exploitation", emoji: "🕷️", tier: "Expert", blurb: "CSRF, IDOR, open redirect, clickjacking & headers.", prereq: "Worlds 8–9 & 18", outcome: "Find and fix CSRF, IDOR, open redirect, clickjacking." },
+  { id: "w20", name: "Compliance",      emoji: "📋", tier: "Expert", blurb: "SOC 2, ISO 27001, GDPR, PCI DSS & governance.", prereq: "Worlds 16–18", outcome: "Map controls to SOC 2, ISO 27001, GDPR and PCI DSS." },
 ];
+const TIERS = ["Foundation", "Core", "Advanced", "Expert"];
+const TIER_INFO = {
+  Foundation: { emoji: "🟢", desc: "The vocabulary and math every control rests on." },
+  Core:       { emoji: "🔵", desc: "Design and defend a real enterprise network." },
+  Advanced:   { emoji: "🟠", desc: "App, API, cloud, container and detection security." },
+  Expert:     { emoji: "🔴", desc: "Architect-level: IR, IAM, threat modeling, compliance." },
+};
 
 const LESSONS = [
   /* ================= W1: FOUNDATIONS ================= */
