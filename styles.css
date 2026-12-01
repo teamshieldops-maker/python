@@ -327,3 +327,19 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
 .lab-cta:hover { filter: brightness(1.1); }
 .lab-cta2 { background: rgba(255,255,255,0.08); color: var(--fg, #e6e6e6); border: 1px solid rgba(255,255,255,0.15); }
 .lab-cta2:hover { background: rgba(255,255,255,0.14); }
+
+/* Sidebar: per-module hands-on lab association card */
+.lab-assoc {
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(31, 157, 85, 0.08);
+  border: 1px dashed rgba(31, 157, 85, 0.5);
+}
+.lab-assoc:hover { background: rgba(31, 157, 85, 0.16); }
+.lab-assoc.ready { background: rgba(31, 157, 85, 0.18); border-style: solid; }
+.lab-assoc-head { font-size: 0.78rem; font-weight: 700; color: var(--good, #1f9d55); margin-bottom: 4px; }
+.lab-assoc-row { display: flex; flex-direction: column; gap: 2px; margin: 3px 0; }
+.lab-assoc-name { font-size: 0.78rem; }
+.lab-assoc-row code { font-size: 0.72rem; opacity: 0.85; word-break: break-all; }

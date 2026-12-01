@@ -335,6 +335,22 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
 .lab-cta2 { background: rgba(255,255,255,0.08); color: var(--fg, #e6e6e6); border: 1px solid rgba(255,255,255,0.15); }
 .lab-cta2:hover { background: rgba(255,255,255,0.14); }
 
+/* Sidebar: per-module hands-on lab association card */
+.lab-assoc {
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(31, 157, 85, 0.08);
+  border: 1px dashed rgba(31, 157, 85, 0.5);
+}
+.lab-assoc:hover { background: rgba(31, 157, 85, 0.16); }
+.lab-assoc.ready { background: rgba(31, 157, 85, 0.18); border-style: solid; }
+.lab-assoc-head { font-size: 0.78rem; font-weight: 700; color: var(--good, #1f9d55); margin-bottom: 4px; }
+.lab-assoc-row { display: flex; flex-direction: column; gap: 2px; margin: 3px 0; }
+.lab-assoc-name { font-size: 0.78rem; }
+.lab-assoc-row code { font-size: 0.72rem; opacity: 0.85; word-break: break-all; }
+
 </style>
   <!-- Pyodide: runs real Python in your browser -->
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
@@ -7419,6 +7435,32 @@ _state_json = __state__()
   return result;
 }
 
+/* Which hands-on lab(s) to do after each module (world). */
+const LABS_BY_WORLD = {
+  w22: [{ label: "Real-OS Python 🟢 (threads, subprocess, sockets)", cmd: "cd labs && python check.py" }],
+  w23: [
+    { label: "Web Exploitation 🟡 (hack a web app, then patch it)", cmd: "cd labs/web-exploit && python grade.py" },
+    { label: "Password Cracking 🟡", cmd: "cd labs/crack && python grade.py" },
+    { label: "Breaking Weak Crypto 🟠 (XOR / AES-ECB)", cmd: "cd labs/crypto-break && python grade.py" },
+  ],
+  w11: [{ label: "Log Forensics 🟠 (reconstruct an intrusion)", cmd: "cd labs/forensics && python grade.py" }],
+  w19: [{ label: "Advanced Web 🔴 (SSRF + deserialization RCE)", cmd: "cd labs/web-advanced && python grade.py" }],
+};
+
+function appendLabCard(wEl, worldId) {
+  const labs = LABS_BY_WORLD[worldId];
+  if (!labs) return;
+  const ready = worldComplete(worldId);
+  const box = document.createElement("div");
+  box.className = "lab-assoc" + (ready ? " ready" : "");
+  box.title = "Open the hands-on labs guide (Codespaces)";
+  box.innerHTML =
+    `<div class="lab-assoc-head">${ready ? "✅ Ready — do this hands-on lab next" : "🧪 Hands-on lab after this module"}</div>` +
+    labs.map(x => `<div class="lab-assoc-row"><span class="lab-assoc-name">${x.label}</span><code>${x.cmd}</code></div>`).join("");
+  box.onclick = () => { if (typeof openLabs === "function") openLabs(); };
+  wEl.appendChild(box);
+}
+
 /* ---------------- rendering: sidebar ---------------- */
 function renderSidebar() {
   const nav = document.getElementById("nav");
@@ -7460,6 +7502,7 @@ function renderSidebar() {
       wEl.appendChild(item);
     });
 
+    appendLabCard(wEl, world.id);
     nav.appendChild(wEl);
   });
 }

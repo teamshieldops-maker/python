@@ -138,6 +138,32 @@ _state_json = __state__()
   return result;
 }
 
+/* Which hands-on lab(s) to do after each module (world). */
+const LABS_BY_WORLD = {
+  w22: [{ label: "Real-OS Python 🟢 (threads, subprocess, sockets)", cmd: "cd labs && python check.py" }],
+  w23: [
+    { label: "Web Exploitation 🟡 (hack a web app, then patch it)", cmd: "cd labs/web-exploit && python grade.py" },
+    { label: "Password Cracking 🟡", cmd: "cd labs/crack && python grade.py" },
+    { label: "Breaking Weak Crypto 🟠 (XOR / AES-ECB)", cmd: "cd labs/crypto-break && python grade.py" },
+  ],
+  w11: [{ label: "Log Forensics 🟠 (reconstruct an intrusion)", cmd: "cd labs/forensics && python grade.py" }],
+  w19: [{ label: "Advanced Web 🔴 (SSRF + deserialization RCE)", cmd: "cd labs/web-advanced && python grade.py" }],
+};
+
+function appendLabCard(wEl, worldId) {
+  const labs = LABS_BY_WORLD[worldId];
+  if (!labs) return;
+  const ready = worldComplete(worldId);
+  const box = document.createElement("div");
+  box.className = "lab-assoc" + (ready ? " ready" : "");
+  box.title = "Open the hands-on labs guide (Codespaces)";
+  box.innerHTML =
+    `<div class="lab-assoc-head">${ready ? "✅ Ready — do this hands-on lab next" : "🧪 Hands-on lab after this module"}</div>` +
+    labs.map(x => `<div class="lab-assoc-row"><span class="lab-assoc-name">${x.label}</span><code>${x.cmd}</code></div>`).join("");
+  box.onclick = () => { if (typeof openLabs === "function") openLabs(); };
+  wEl.appendChild(box);
+}
+
 /* ---------------- rendering: sidebar ---------------- */
 function renderSidebar() {
   const nav = document.getElementById("nav");
@@ -179,6 +205,7 @@ function renderSidebar() {
       wEl.appendChild(item);
     });
 
+    appendLabCard(wEl, world.id);
     nav.appendChild(wEl);
   });
 }

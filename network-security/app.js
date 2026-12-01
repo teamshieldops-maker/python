@@ -118,6 +118,35 @@ function checkLesson(lesson) {
 }
 
 /* ---------------- rendering: sidebar + HUD ---------------- */
+/* Which hands-on lab(s) to do after each module (world). */
+const LABS_BY_WORLD = {
+  w1: [{ label: "Real-OS Network 🟢 (port scanner, scapy packets)", cmd: "cd net-labs && python check.py" }],
+  w3: [{ label: "Firewall 🟠 (real iptables policy)", cmd: "cd net-labs/firewall && sudo python3 grade.py" }],
+  w6: [
+    { label: "Service Enumeration 🟡 (scan + banner grab)", cmd: "cd net-labs/recon && python grade.py" },
+    { label: "Packet Capture Analysis 🟡 (creds, C2, exfil)", cmd: "cd net-labs/pcap && python grade.py" },
+  ],
+  w11: [{ label: "DNS Spoofing 🟡 (cache poisoning)", cmd: "cd net-labs/dns && python grade.py" }],
+  w21: [{ label: "ARP / Layer 2 🟠 (spoof + detect)", cmd: "cd net-labs/arp && python grade.py" }],
+  w22: [{ label: "TLS & PKI 🟠 (build a CA + real handshake)", cmd: "cd net-labs/tls-pki && python grade.py" }],
+  w23: [{ label: "BGP Hijack / RPKI 🟠", cmd: "cd net-labs/bgp && python grade.py" }],
+  w24: [{ label: "Email Auth 🟠 (SPF/DKIM/DMARC)", cmd: "cd net-labs/email-auth && python grade.py" }],
+};
+
+function appendLabCard(wEl, worldId) {
+  const labs = LABS_BY_WORLD[worldId];
+  if (!labs) return;
+  const ready = worldComplete(worldId);
+  const box = document.createElement("div");
+  box.className = "lab-assoc" + (ready ? " ready" : "");
+  box.title = "Open the hands-on labs guide (Codespaces)";
+  box.innerHTML =
+    `<div class="lab-assoc-head">${ready ? "✅ Ready — do this hands-on lab next" : "🖥 Hands-on lab after this module"}</div>` +
+    labs.map(x => `<div class="lab-assoc-row"><span class="lab-assoc-name">${x.label}</span><code>${x.cmd}</code></div>`).join("");
+  box.onclick = () => { if (typeof openCodelabs === "function") openCodelabs(); };
+  wEl.appendChild(box);
+}
+
 function renderSidebar() {
   const nav = document.getElementById("nav");
   nav.innerHTML = "";
@@ -144,6 +173,7 @@ function renderSidebar() {
       item.onclick = () => { state.currentLessonId = l.id; save(); render(); };
       wEl.appendChild(item);
     });
+    appendLabCard(wEl, world.id);
     nav.appendChild(wEl);
   });
 }
