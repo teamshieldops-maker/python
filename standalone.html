@@ -321,6 +321,20 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
 .rm-foot a { color: var(--accent2); }
 .rm-foot code { background: #0b0f1f; padding: 1px 5px; border-radius: 5px; }
 
+/* Hands-on labs modal call-to-action links */
+.lab-cta, .lab-cta2 {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  margin: 2px 0;
+}
+.lab-cta { background: var(--good, #1f9d55); color: #fff; }
+.lab-cta:hover { filter: brightness(1.1); }
+.lab-cta2 { background: rgba(255,255,255,0.08); color: var(--fg, #e6e6e6); border: 1px solid rgba(255,255,255,0.15); }
+.lab-cta2:hover { background: rgba(255,255,255,0.14); }
+
 </style>
   <!-- Pyodide: runs real Python in your browser -->
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
@@ -351,6 +365,7 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
         <div class="xp-sub"><span id="xp-into">0 / 150</span> to next level</div>
       </div>
       <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
+      <button id="labs-btn" class="mini-btn" title="Hands-on labs in GitHub Codespaces">🧪 Labs</button>
       <button id="drill-btn" class="mini-btn" title="Timed, hint-free interview drill">🎯 Drill</button>
       <button id="repl-btn" class="mini-btn" title="Interactive Python REPL / terminal">💻 REPL</button>
       <button id="play-btn" class="mini-btn" title="Open the free Python playground">🧪 Playground</button>
@@ -451,6 +466,29 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
       <div class="modal-title">🗺️ Your Learning Path <button id="roadmap-close" class="mini-btn play-x">✕ close</button></div>
       <p class="modal-text">A deliberate order from Python basics to architect-level security automation — tailored to endpoint/Intune work. Finish a tier before the next; each world lists what you'll be able to do and what to complete first.</p>
       <div id="roadmap-body" class="roadmap-body"></div>
+    </div>
+  </div>
+
+  <div id="labs-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">🧪 Hands-On Labs <button id="labs-close" class="mini-btn play-x">✕ close</button></div>
+      <div class="modal-text">
+        <p>This course teaches the concepts in your browser. The <b>labs</b> are where you do it for real — on a free cloud Linux machine with a true terminal (threads, sockets, real exploits). No install needed.</p>
+        <p><b>Step 1 — open your Codespace</b> (one click):</p>
+        <p><a class="lab-cta" href="https://codespaces.new/teamshieldops-maker/python" target="_blank" rel="noopener noreferrer">🚀 Open the labs in GitHub Codespaces</a></p>
+        <p><b>Step 2 — wait ~1–2 min</b> for it to build (it auto-installs everything), then in the terminal run once:</p>
+        <pre>pip install -r requirements.txt</pre>
+        <p><b>Step 3 — pick a room and start.</b> Each room: edit the practice file, then run its grader until it says ✅. Python-track rooms (in order):</p>
+        <pre>cd labs                 &amp;&amp; python check.py   # Real-OS Python: threads, sockets
+cd labs/web-exploit     &amp;&amp; python grade.py   # 🟡 hack a web app (6 flags), then patch it
+cd labs/crack           &amp;&amp; python grade.py   # 🟡 crack a password dump
+cd labs/crypto-break    &amp;&amp; python grade.py   # 🟠 break weak crypto (XOR, AES-ECB)
+cd labs/forensics       &amp;&amp; python grade.py   # 🟠 reconstruct an intrusion from logs
+cd labs/web-advanced    &amp;&amp; python grade.py   # 🔴 SSRF + deserialization RCE</pre>
+        <p>Networking rooms live in <code>net-labs/</code> (TLS/PKI, firewall, ARP, DNS, BGP, …). The full ordered list of all 15 rooms — and which world each one follows — is in <b>LABS.md</b> at the repo root:</p>
+        <p><a class="lab-cta2" href="https://github.com/teamshieldops-maker/python/blob/main/LABS.md" target="_blank" rel="noopener noreferrer">📖 Open LABS.md (the full lab roadmap)</a></p>
+        <p class="muted">Stuck in any room? It has a <code>solutions/</code> folder with the worked answer and a walkthrough. Each room's README names the world(s) here that teach its prerequisites.</p>
+      </div>
     </div>
   </div>
 
@@ -8136,6 +8174,8 @@ function closeDrill() { stopDrillTimer(); document.getElementById("drill-modal")
 /* ---------------- roadmap / path outline ---------------- */
 function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
+function openLabs() { document.getElementById("labs-modal").classList.add("show"); }
+function closeLabs() { document.getElementById("labs-modal").classList.remove("show"); }
 function renderRoadmap() {
   const body = document.getElementById("roadmap-body");
   body.innerHTML = "";
@@ -8199,6 +8239,9 @@ window.addEventListener("DOMContentLoaded", () => {
   // roadmap
   wire("roadmap-btn", openRoadmap);
   wire("roadmap-close", closeRoadmap);
+  // labs
+  wire("labs-btn", openLabs);
+  wire("labs-close", closeLabs);
   // REPL terminal
   wire("repl-btn", openRepl);
   wire("repl-close", closeRepl);

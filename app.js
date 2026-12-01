@@ -893,6 +893,8 @@ function closeDrill() { stopDrillTimer(); document.getElementById("drill-modal")
 /* ---------------- roadmap / path outline ---------------- */
 function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
+function openLabs() { document.getElementById("labs-modal").classList.add("show"); }
+function closeLabs() { document.getElementById("labs-modal").classList.remove("show"); }
 function renderRoadmap() {
   const body = document.getElementById("roadmap-body");
   body.innerHTML = "";
@@ -956,6 +958,9 @@ window.addEventListener("DOMContentLoaded", () => {
   // roadmap
   wire("roadmap-btn", openRoadmap);
   wire("roadmap-close", closeRoadmap);
+  // labs
+  wire("labs-btn", openLabs);
+  wire("labs-close", closeLabs);
   // REPL terminal
   wire("repl-btn", openRepl);
   wire("repl-close", closeRepl);

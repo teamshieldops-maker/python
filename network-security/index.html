@@ -25,6 +25,7 @@
         <div class="xp-sub"><span id="xp-into">0 / 200</span> to next level</div>
       </div>
       <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
+      <button id="codelabs-btn" class="mini-btn" title="Hands-on labs in GitHub Codespaces">🖥 Labs</button>
       <button id="drill-btn" class="mini-btn" title="Timed, hint-free rule-writing drill">🎯 Drill</button>
       <button id="lab-btn" class="mini-btn" title="Open the free practice lab">🧪 Lab</button>
       <button id="backup-btn" class="mini-btn" title="Sync / backup your progress">☁ sync</button>
@@ -105,6 +106,32 @@
       <div class="modal-title">🗺️ Your Learning Path <button id="roadmap-close" class="mini-btn lab-x">✕ close</button></div>
       <p class="modal-text">A deliberate order from networking fundamentals to architect-level security. Finish a tier before the next; each world shows what you'll be able to do and what to complete first.</p>
       <div id="roadmap-body" class="roadmap-body"></div>
+    </div>
+  </div>
+
+  <div id="codelabs-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">🖥 Hands-On Labs (Codespaces) <button id="codelabs-close" class="mini-btn lab-x">✕ close</button></div>
+      <div class="modal-text">
+        <p>The in-browser <b>🧪 Lab</b> button is the quick practice sandbox. These Codespaces <b>labs</b> are the real thing — a free cloud Linux box with sockets, scapy, real <code>iptables</code> and TLS, where you attack and defend for real. No install needed.</p>
+        <p><b>Step 1 — open your Codespace</b> (one click):</p>
+        <p><a class="lab-cta" href="https://codespaces.new/teamshieldops-maker/python" target="_blank" rel="noopener noreferrer">🚀 Open the labs in GitHub Codespaces</a></p>
+        <p><b>Step 2 — wait ~1–2 min</b> for it to build, then in the terminal run once:</p>
+        <pre>pip install -r requirements.txt</pre>
+        <p><b>Step 3 — pick a room and start.</b> Edit the practice file, then run its grader until it says ✅. Network-track rooms:</p>
+        <pre>cd net-labs             &amp;&amp; python check.py   # Real-OS: port scanner, scapy packets
+cd net-labs/recon       &amp;&amp; python grade.py   # service enumeration + banner grab
+cd net-labs/pcap        &amp;&amp; python grade.py   # packet-capture analysis (creds, C2, exfil)
+cd net-labs/arp         &amp;&amp; python grade.py   # ARP spoofing + detection (Layer 2)
+cd net-labs/dns         &amp;&amp; python grade.py   # DNS cache-poisoning detection
+cd net-labs/tls-pki     &amp;&amp; python grade.py   # build a CA + real TLS handshake
+cd net-labs/email-auth  &amp;&amp; python grade.py   # SPF / DKIM / DMARC
+cd net-labs/bgp         &amp;&amp; python grade.py   # BGP hijack / RPKI validation
+sudo python3 grade.py   # (inside net-labs/firewall) real iptables policy</pre>
+        <p>Python-track rooms (web exploitation, crypto, forensics) live in <code>labs/</code>. The full ordered list of all 15 rooms — and which world each follows — is in <b>LABS.md</b>:</p>
+        <p><a class="lab-cta2" href="https://github.com/teamshieldops-maker/python/blob/main/LABS.md" target="_blank" rel="noopener noreferrer">📖 Open LABS.md (the full lab roadmap)</a></p>
+        <p class="muted">Every room has a <code>solutions/</code> folder (worked answer + walkthrough), and its README names the world(s) here that teach its prerequisites.</p>
+      </div>
     </div>
   </div>
 

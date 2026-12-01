@@ -795,6 +795,8 @@ function closeDrill() { stopDrillTimer(); document.getElementById("drill-modal")
 /* ---------------- roadmap / path outline ---------------- */
 function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
+function openCodelabs() { document.getElementById("codelabs-modal").classList.add("show"); }
+function closeCodelabs() { document.getElementById("codelabs-modal").classList.remove("show"); }
 function renderRoadmap() {
   const body = document.getElementById("roadmap-body");
   body.innerHTML = "";
@@ -847,6 +849,8 @@ window.addEventListener("DOMContentLoaded", () => {
   const wire = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
   wire("roadmap-btn", openRoadmap);
   wire("roadmap-close", closeRoadmap);
+  wire("codelabs-btn", openCodelabs);
+  wire("codelabs-close", closeCodelabs);
   wire("drill-btn", openDrill);
   wire("drill-close", closeDrill);
   wire("drill-new", pickDrill);
