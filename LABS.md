@@ -37,9 +37,9 @@ Follow it top to bottom. Each lab names the quest world(s) it cashes in.
 | **Real-OS Python** (`labs/`) | ✅ built | 🟢 beginner | Implement threads / multiprocessing / subprocess / sockets | Python Quest: concurrency, secure subprocess |
 | **Real-OS Network** (`net-labs/`) | ✅ built | 🟢 beginner | Build a port scanner, craft/dissect packets (scapy), frame a TCP protocol | Network Quest: sockets, packets, protocols |
 | **Web Exploitation: Sprocket Shop** (`labs/web-exploit/`) | ✅ built | 🟡 intermediate | Capture 6 flags via SQLi, command injection, path traversal, SSTI, JWT forgery, IDOR — then patch all 6 | Python Quest *Secure Coding*; Network Quest *WAF & AppSec* |
-| **Password Cracking** (`labs/crack/`) | 🔜 next | 🟡 intermediate | Dictionary + rule attacks on leaked hashes; then salt/stretch correctly | Python Quest *crypto/hashing* |
-| **Breaking Weak Crypto** (`labs/crypto-break/`) | 🧭 planned | 🟠 advanced | Exploit ECB patterns, nonce reuse, weak token PRNG; then use AEAD properly | Python Quest *crypto* |
-| **Packet Capture Analysis** (`net-labs/pcap/`) | 🔜 next | 🟡 intermediate | Hunt credentials / a C2 beacon in a real `.pcap` with scapy/tshark | Network Quest *traffic analysis* |
+| **Password Cracking** (`labs/crack/`) | ✅ built | 🟡→🟠 intermediate/advanced | Crack a mixed-scheme dump with a rule engine, decrypt the admin vault; then build salted+stretched storage | Python Quest *crypto/hashing*, *Secure Coding* |
+| **Packet Capture Analysis** (`net-labs/pcap/`) | ✅ built | 🟡 intermediate | Hunt leaked creds, a C2 beacon, and DNS exfiltration in a real `.pcap` with scapy | Network Quest *traffic analysis* |
+| **Breaking Weak Crypto** (`labs/crypto-break/`) | 🔜 next | 🟠 advanced | Exploit ECB patterns, two-time-pad/nonce reuse, weak token PRNG; then use AEAD properly | Python Quest *crypto* |
 | **Service Enumeration** (`net-labs/recon/`) | 🧭 planned | 🟡 intermediate | `nmap` real services in Docker, banner-grab, map the attack surface | Network Quest *recon, ports* |
 | **Firewall / iptables** (`net-labs/firewall/`) | 🧭 planned | 🟠 advanced | Configure real `iptables` to pass the connectivity grader | Network Quest *firewalls* |
 | **Log Forensics / Incident** (`labs/forensics/`) | 🧭 planned | 🟠 advanced | Reconstruct an intrusion from auth/web logs; write the detection | Both quests: blue-team |

@@ -47,3 +47,21 @@ jobs:
           cd labs/web-exploit
           cp solutions/patched_app.py app/vulnerable_app.py
           python grade.py defend
+
+      - name: Password-cracking room — prove the attack (crack 5/5 + flag)
+        run: |
+          cd labs/crack
+          cp solutions/crack.py crack.py
+          python grade.py attack
+
+      - name: Password-cracking room — prove the defence (crack-resistant storage)
+        run: |
+          cd labs/crack
+          cp solutions/store.py store.py
+          python grade.py defend
+
+      - name: Packet-analysis room — prove the analysis (3/3 findings)
+        run: |
+          cd net-labs/pcap
+          cp solutions/analyze.py analyze.py
+          python grade.py

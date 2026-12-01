@@ -1,0 +1,7 @@
+# format:  user:scheme[:salt]:hexhash
+# schemes: md5, sha256, sha256salt (hash = sha256(salt+password))
+alice:md5:0571749e2ac330a7455809c6b0e7af90
+bob:sha256:a9c43be948c5cabd56ef2bacffb77cdaa5eec49dd5eb0cc4129cf3eda5f0e74c
+carol:sha256salt:x9f2a7:ae03322a0f8bd5b42e565165c6d28561c560e7e746a668d49eb87a5f39f0b2ed
+dave:sha256:323725e8eff4df0a4974d6ea8c73017aa6467d94e09382745b7a988cec0fba0a
+admin:sha256:85491c6886bdb282cfa462a5d30e3c5c22ac2ecec7574991588e61b2f92c3de5
