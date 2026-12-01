@@ -731,6 +731,82 @@ async function runPlayground() {
   out.textContent = text.trim() || "(ran successfully — no output. Add print(...) to see results.)";
 }
 
+/* ---------------- interactive Python REPL (true terminal) ---------------- */
+let replNS = null, replReady = false, replHistory = [], replHistIdx = 0;
+const REPL_WRAPPER = `
+import sys as _sys, io as _io, traceback as _tb, ast as _ast, inspect as _ins
+__rb = _io.StringIO(); __ro = _sys.stdout; _sys.stdout = __rb
+__disp_repr = ""
+try:
+    try:
+        __c = compile(__src__, "<repl>", "eval", flags=_ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        __val = eval(__c)
+        if _ins.iscoroutine(__val):
+            __val = await __val
+        if __val is not None:
+            __disp_repr = repr(__val)
+    except SyntaxError:
+        __c = compile(__src__, "<repl>", "exec", flags=_ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        __r = eval(__c)
+        if _ins.iscoroutine(__r):
+            await __r
+except BaseException:
+    _tb.print_exc(file=__rb)
+finally:
+    _sys.stdout = __ro
+__out = __rb.getvalue()
+`;
+function replPrint(text, cls) {
+  const log = document.getElementById("repl-log");
+  const div = document.createElement("div");
+  if (cls) div.className = cls;
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+async function replInit() {
+  if (replReady || !pyReady) return;
+  replNS = pyodide.toPy({});
+  await pyodide.runPythonAsync(ENV_PYTHON, { globals: replNS });
+  replReady = true;
+}
+async function replExec(src) {
+  src.split("\n").forEach((line, i) => replPrint((i === 0 ? ">>> " : "... ") + line, "repl-in"));
+  if (!pyReady) { replPrint("Python is still loading — try again in a moment.", "repl-err"); return; }
+  await replInit();
+  replNS.set("__src__", src);
+  try {
+    await pyodide.runPythonAsync(REPL_WRAPPER, { globals: replNS });
+  } catch (e) {
+    replPrint(String((e && e.message) || e), "repl-err");
+    return;
+  }
+  const out = replNS.get("__out") || "";
+  const disp = replNS.get("__disp_repr") || "";
+  if (out) {
+    const cls = out.includes("Traceback (most recent call last)") ? "repl-err" : "repl-out";
+    replPrint(out.replace(/\n$/, ""), cls);
+  }
+  if (disp) replPrint(disp, "repl-val");
+}
+function openRepl() {
+  document.getElementById("repl-modal").classList.add("show");
+  const log = document.getElementById("repl-log");
+  if (!log.childElementCount) {
+    replPrint("Python REPL — the security environment is preloaded (intune, graph, requests, falcon, aws, k8s, vault).", "repl-sys");
+    replPrint("Try:  for d in intune.list_devices(): print(d['name'], d['compliant'])", "repl-sys");
+  }
+  replInit();
+  setTimeout(() => { const i = document.getElementById("repl-in"); if (i) i.focus(); }, 50);
+}
+function closeRepl() { document.getElementById("repl-modal").classList.remove("show"); }
+async function replReset() {
+  replReady = false; replNS = null;
+  document.getElementById("repl-log").innerHTML = "";
+  replPrint("Session reset — fresh namespace, environment reloaded.", "repl-sys");
+  await replInit();
+}
+
 /* ---------------- interview drill (timed, hint-free) ---------------- */
 let drillLesson = null, drillTimerId = null, drillStart = 0;
 function drillPool() {
@@ -863,6 +939,32 @@ window.addEventListener("DOMContentLoaded", () => {
   // roadmap
   wire("roadmap-btn", openRoadmap);
   wire("roadmap-close", closeRoadmap);
+  // REPL terminal
+  wire("repl-btn", openRepl);
+  wire("repl-close", closeRepl);
+  wire("repl-clear", () => { document.getElementById("repl-log").innerHTML = ""; });
+  wire("repl-reset", replReset);
+  const replIn = document.getElementById("repl-in");
+  if (replIn) {
+    replIn.addEventListener("keydown", async (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        const src = replIn.value;
+        if (!src.trim()) return;
+        replIn.value = "";
+        replHistory.push(src); replHistIdx = replHistory.length;
+        await replExec(src);
+      } else if (e.key === "ArrowUp" && replIn.selectionStart === 0 && replHistory.length) {
+        e.preventDefault();
+        if (replHistIdx > 0) replHistIdx--;
+        replIn.value = replHistory[replHistIdx] || "";
+      } else if (e.key === "ArrowDown" && replIn.selectionStart === replIn.value.length && replHistory.length) {
+        e.preventDefault();
+        if (replHistIdx < replHistory.length - 1) { replHistIdx++; replIn.value = replHistory[replHistIdx]; }
+        else { replHistIdx = replHistory.length; replIn.value = ""; }
+      }
+    });
+  }
   // interview drill
   wire("drill-btn", openDrill);
   wire("drill-close", closeDrill);

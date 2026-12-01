@@ -35,6 +35,7 @@
       </div>
       <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
       <button id="drill-btn" class="mini-btn" title="Timed, hint-free interview drill">🎯 Drill</button>
+      <button id="repl-btn" class="mini-btn" title="Interactive Python REPL / terminal">💻 REPL</button>
       <button id="play-btn" class="mini-btn" title="Open the free Python playground">🧪 Playground</button>
       <button id="backup-btn" class="mini-btn" title="Sync / backup your progress">☁ sync</button>
       <button id="reset-progress" class="mini-btn danger" title="Reset all progress">reset</button>
@@ -86,6 +87,22 @@
       </details>
       <div class="modal-btns" style="margin-top:14px"><button id="close-modal" class="btn ghost">Close</button></div>
       <div id="backup-msg" class="backup-msg"></div>
+    </div>
+  </div>
+
+  <div id="repl-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">💻 Python REPL <button id="repl-close" class="mini-btn play-x">✕ close</button></div>
+      <p class="modal-text">A real interactive Python shell — state persists line to line, just like <code>python</code> in a terminal. The security environment (<code>intune</code>, <code>graph</code>, <code>requests</code>, <code>falcon</code> …) is preloaded. <code>await</code> works too. Enter runs; Shift+Enter adds a line; ↑/↓ recall history.</p>
+      <div id="repl-log" class="repl-log"></div>
+      <div class="repl-inputrow">
+        <span class="repl-prompt">&gt;&gt;&gt;</span>
+        <textarea id="repl-in" class="repl-in" rows="1" spellcheck="false" placeholder="type Python, press Enter…"></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="repl-clear" class="btn ghost">Clear screen</button>
+        <button id="repl-reset" class="btn ghost">Reset session</button>
+      </div>
     </div>
   </div>
 

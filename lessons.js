@@ -1532,12 +1532,12 @@ for key, grp in itertools.groupby(rows, key=lambda r: r["user"]): ...
 functools.reduce(lambda a, b: a + b, nums)     # fold a sequence
 functools.lru_cache(maxsize=None)              # memoise expensive calls
 itertools.islice(stream, 100)                  # take N from a huge/endless source</pre>
-<p><b>Scaling note:</b> for I/O-bound work at volume (hitting 10k hosts/APIs) you'd reach for <code>concurrent.futures.ThreadPoolExecutor</code> or <code>asyncio</code>. (Those spawn threads, which this browser sandbox can't — but know the pattern: submit work, collect futures, bound concurrency.)</p>`,
+<p><b>Scaling note:</b> for I/O-bound work at volume (thousands of hosts/APIs) the right tool is <code>asyncio</code> — cooperative concurrency on one thread, and it genuinely runs here (see the next two lessons). <code>concurrent.futures.ThreadPoolExecutor</code> needs OS threads (great locally, but a browser WASM sandbox can't spawn them); <code>multiprocessing</code> is for CPU-bound work. Match the tool to the bottleneck.</p>`,
     why: `"Now do it for a million rows" tests whether you stream (itertools/generators) instead of loading everything, and whether you know the concurrency options for I/O-bound scale.`,
     keyPoints: [
       "groupby needs the data sorted by the same key first.",
       "reduce folds a sequence; lru_cache memoises; islice bounds a stream.",
-      "For I/O-bound scale: ThreadPoolExecutor / asyncio (know the pattern).",
+      "I/O-bound scale: asyncio (runs here). Threads need the OS; multiprocessing is for CPU-bound.",
     ],
     references: [
       { title: "Python docs — itertools", url: "https://docs.python.org/3/library/itertools.html" },
@@ -1590,6 +1590,89 @@ else:
 `,
     hints: ["Split tb into lines; the last line is 'ErrorType: message' — split on the first ':'.", "The 'File' lines are frames; take the LAST one.", "From a File line, the number sits between 'line ' and the next ','."],
     solution: `tb = """Traceback (most recent call last):\n  File "scan.py", line 42, in <module>\n    main()\n  File "scan.py", line 31, in main\n    host = record["hostname"]\nKeyError: 'hostname'"""\n\nlines = [l.strip() for l in tb.strip().splitlines() if l.strip()]\nerror_type = lines[-1].split(":", 1)[0].strip()\nfile_frames = [l for l in lines if l.startswith("File")]\nculprit_line = int(file_frames[-1].split("line ")[1].split(",")[0])\nprint(error_type, culprit_line)`,
+  },
+  {
+    id: "q7", world: "w22", title: "Concurrency with asyncio", xp: 130,
+    story: `Scanning 500 hosts one-at-a-time is painfully slow. Because the work is I/O-bound (waiting on the network), <code>asyncio</code> lets you wait on all of them at once — on a single thread.`,
+    deepDive: `An <code>async def</code> is a coroutine; <code>await</code> yields control while it waits, so other coroutines run meanwhile. <code>asyncio.gather</code> launches many at once and collects results in order:
+<pre>async def probe(host):
+    await asyncio.sleep(0.1)          # a network round-trip
+    return f"{host}:open"
+
+results = await asyncio.gather(*[probe(h) for h in hosts])</pre>
+<p>This is <b>real concurrency</b>: 500 probes that each wait 0.1s finish in ~0.1s, not 50s — the waits overlap. (Threads would also work locally, but asyncio is the modern default for I/O-bound security tooling, and it runs right here in the browser.)</p>`,
+    why: `"How would you speed up a scanner hitting thousands of endpoints?" The strong answer is asyncio for I/O-bound work (overlap the waits), threads/processes only where they fit. Saying <i>why</i> asyncio shows real depth.`,
+    keyPoints: [
+      "async def + await; await yields so other coroutines run.",
+      "asyncio.gather(*coros) runs them concurrently, results in order.",
+      "Overlapping I/O waits is the whole win for scanners and API clients.",
+    ],
+    references: [{ title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio-task.html" }],
+    concept: `<pre>results = await asyncio.gather(*[probe(h) for h in hosts])</pre>`,
+    task: `A coroutine <code>probe(host)</code> is provided (it awaits ~0.1s then returns <code>"{host}:open"</code>). Write <code>async def scan_all(hosts)</code> that probes <b>all</b> hosts concurrently and returns a dict <code>{host: result}</code>.`,
+    starter: `import asyncio\n\nasync def probe(host):\n    await asyncio.sleep(0.1)   # simulates a network round-trip\n    return f"{host}:open"\n\n# async def scan_all(hosts): ...  run every probe concurrently, return {host: result}\n`,
+    check: `
+import asyncio, time
+if 'scan_all' not in globals():
+    _feedback = "Define async def scan_all(hosts)."
+else:
+    _hosts = ["h1", "h2", "h3", "h4", "h5", "h6"]
+    _t = time.time()
+    _r = await scan_all(_hosts)
+    _el = time.time() - _t
+    if not (isinstance(_r, dict) and len(_r) == 6 and _r.get("h1") == "h1:open"):
+        _feedback = "scan_all should return {host: result} for every host."
+    elif _el >= 0.3:
+        _feedback = f"Correct results, but it took {_el:.2f}s — that's SEQUENTIAL. Use asyncio.gather so the 6 probes overlap."
+    else:
+        _passed = True; _feedback = f"⚡ Concurrent — 6 probes (0.1s each) finished in {_el:.2f}s, not 0.6s. asyncio.gather overlapped the I/O."
+`,
+    hints: ["Build a list of coroutines: [probe(h) for h in hosts].", "await asyncio.gather(*that_list) runs them at once and returns results in order.", "zip the hosts with the results into a dict."],
+    solution: `import asyncio\n\nasync def probe(host):\n    await asyncio.sleep(0.1)\n    return f"{host}:open"\n\nasync def scan_all(hosts):\n    results = await asyncio.gather(*[probe(h) for h in hosts])\n    return dict(zip(hosts, results))`,
+  },
+  {
+    id: "q8", world: "w22", title: "Bounded Concurrency (Semaphore)", xp: 150,
+    story: `Firing 10,000 requests at once will get you rate-limited or will melt the target. Real scanners cap how many run at the same time.`,
+    deepDive: `An <code>asyncio.Semaphore(limit)</code> lets only <code>limit</code> coroutines into the critical section at once; the rest wait their turn:
+<pre>sem = asyncio.Semaphore(limit)
+async def guarded(h):
+    async with sem:          # at most 'limit' inside here at a time
+        return await probe(h)
+results = await asyncio.gather(*[guarded(h) for h in hosts])</pre>
+<p>With 6 tasks and a limit of 2, you get 3 waves — faster than sequential, but never more than 2 connections open. This is the pattern that keeps automation a good citizen.</p>`,
+    why: `"How do you stop your scanner from overwhelming the target or tripping rate limits?" Bounded concurrency with a semaphore is the expected, production-grade answer.`,
+    keyPoints: [
+      "Unbounded gather can open thousands of connections at once — bad.",
+      "asyncio.Semaphore(limit) + 'async with sem' caps simultaneous work.",
+      "Still concurrent (waves), just capped — faster than sequential, safe for the target.",
+    ],
+    references: [{ title: "Python docs — asyncio.Semaphore", url: "https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore" }],
+    concept: `<pre>sem = asyncio.Semaphore(limit)
+async def guarded(h):
+    async with sem:
+        return await probe(h)</pre>`,
+    task: `A coroutine <code>probe(host)</code> (~0.1s) is provided. Write <code>async def scan_bounded(hosts, limit)</code> that probes all hosts concurrently but with <b>at most <code>limit</code></b> running at once (use <code>asyncio.Semaphore</code>), returning a dict <code>{host: result}</code>.`,
+    starter: `import asyncio\n\nasync def probe(host):\n    await asyncio.sleep(0.1)\n    return f"{host}:open"\n\n# async def scan_bounded(hosts, limit): ...  at most 'limit' probes at a time\n`,
+    check: `
+import asyncio, time
+if 'scan_bounded' not in globals():
+    _feedback = "Define async def scan_bounded(hosts, limit)."
+else:
+    _hosts = ["h%d" % i for i in range(6)]
+    _t = time.time()
+    _r = await scan_bounded(_hosts, 2)
+    _el = time.time() - _t
+    if not (isinstance(_r, dict) and len(_r) == 6 and _r.get("h0") == "h0:open"):
+        _feedback = "scan_bounded should return {host: result} for all 6 hosts."
+    elif _el < 0.22:
+        _feedback = f"Finished in {_el:.2f}s — that's ALL at once (no cap). Gate each probe with 'async with asyncio.Semaphore(limit)'."
+    elif _el >= 0.55:
+        _feedback = f"Took {_el:.2f}s — that's sequential. gather the guarded coroutines so 'limit' run in parallel."
+    else:
+        _passed = True; _feedback = f"🏆 Bounded concurrency: 6 probes, 2 at a time, ~{_el:.2f}s. The semaphore pattern that keeps you from opening 10k connections at once."
+`,
+    hints: ["Create sem = asyncio.Semaphore(limit).", "Wrap each probe: 'async with sem: return await probe(h)'.", "gather the guarded coroutines, then zip into a dict."],
+    solution: `import asyncio\n\nasync def probe(host):\n    await asyncio.sleep(0.1)\n    return f"{host}:open"\n\nasync def scan_bounded(hosts, limit):\n    sem = asyncio.Semaphore(limit)\n    async def guarded(h):\n        async with sem:\n            return await probe(h)\n    results = await asyncio.gather(*[guarded(h) for h in hosts])\n    return dict(zip(hosts, results))`,
   },
   {
     id: "q6", world: "w22", title: "Capstone: a CLI Audit Tool", xp: 200,

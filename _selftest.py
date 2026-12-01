@@ -1,4 +1,4 @@
-import json, os, sys
+import json, os, sys, ast, inspect, asyncio
 
 here = os.path.dirname(os.path.abspath(__file__))
 env = open(os.path.join(here, "_env.py")).read()
@@ -23,9 +23,23 @@ def build(user_code, test_code):
     )
 
 def run(user_code, test_code):
+    # Mirror the app's pyodide.runPythonAsync: allow top-level await so
+    # asyncio lessons execute the same way they do in the browser.
     ns = {}
     try:
-        exec(build(user_code, test_code), ns)
+        code = compile(build(user_code, test_code), "<t>", "exec",
+                       flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    except SyntaxError as e:
+        return None, "SYNTAX: " + str(e)
+    try:
+        if code.co_flags & inspect.CO_COROUTINE:
+            async def _runner():
+                coro = eval(code, ns)
+                if inspect.iscoroutine(coro):
+                    await coro
+            asyncio.run(_runner())
+        else:
+            exec(code, ns)
     except SyntaxError as e:
         return None, "SYNTAX: " + str(e)
     return bool(ns.get("_passed")), ns.get("_feedback", "")
