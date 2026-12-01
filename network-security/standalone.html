@@ -814,6 +814,24 @@ L1 Physical     — cables, radio, bits</pre>
     solutionText: "30",
   },
 
+  {
+    id: "cap1", world: "w1", title: "Capstone: Read the 5-Tuple", xp: 150, kind: "fill",
+    story: `A laptop browses to an HTTPS site, resolving the name first. Place each piece of that exchange on the right layer, transport and port.`,
+    deepDive: `Every control you design keys off the 5-tuple and the OSI layer a protocol lives at: routing is <b>L3</b> (IP), ports are <b>L4</b>, a DNS query normally rides <b>UDP/53</b>, and HTTPS is <b>TCP/443</b>.`,
+    why: `Interviewers open with "where does X live?" — mapping routing, transport and ports correctly is the vocabulary everything else is built on.`,
+    keyPoints: ["IP routing = Layer 3; ports = Layer 4.", "DNS query = UDP/53; HTTPS = TCP/443.", "The 5-tuple (src/dst IP+port, proto) identifies a flow."],
+    references: [{ title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" }],
+    concept: `Fill the OSI layer number for IP routing, the transport for a standard DNS lookup, and the HTTPS destination port.`,
+    task: `Complete the three facts for the browse-to-HTTPS exchange.`,
+    fields: [
+      { id: "layer", label: "OSI layer NUMBER where IP routing happens", placeholder: "e.g. 2", answers: ["3", "l3", "layer 3"] },
+      { id: "dns", label: "Transport for a standard DNS query (tcp/udp)", placeholder: "tcp or udp", answers: ["udp"] },
+      { id: "https", label: "Destination port for HTTPS", placeholder: "number", answers: ["443"] },
+    ],
+    hints: [],
+    solutionText: "Layer 3 (routing) · DNS over UDP · HTTPS on 443",
+  },
+
   /* ================= W2: SUBNETTING ================= */
   {
     id: "n6", world: "w2", title: "Find the Network", xp: 80, kind: "fill",
@@ -989,6 +1007,26 @@ need 50 -> /26 gives 62 (fits), /27 gives 30 (too small)</pre>
     explanation: "A /26 has block size 64, so 10.20.30.128/26 covers .128–.191 only. .200 sits in the next block (.192–.255), so it's outside the ACL — that's the denial. Widening to /25 (.128–.255) would include it.",
     hints: ["/26 block size is 64 — where does the .128 block end?", "Which block holds .200: .128–.191 or .192–.255?"],
     solutionText: "No — .200 falls in the .192–.255 block, outside .128/26",
+  },
+
+  {
+    id: "cap2", world: "w2", title: "Capstone: Subnet the Branch", xp: 170, kind: "fill",
+    story: `A branch office is assigned <code>10.20.30.0/26</code>. Work out the whole block the way you would on an interview whiteboard.`,
+    deepDive: `A <code>/26</code> has block size 64, so the ranges step .0, .64, .128, .192. For <code>10.20.30.0/26</code>: network <code>.0</code>, broadcast <code>.63</code>, usable hosts <code>62</code> (2^6 − 2), first host <code>.1</code>, last host <code>.62</code>.`,
+    why: `"Here's a CIDR — give me the network, broadcast, and host range" is the classic subnetting drill. Doing it fast and correctly is table stakes for a network role.`,
+    keyPoints: ["/26 → block size 64; usable = 2^6 − 2 = 62.", "Network = first address; broadcast = last.", "First/last host sit just inside the boundaries."],
+    references: [{ title: "Wikipedia — CIDR", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" }],
+    concept: `For <code>10.20.30.0/26</code> compute network, broadcast, usable host count, first and last host.`,
+    task: `Fill in the five values for <code>10.20.30.0/26</code>.`,
+    fields: [
+      { id: "net", label: "Network address", placeholder: "x.x.x.x", answers: ["10.20.30.0"] },
+      { id: "bc", label: "Broadcast address", placeholder: "x.x.x.x", answers: ["10.20.30.63"] },
+      { id: "hosts", label: "Usable host count", placeholder: "number", answers: ["62"] },
+      { id: "first", label: "First usable host", placeholder: "x.x.x.x", answers: ["10.20.30.1"] },
+      { id: "last", label: "Last usable host", placeholder: "x.x.x.x", answers: ["10.20.30.62"] },
+    ],
+    hints: [],
+    solutionText: "net 10.20.30.0 · bc 10.20.30.63 · 62 hosts · .1–.62",
   },
 
   /* ================= W3: FIREWALLS & ACLS ================= */
@@ -1195,6 +1233,29 @@ allow udp internal internet 53    # DNS
     solutionText: `allow tcp internal internet 443\nallow udp internal internet 53`,
   },
 
+  {
+    id: "cap3", world: "w3", title: "Capstone: Three-Tier Policy", xp: 180, kind: "firewall",
+    story: `🏆 Write the firewall policy for a classic three-tier app: users reach web, web reaches app, app reaches db — and nothing skips a tier.`,
+    deepDive: `Default-deny plus one allow per required adjacency: <code>internet→dmz:443</code>, <code>dmz→app:8080</code>, <code>app→db:5432</code>. Everything else (internet straight to app or db, web straight to db) is denied by the default.`,
+    why: `The three-tier lockdown is the canonical firewall exercise — least-privilege, tier-by-tier, with default-deny doing the heavy lifting.`,
+    keyPoints: ["One allow per required adjacency; default-deny the rest.", "No tier-skipping (internet→db, web→db stay blocked).", "Be specific — avoid broad 'any' destinations."],
+    references: [{ title: "NIST SP 800-41r1 — Firewall policy", url: "https://csrc.nist.gov/pubs/sp/800/41/r1/final" }],
+    concept: `Allow only: internet→dmz:443, dmz→app:8080, app→db:5432. Default-deny blocks the dangerous flows.`,
+    task: `Write rules so all six flows below match their expected verdict.`,
+    starter: `# action proto src dst port — default-deny blocks the rest\n`,
+    flows: [
+      { proto: "tcp", src: "internet", dst: "dmz", port: 443, desc: "User → Web", expect: "allow" },
+      { proto: "tcp", src: "dmz", dst: "app", port: 8080, desc: "Web → App", expect: "allow" },
+      { proto: "tcp", src: "app", dst: "db", port: 5432, desc: "App → DB", expect: "allow" },
+      { proto: "tcp", src: "internet", dst: "db", port: 5432, desc: "Internet → DB (skip tiers)", expect: "deny" },
+      { proto: "tcp", src: "internet", dst: "app", port: 8080, desc: "Internet → App (skip web)", expect: "deny" },
+      { proto: "tcp", src: "dmz", dst: "db", port: 5432, desc: "Web → DB (skip app)", expect: "deny" },
+    ],
+    hints: [],
+    solution: `allow tcp internet dmz 443\nallow tcp dmz app 8080\nallow tcp app db 5432`,
+    solutionText: `allow tcp internet dmz 443\nallow tcp dmz app 8080\nallow tcp app db 5432`,
+  },
+
   /* ================= W4: SEGMENTATION ================= */
   {
     id: "n16", world: "w4", title: "Three-Tier Lockdown", xp: 150, kind: "firewall",
@@ -1342,6 +1403,30 @@ allow udp internal internet 53    # DNS
     hints: ["One allow scoped to the mgmt zone.", "allow tcp mgmt internal 22"],
     solution: `allow tcp mgmt internal 22`,
     solutionText: `allow tcp mgmt internal 22`,
+  },
+
+  {
+    id: "cap4", world: "w4", title: "Capstone: Segment with a Jump Box", xp: 190, kind: "firewall",
+    story: `🏆 Lock down a segmented network: admin only via the management jump box, controlled egress, and no lateral shortcuts.`,
+    deepDive: `Zones: internet, dmz, internal (app), db, mgmt. Allow the required flows — user→web, web→app, app→db, jump-box→app SSH, and app→internet for updates — and let default-deny stop internet→app, web→db, and internet→mgmt.`,
+    why: `Segmentation + a bastion (jump box) + egress control is exactly how you contain blast radius; designing the ruleset is a staple architecture question.`,
+    keyPoints: ["Funnel admin (SSH) only from the mgmt jump box.", "Allow deliberate egress; deny internet→mgmt and tier-skips.", "Default-deny contains lateral movement."],
+    references: [{ title: "NIST — Zero Trust Architecture (SP 800-207)", url: "https://csrc.nist.gov/pubs/sp/800/207/final" }],
+    concept: `Allow: internet→dmz:443, dmz→internal:8080, internal→db:3306, mgmt→internal:22, internal→internet:443. Deny the rest by default.`,
+    task: `Write rules so all seven flows below match their expected verdict.`,
+    starter: `# segmented policy — admin via mgmt only, default-deny the rest\n`,
+    flows: [
+      { proto: "tcp", src: "internet", dst: "dmz", port: 443, desc: "User → Web", expect: "allow" },
+      { proto: "tcp", src: "dmz", dst: "internal", port: 8080, desc: "Web → App", expect: "allow" },
+      { proto: "tcp", src: "internal", dst: "db", port: 3306, desc: "App → DB", expect: "allow" },
+      { proto: "tcp", src: "mgmt", dst: "internal", port: 22, desc: "Jump box → App SSH", expect: "allow" },
+      { proto: "tcp", src: "internal", dst: "internet", port: 443, desc: "App → Updates (egress)", expect: "allow" },
+      { proto: "tcp", src: "internet", dst: "internal", port: 8080, desc: "Internet → App direct", expect: "deny" },
+      { proto: "tcp", src: "internet", dst: "mgmt", port: 22, desc: "Internet → Jump box", expect: "deny" },
+    ],
+    hints: [],
+    solution: `allow tcp internet dmz 443\nallow tcp dmz internal 8080\nallow tcp internal db 3306\nallow tcp mgmt internal 22\nallow tcp internal internet 443`,
+    solutionText: `allow tcp internet dmz 443\nallow tcp dmz internal 8080\nallow tcp internal db 3306\nallow tcp mgmt internal 22\nallow tcp internal internet 443`,
   },
 
   /* ================= W5: SECURE PROTOCOLS ================= */
@@ -1495,6 +1580,27 @@ OpenVPN     UDP 1194  ·  WireGuard  UDP 51820  ·  HTTPS/SSL-VPN 443</pre>`,
     ],
     hints: ["IKE is 500.", "SSH 22, RDP 3389."],
     solutionText: "IKE=500, SSH=22, RDP=3389",
+  },
+
+  {
+    id: "cap5", world: "w5", title: "Capstone: Choose the Protections", xp: 180, kind: "quiz",
+    story: `🏆 Pick the right secure protocol for each job — confidentiality, remote admin, and DNS integrity — all at once.`,
+    deepDive: `Match the protection to the need: encrypted authenticated admin access (SSH or a VPN), confidentiality + integrity for web (TLS/HTTPS), and origin authentication for DNS (DNSSEC). Cleartext protocols (Telnet, FTP, HTTP, plain DNS) fail all three.`,
+    why: `"Secure these three things" is a standard design question; choosing SSH/VPN + TLS + DNSSEC (and rejecting Telnet/FTP/HTTP and internet-exposed RDP) shows you map protections to needs.`,
+    keyPoints: ["Remote admin: SSH or VPN (encrypted + authenticated).", "Web: TLS/HTTPS for confidentiality + integrity.", "DNS integrity/anti-spoofing: DNSSEC."],
+    references: [{ title: "Cloudflare — DNSSEC", url: "https://www.cloudflare.com/dns/dnssec/how-dnssec-works/" }],
+    concept: `You must secure remote admin access, public web traffic, and DNS against spoofing.`,
+    task: `You must (a) give remote admins encrypted access to internal servers, (b) protect public web traffic, and (c) stop DNS spoofing. Which set fits best?`,
+    options: [
+      "Telnet for admin, HTTP for web, plain DNS",
+      "SSH or VPN for admin, TLS/HTTPS for web, DNSSEC for DNS integrity",
+      "FTP for admin, TLS for web, DNS over UDP with no validation",
+      "RDP exposed to the internet, HTTP for web, unauthenticated DNS",
+    ],
+    answer: 1,
+    explanation: "SSH (or a VPN) gives encrypted, authenticated admin access; TLS/HTTPS protects web confidentiality and integrity; DNSSEC adds origin authentication and integrity to DNS records (anti-spoofing). Telnet/FTP/HTTP/plain DNS are cleartext, and exposing RDP directly to the internet is a well-known risk.",
+    hints: [],
+    solutionText: "SSH or VPN for admin, TLS/HTTPS for web, DNSSEC for DNS integrity",
   },
 
   /* ================= W6: THREAT DETECTION ================= */
@@ -1652,6 +1758,27 @@ allow tcp any dmz 443         # then the general service rule</pre>
     hints: ["Put the deny ABOVE the broad allow.", "deny tcp attacker dmz any\\nallow tcp any dmz 443"],
     solution: `deny tcp attacker dmz any\nallow tcp any dmz 443`,
     solutionText: `deny tcp attacker dmz any\nallow tcp any dmz 443`,
+  },
+
+  {
+    id: "cap6", world: "w6", title: "Capstone: Read the Alert Stream", xp: 180, kind: "quiz",
+    story: `🏆 Three overnight events land on your desk. Spot the exfiltration and make the right first move.`,
+    deepDive: `Large off-hours outbound transfers to an unusual external IP on a high/odd port are classic exfiltration or C2. Response order: contain first (isolate the host, block the destination) while preserving evidence, then investigate. Routine internal backups and a couple of failed logins are low signal by comparison.`,
+    why: `Triage under noise — separating true exfiltration from benign backup traffic and picking a contain-first response — is the core detection-and-response skill.`,
+    keyPoints: ["Exfil signature: big off-hours outbound to an odd external IP/port.", "Contain first (isolate + block), preserve evidence, then investigate.", "Internal backups and sparse failed logins are usually low signal."],
+    references: [{ title: "MITRE ATT&CK — Exfiltration", url: "https://attack.mitre.org/tactics/TA0010/" }],
+    concept: `Classify three events and choose the right first action.`,
+    task: `Overnight you see: (1) two failed logins then a success for one user; (2) an internal host pushing 10 GB outbound to 185.x.x.x:4444 at 3am; (3) the nightly backup copying to internal storage. Which is most likely exfiltration, and what do you do first?`,
+    options: [
+      "Event 1 — reset the user's password and close it out",
+      "Event 2 — isolate the host and block the destination, then investigate",
+      "Event 3 — it's backup traffic; just rate-limit it",
+      "None — all three are normal background noise",
+    ],
+    answer: 1,
+    explanation: "A large 3am transfer to an unusual external IP on port 4444 is textbook exfiltration/C2. The right first move is containment — isolate the host and block the destination while preserving volatile evidence — then investigate scope. The internal backup is expected, and two failed logins followed by success is weak signal on its own.",
+    hints: [],
+    solutionText: "Event 2 — isolate the host and block the destination, then investigate",
   },
 
   /* ================= W7: BOSS ================= */
@@ -1924,6 +2051,28 @@ block when body contains onerror</pre>
     solutionText: "Negative (blocklist) model; novel or obfuscated payloads can evade the signatures",
   },
 
+  {
+    id: "cap8", world: "w8", title: "Capstone: Harden the Web Edge", xp: 190, kind: "l7", defaultAction: "allow",
+    story: `🏆 One WAF ruleset to stop the big three at the edge: path traversal, SQL injection, and reflected XSS — while real traffic flows.`,
+    deepDive: `Negative-model WAF: allow by default, block the known-bad signatures. Path traversal shows <code>..</code> in the path; SQLi smuggles a <code>'</code> into the query; reflected XSS carries <code>&lt;script&gt;</code>.`,
+    why: `"Write WAF rules to block the OWASP big three" is a core AppSec exercise — and knowing it's a compensating control, not a code fix, shows maturity.`,
+    keyPoints: ["Block path contains .. (traversal).", "Block query contains ' (SQLi) and <script (XSS).", "WAF complements secure code; normalize encodings in practice."],
+    references: [{ title: "OWASP — Web Application Firewall", url: "https://owasp.org/www-community/Web_Application_Firewall" }],
+    concept: `L7 syntax: <code>action when field op value</code>. Block the traversal, SQLi and XSS signatures; default-allow the rest.`,
+    task: `Write rules so every request below gets its expected verdict.`,
+    starter: `# negative model: allow by default, block known-bad\n`,
+    requests: [
+      { method: "GET", path: "/index.html", query: "", desc: "Normal page", expect: "allow" },
+      { method: "GET", path: "/../../etc/passwd", query: "", desc: "Path traversal", expect: "block" },
+      { method: "GET", path: "/products", query: "id=1' OR '1'='1", desc: "SQL injection", expect: "block" },
+      { method: "GET", path: "/search", query: "q=<script>alert(1)</script>", desc: "Reflected XSS", expect: "block" },
+      { method: "GET", path: "/products/item-5", query: "id=5", desc: "Normal query", expect: "allow" },
+    ],
+    hints: [],
+    solution: `block when path contains ..\nblock when query contains '\nblock when query contains <script`,
+    solutionText: `block when path contains ..\nblock when query contains '\nblock when query contains <script`,
+  },
+
   /* ================= W9: API SECURITY ================= */
   {
     id: "n34", world: "w9", title: "BOLA — API #1", xp: 100, kind: "quiz",
@@ -2118,6 +2267,27 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     explanation: "Both brute force and scraping are high-volume abuse, so capping how many requests a single client (API key, user, or IP) may make in a window — and replying 429 — throttles them directly. Longer JWT expiry and TLS don't limit request volume, and more detailed error messages actually help an attacker enumerate accounts.",
     hints: ["Both attacks share one trait: very high request volume from a client.", "Which control caps how many calls a client can make in a window?"],
     solutionText: "Per-client rate limiting / throttling (by API key, user, or IP) with 429 responses",
+  },
+
+  {
+    id: "cap9", world: "w9", title: "Capstone: API Gatekeeper", xp: 190, kind: "l7", defaultAction: "allow",
+    story: `🏆 Build the API gateway policy: no token, no entry; the <code>/admin</code> area is admins-only; everything else flows.`,
+    deepDive: `Order matters (first match wins): block missing tokens first, then let admins through, then block the admin path for everyone else, and default-allow ordinary authenticated calls.`,
+    why: `AuthN then AuthZ, enforced at the edge, is the OWASP API Top-10 heart — and rule ordering is exactly what trips people up.`,
+    keyPoints: ["Block when token missing (authentication).", "Allow role eq admin before blocking the /admin path (authorization).", "First-match ordering is load-bearing."],
+    references: [{ title: "OWASP — API Security Top 10", url: "https://owasp.org/API-Security/editions/2023/en/0x11-t10/" }],
+    concept: `Rules evaluate top-down, first match wins; unmatched requests hit the default (allow).`,
+    task: `Write rules so every request below gets its expected verdict.`,
+    starter: `# authN then authZ — order matters (first match wins)\n`,
+    requests: [
+      { method: "GET", path: "/api/orders", role: "user", token: "t", desc: "Authed user reads orders", expect: "allow" },
+      { method: "GET", path: "/api/orders", role: "user", token: "", desc: "Request with no token", expect: "block" },
+      { method: "GET", path: "/api/admin/users", role: "user", token: "t", desc: "User hits admin route", expect: "block" },
+      { method: "GET", path: "/api/admin/users", role: "admin", token: "t", desc: "Admin hits admin route", expect: "allow" },
+    ],
+    hints: [],
+    solution: `block when token missing\nallow when role eq admin\nblock when path contains /admin`,
+    solutionText: `block when token missing\nallow when role eq admin\nblock when path contains /admin`,
   },
 
   /* ================= W10: CI/CD & SUPPLY CHAIN ================= */
@@ -2325,6 +2495,27 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     solutionText: "Verifiable integrity and authenticity of the build — proof of origin and that it is untampered",
   },
 
+  {
+    id: "cap10", world: "w10", title: "Capstone: Secure the Pipeline", xp: 190, kind: "quiz",
+    story: `🏆 A leaky CI/CD pipeline lands on your review. Pick the change that cuts the most risk.`,
+    deepDive: `The pipeline's worst sins: long-lived cloud <b>admin</b> keys as plaintext env vars in every job, unpinned <code>:latest</code> images, and no scanning. The high-impact fix bundles supply-chain hygiene: pin dependencies with a lockfile + integrity hashes, swap long-lived keys for short-lived scoped credentials (OIDC), pin image digests, and add SCA + secret scanning.`,
+    why: `Pipelines are prime supply-chain targets. Knowing the bundle of controls — ephemeral least-privilege creds, pinned/verified dependencies, scanning — is the expected senior answer.`,
+    keyPoints: ["Replace long-lived admin keys with short-lived scoped creds (OIDC).", "Pin dependencies (lockfile + hashes) and image digests.", "Add SCA + secret scanning to the pipeline."],
+    references: [{ title: "SLSA — Supply-chain levels", url: "https://slsa.dev/" }],
+    concept: `Choose the single change that most reduces the pipeline's risk.`,
+    task: `A build pipeline stores cloud admin keys as plaintext env vars in every job, pulls <code>:latest</code> base images, and runs no scans. Which change reduces risk the most?`,
+    options: [
+      "Add more unit tests to the build",
+      "Pin dependencies (lockfile + hashes), use short-lived scoped OIDC credentials instead of long-lived admin keys, pin image digests, and add SCA + secret scanning",
+      "Move the pipeline to a faster runner",
+      "Email the team whenever a build fails",
+    ],
+    answer: 1,
+    explanation: "The real risks are over-privileged long-lived credentials, unverified/mutable dependencies and images, and no scanning. Short-lived scoped OIDC creds shrink the blast radius, pinned dependencies/digests plus integrity hashes stop tampering/typosquatting, and SCA + secret scanning catch known-vulnerable packages and leaked secrets. Tests, faster runners and emails don't address the supply-chain exposure.",
+    hints: [],
+    solutionText: "Pin dependencies (lockfile + hashes), use short-lived scoped OIDC credentials instead of long-lived admin keys, pin image digests, and add SCA + secret scanning",
+  },
+
   /* ================= W11: ADVANCED NETWORKING ================= */
   {
     id: "n44", world: "w11", title: "Mutual TLS", xp: 100, kind: "quiz",
@@ -2482,6 +2673,27 @@ mTLS: client verifies server cert AND server verifies client cert</pre>`,
     explanation: "Thousands of unique, high-entropy subdomains under one domain, dominated by TXT records and coming from a single host, is the classic fingerprint of DNS tunneling — payload encoded into query names and answers. Ordinary browsing touches many different domains with normal names, a CDN returns A/AAAA records for a small set of hostnames, and PTR lookups resolve IPs to names — none of which produce random subdomains or a TXT flood to one domain.",
     hints: ["Why would thousands of random subdomains all belong to one domain?", "Heavy TXT records to a single domain is unusual for normal name resolution."],
     solutionText: "DNS tunneling smuggling data out as exfiltration or C2",
+  },
+
+  {
+    id: "cap11", world: "w11", title: "Capstone: Diagnose the Traffic", xp: 180, kind: "quiz",
+    story: `🏆 One host is behaving strangely with DNS. Name the technique and the control.`,
+    deepDive: `Thousands of lookups for long, high-entropy subdomains of a single external domain, with large TXT responses, is <b>DNS tunneling</b> — smuggling data/C2 over DNS, which egress firewalls often ignore. Mitigate by inspecting/limiting DNS, blocking the domain, and alerting on the pattern.`,
+    why: `DNS tunneling slips past port-based controls; recognizing the signature (entropy + volume + TXT to one domain) and the response is a sharp detection skill.`,
+    keyPoints: ["Signature: long random subdomains + heavy TXT to one domain.", "It's exfiltration/C2 over DNS, not a bandwidth problem.", "Control: DNS inspection/egress filtering + block + alert."],
+    references: [{ title: "MITRE ATT&CK — Exfiltration over DNS", url: "https://attack.mitre.org/techniques/T1048/" }],
+    concept: `Identify the technique and its best control.`,
+    task: `A single internal host makes thousands of DNS queries per minute for long, random-looking subdomains of one external domain, with large TXT responses. What is it, and the best control?`,
+    options: [
+      "A volumetric DDoS — add more bandwidth",
+      "DNS tunneling (exfiltration/C2) — inspect and rate-limit DNS, block the domain, and alert",
+      "Normal CDN behavior — ignore it",
+      "An mTLS misconfiguration — rotate the certificates",
+    ],
+    answer: 1,
+    explanation: "Long, high-entropy subdomains and heavy TXT traffic to a single domain are the hallmark of DNS tunneling — data or command-and-control smuggled inside DNS, which many egress controls wave through. The fix is DNS-layer inspection/rate-limiting, blocking the domain, and alerting — not bandwidth, and it has nothing to do with CDNs or mTLS.",
+    hints: [],
+    solutionText: "DNS tunneling (exfiltration/C2) — inspect and rate-limit DNS, block the domain, and alert",
   },
 
   /* ================= W12: CLOUD SECURITY ================= */
@@ -2714,6 +2926,27 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     explanation: "Creating a bucket is a management API call, and CloudTrail records every such call with the identity, action, timestamp, and source IP — the audit trail an investigation needs. VPC Flow Logs capture network traffic, not API actions; Route 53 is DNS; Auto Scaling manages capacity — none of them log who performed an account action.",
     hints: ["You need the actor behind an API action, not network packets.", "Which service 'trails' every management call made in the account?"],
     solutionText: "CloudTrail — the log of management API calls (who, what, when, from where)",
+  },
+
+  {
+    id: "cap12", world: "w12", title: "Capstone: Block SSRF to Metadata", xp: 190, kind: "l7", defaultAction: "allow",
+    story: `🏆 Your app fetches user-supplied URLs. Stop it from being tricked into reading the cloud metadata service — and require auth while you're at it.`,
+    deepDive: `SSRF abuses a server-side fetcher to reach internal targets, classically the metadata IP <code>169.254.169.254</code> (which hands out cloud credentials). Block any request whose URL/query references it, and reject unauthenticated calls.`,
+    why: `SSRF-to-metadata is one of the most damaging cloud attacks (it leaks IAM creds). Blocking the metadata address and validating fetch targets is the expected mitigation.`,
+    keyPoints: ["Block requests referencing 169.254.169.254 (metadata).", "Require a token; reject unauthenticated requests.", "In real apps also enforce IMDSv2 and an egress allowlist."],
+    references: [{ title: "OWASP — SSRF", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" }],
+    concept: `Block the metadata address and missing tokens; default-allow legitimate fetches.`,
+    task: `Write rules so every request below gets its expected verdict.`,
+    starter: `# block metadata SSRF + require auth; default-allow the rest\n`,
+    requests: [
+      { method: "GET", path: "/fetch", query: "url=https://example.com", token: "t", desc: "Fetch an external URL", expect: "allow" },
+      { method: "GET", path: "/fetch", query: "url=http://169.254.169.254/latest/meta-data", token: "t", desc: "SSRF to metadata", expect: "block" },
+      { method: "GET", path: "/data", query: "", token: "", desc: "Request with no token", expect: "block" },
+      { method: "GET", path: "/data", query: "", token: "t", desc: "Authed data read", expect: "allow" },
+    ],
+    hints: [],
+    solution: `block when token missing\nblock when query contains 169.254.169.254`,
+    solutionText: `block when token missing\nblock when query contains 169.254.169.254`,
   },
 
   /* ================= W13: CONTAINER & K8s SECURITY ================= */
@@ -2999,6 +3232,28 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     solutionText: "An admission controller / policy engine (Pod Security Admission, OPA/Gatekeeper, Kyverno) that rejects non-compliant pods at deploy time",
   },
 
+  {
+    id: "cap13", world: "w13", title: "Capstone: Kubernetes NetworkPolicy", xp: 190, kind: "firewall",
+    story: `🏆 Default-deny a cluster, then allow only the pod-to-pod paths the app needs — the NetworkPolicy mindset, expressed as rules.`,
+    deepDive: `Model pod tiers as zones: ingress→frontend, frontend→backend, backend→database. Everything else (frontend straight to the database, the internet straight to the database) is denied by default — exactly how a deny-by-default NetworkPolicy behaves.`,
+    why: `K8s is flat by default (any pod can reach any pod). Designing default-deny NetworkPolicies with explicit allowed paths is the core cluster-segmentation skill.`,
+    keyPoints: ["Clusters are flat by default — add default-deny.", "Allow only required pod-to-pod flows.", "Keep the database reachable only from the backend."],
+    references: [{ title: "Kubernetes — Network Policies", url: "https://kubernetes.io/docs/concepts/services-networking/network-policies/" }],
+    concept: `Allow: internet→frontend:443, frontend→backend:8080, backend→database:5432. Default-deny the rest.`,
+    task: `Write rules so all five pod flows below match their expected verdict.`,
+    starter: `# default-deny cluster — allow only required pod-to-pod paths\n`,
+    flows: [
+      { proto: "tcp", src: "internet", dst: "frontend", port: 443, desc: "Ingress → Frontend", expect: "allow" },
+      { proto: "tcp", src: "frontend", dst: "backend", port: 8080, desc: "Frontend → Backend", expect: "allow" },
+      { proto: "tcp", src: "backend", dst: "database", port: 5432, desc: "Backend → Database", expect: "allow" },
+      { proto: "tcp", src: "frontend", dst: "database", port: 5432, desc: "Frontend → DB direct", expect: "deny" },
+      { proto: "tcp", src: "internet", dst: "database", port: 5432, desc: "Internet → DB", expect: "deny" },
+    ],
+    hints: [],
+    solution: `allow tcp internet frontend 443\nallow tcp frontend backend 8080\nallow tcp backend database 5432`,
+    solutionText: `allow tcp internet frontend 443\nallow tcp frontend backend 8080\nallow tcp backend database 5432`,
+  },
+
   /* ================= W14: DETECTION ENGINEERING / SIEM ================= */
   {
     id: "n61", world: "w14", title: "What a SIEM Does", xp: 90, kind: "quiz",
@@ -3264,6 +3519,27 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     solutionText: "SOAR — playbooks that automatically enrich alerts and take response actions like isolating a host or disabling an account",
   },
 
+  {
+    id: "cap14", world: "w14", title: "Capstone: Tune the Detection", xp: 180, kind: "quiz",
+    story: `🏆 A noisy rule is drowning your analysts and missing the real hits. Fix it the right way.`,
+    deepDive: `800 alerts/day with ~798 benign is alert fatigue — analysts tune it out and true positives slip through. The fix is tuning: add threshold/correlation conditions and context enrichment so it fires on the real pattern, and map it to MITRE ATT&CK for coverage. Deleting it loses the signal; blind auto-block on a noisy rule causes outages.`,
+    why: `Detection engineering is as much about precision as coverage. Reducing false positives while preserving true positives (and mapping to ATT&CK) is the mature answer.`,
+    keyPoints: ["High FP volume → alert fatigue → missed true positives.", "Tune with thresholds/correlation/enrichment; map to ATT&CK.", "Don't blind-auto-block a noisy rule or just delete it."],
+    references: [{ title: "MITRE ATT&CK", url: "https://attack.mitre.org/" }],
+    concept: `Choose the best remediation for a noisy, low-precision rule.`,
+    task: `A new rule fires 800 times a day, ~798 benign, and analysts now ignore it — the two real hits were missed. Best fix?`,
+    options: [
+      "Delete the rule entirely",
+      "Add correlation/threshold conditions and enrichment so it fires on the real pattern, and map it to MITRE ATT&CK",
+      "Raise its severity to critical so people pay attention",
+      "Auto-block everything the rule matches",
+    ],
+    answer: 1,
+    explanation: "The problem is precision, not existence or severity. Tuning with thresholds, correlation and context enrichment cuts the false positives while keeping the true positives, and ATT&CK mapping tracks coverage. Deleting it loses the detection; raising severity worsens fatigue; auto-blocking on a mostly-benign rule would cause outages.",
+    hints: [],
+    solutionText: "Add correlation/threshold conditions and enrichment so it fires on the real pattern, and map it to MITRE ATT&CK",
+  },
+
   /* ================= W15: SECRETS MANAGEMENT ================= */
   {
     id: "n68", world: "w15", title: "Why a Vault", xp: 90, kind: "quiz",
@@ -3453,6 +3729,27 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     explanation: "Because a committed secret persists in history, forks, and clones, the cheapest fix is to block it before it ever lands: a pre-commit scanner (gitleaks/trufflehog) stops it locally, push protection catches it server-side, and .gitignore keeps env/key files out entirely. Relying on memory fails eventually, and lowercasing or putting secrets in the README still commits them.",
     hints: ["The goal is to block the secret before the commit or push succeeds.", "Combine a local scanner, a server-side gate, and ignoring env files."],
     solutionText: "Pre-commit secret scanning plus server-side push protection, with .gitignore for env/key files",
+  },
+
+  {
+    id: "cap15", world: "w15", title: "Capstone: Contain the Leak", xp: 180, kind: "quiz",
+    story: `🏆 A live cloud API key is sitting in a public repo's history. Order your response.`,
+    deepDive: `A secret pushed to a public repo is compromised the instant it lands — and git history keeps it even if you delete the file. Revoke/rotate the key immediately, audit its usage for abuse, then purge history and add pre-commit secret scanning + push protection to prevent recurrence.`,
+    why: `"A key leaked — what now?" tests whether you treat it as already-compromised and act in the right order: revoke first, investigate, then prevent.`,
+    keyPoints: ["Public = compromised now; history persists after a file delete.", "Revoke/rotate first, then audit for misuse.", "Prevent recurrence: secret scanning + push protection."],
+    references: [{ title: "GitHub — Removing sensitive data", url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" }],
+    concept: `Pick the correct, correctly-ordered response to a leaked live key.`,
+    task: `A live cloud API key is found committed in a public repo's history. Best response?`,
+    options: [
+      "Delete the file in a new commit and move on",
+      "Revoke/rotate the key immediately, audit its usage for abuse, then purge history and add pre-commit secret scanning + push protection",
+      "Make the repo private and keep using the key",
+      "Email the owner to be more careful next time",
+    ],
+    answer: 1,
+    explanation: "The key is compromised the moment it's public, and git history retains it after a file delete, so revoke/rotate first, then investigate whether it was used maliciously, then clean history and add scanning + push protection to stop it happening again. Deleting the file or flipping the repo private does not un-leak the secret.",
+    hints: [],
+    solutionText: "Revoke/rotate the key immediately, audit its usage for abuse, then purge history and add pre-commit secret scanning + push protection",
   },
 
   /* ================= W16: INCIDENT RESPONSE & FORENSICS ================= */
@@ -3689,6 +3986,27 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     solutionText: "To find the root cause and turn it into concrete improvements that feed back into preparation",
   },
 
+  {
+    id: "cap16", world: "w16", title: "Capstone: First Moves", xp: 180, kind: "quiz",
+    story: `🏆 An actively compromised server is beaconing to C2. What do you do first — and what must you not destroy?`,
+    deepDive: `NIST IR order is Preparation → Detection & Analysis → <b>Containment</b> → Eradication → Recovery → Post-Incident. First move on a live compromise: contain (isolate/segment) to stop spread, while preserving volatile evidence (memory, live connections) for analysis. Wiping or powering off immediately destroys the evidence you need.`,
+    why: `"You found an active compromise — go" checks whether you contain-before-eradicate and preserve volatile data rather than panic-wiping.`,
+    keyPoints: ["Contain (isolate) before eradicate.", "Preserve volatile evidence: RAM, connections, before shutdown.", "Follow the NIST lifecycle, don't skip to reimage."],
+    references: [{ title: "NIST SP 800-61 — Incident Handling", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" }],
+    concept: `Choose the correct first action and what to preserve.`,
+    task: `You confirm an actively compromised server beaconing to C2. What do you do FIRST, and what must you preserve?`,
+    options: [
+      "Wipe and reimage it immediately to kick the attacker out",
+      "Contain it (isolate/segment) to stop spread while preserving volatile evidence (memory, live connections)",
+      "Power it off right away to be safe",
+      "Notify the press before doing anything technical",
+    ],
+    answer: 1,
+    explanation: "The NIST lifecycle says contain before eradicate: isolate the host to stop lateral movement and C2, but capture volatile evidence (RAM, network connections, running processes) first. Immediately wiping or powering off destroys exactly the forensic data you need to scope the incident.",
+    hints: [],
+    solutionText: "Contain it (isolate/segment) to stop spread while preserving volatile evidence (memory, live connections)",
+  },
+
   /* ================= W17: IAM & KMS DEEP-DIVE ================= */
   {
     id: "n79", world: "w17", title: "Roles over Keys", xp: 100, kind: "quiz",
@@ -3882,6 +4200,27 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     explanation: "Permissions drift as roles change, so staying least-privilege means continuously right-sizing with evidence: last-accessed data shows which granted permissions were never used and Access Analyzer flags excess or external access, letting you prune on a schedule. Granting blanket admin is the opposite of least privilege, freezing policies lets creep persist, and deleting CloudTrail removes the very data you need to make these decisions.",
     hints: ["Permissions creep over time — you need evidence of what's actually used.", "Which data and tools reveal unused or never-used permissions?"],
     solutionText: "Use access analyzers and last-accessed data to find and prune unused permissions on a schedule",
+  },
+
+  {
+    id: "cap17", world: "w17", title: "Capstone: Right-Size the Access", xp: 190, kind: "quiz",
+    story: `🏆 An app with far too much power needs to be brought down to least privilege. Pick the fix.`,
+    deepDive: `An app that only needs to read one bucket but holds a long-lived <b>admin</b> key is massively over-privileged. The fix: attach an instance role granting only <code>s3:GetObject</code> on that bucket (temporary, auto-rotating credentials), remove the long-lived admin key, and cap the account with an SCP / permission boundary.`,
+    why: `Least privilege + temporary role credentials + guardrails (SCP/boundary) is the model IAM answer; rotating an over-broad key doesn't fix the over-privilege.`,
+    keyPoints: ["Grant only the specific action on the specific resource.", "Prefer instance-role temporary creds over long-lived keys.", "Cap blast radius with SCP/permission boundaries."],
+    references: [{ title: "AWS — IAM best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" }],
+    concept: `Choose the best least-privilege remediation.`,
+    task: `An app on a VM only needs to read one S3 bucket but currently uses a long-lived access key with AdministratorAccess. Best remediation?`,
+    options: [
+      "Rotate the admin key every month",
+      "Attach an instance role granting only s3:GetObject on that bucket (temporary auto-rotating creds), remove the long-lived admin key, and cap with an SCP/permission boundary",
+      "Move the admin key from a file into an environment variable",
+      "Give the app a second admin key as a backup",
+    ],
+    answer: 1,
+    explanation: "Admin access for a single bucket read is extreme over-privilege. Least privilege means granting only s3:GetObject on that one bucket, delivered as temporary auto-rotating credentials via an instance role (no long-lived key to leak), with an SCP or permission boundary as a ceiling. Rotating or relocating the admin key leaves the over-privilege intact.",
+    hints: [],
+    solutionText: "Attach an instance role granting only s3:GetObject on that bucket (temporary auto-rotating creds), remove the long-lived admin key, and cap with an SCP/permission boundary",
   },
 
   /* ================= W18: THREAT MODELING & SECURE DESIGN ================= */
@@ -4114,6 +4453,27 @@ E levation of privilege-> Authorization (least privilege)</pre>
     solutionText: "Read-only access to just that one table, and nothing more",
   },
 
+  {
+    id: "cap18", world: "w18", title: "Capstone: STRIDE the Design", xp: 190, kind: "quiz",
+    story: `🏆 Two attacks on a login/session design. Classify them in STRIDE and name the primary controls.`,
+    deepDive: `STRIDE maps threats to controls: impersonating a user is <b>Spoofing</b>, countered by strong authentication (MFA/mTLS). Tampering with a cookie to gain privileges is <b>Tampering</b> + <b>Elevation of Privilege</b>, countered by integrity-protected (signed) sessions and server-side authorization — never trusting client-set roles.`,
+    why: `Threat modeling interviews ask you to name the STRIDE category and the matching control; getting both attacks right shows systematic secure-design thinking.`,
+    keyPoints: ["Impersonation = Spoofing → strong authentication (MFA).", "Cookie tamper to elevate = Tampering + Elevation → signed sessions + server-side authZ.", "Never trust client-supplied roles/claims without verification."],
+    references: [{ title: "Microsoft — STRIDE", url: "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats" }],
+    concept: `Map each attack to STRIDE categories and the primary control.`,
+    task: `In a login + session design, an attacker (a) impersonates a user, and (b) tampers with a cookie to elevate privileges. Which STRIDE categories and primary controls?`,
+    options: [
+      "Both are Denial of Service — add rate limiting",
+      "(a) Spoofing → strong authentication (MFA); (b) Tampering/Elevation of Privilege → integrity-protected signed sessions + server-side authorization",
+      "Both are Repudiation — add logging",
+      "(a) Information Disclosure; (b) Spoofing",
+    ],
+    answer: 1,
+    explanation: "Impersonating a user is Spoofing, countered by strong authentication such as MFA. Tampering with a cookie to gain privileges is Tampering plus Elevation of Privilege, countered by signing/integrity-checking the session and enforcing authorization server-side rather than trusting a client-set role. Neither is primarily DoS, repudiation, nor information disclosure.",
+    hints: [],
+    solutionText: "(a) Spoofing → strong authentication (MFA); (b) Tampering/Elevation of Privilege → integrity-protected signed sessions + server-side authorization",
+  },
+
   /* ================= W19: WEB EXPLOITATION ================= */
   {
     id: "n90", world: "w19", title: "CSRF", xp: 100, kind: "quiz",
@@ -4344,6 +4704,28 @@ E levation of privilege-> Authorization (least privilege)</pre>
     solutionText: "HttpOnly",
   },
 
+  {
+    id: "cap19", world: "w19", title: "Capstone: Edge Hardening Rules", xp: 190, kind: "l7", defaultAction: "allow",
+    story: `🏆 Tidy up the web edge: kill a dangerous HTTP method, a reflected-XSS attempt, and an exposed source-control path.`,
+    deepDive: `Single-condition L7 rules cover a lot: disable <code>TRACE</code> (cross-site tracing), block queries carrying <code>&lt;script&gt;</code> (reflected XSS), and block access to <code>/.git</code> (leaked source/history).`,
+    why: `Dangerous methods, reflected XSS and exposed <code>.git</code> directories are bread-and-butter web findings — writing crisp edge rules for them shows practical hardening.`,
+    keyPoints: ["Disable TRACE (method eq TRACE).", "Block <script in the query (reflected XSS).", "Block /.git exposure of source and history."],
+    references: [{ title: "OWASP — Testing for HTTP methods", url: "https://owasp.org/www-project-web-security-testing-guide/" }],
+    concept: `Block the dangerous method, the XSS signature, and the source-exposure path; default-allow the rest.`,
+    task: `Write rules so every request below gets its expected verdict.`,
+    starter: `# harden the edge; default-allow the legit traffic\n`,
+    requests: [
+      { method: "GET", path: "/home", query: "", desc: "Normal page", expect: "allow" },
+      { method: "TRACE", path: "/", query: "", desc: "Dangerous TRACE method", expect: "block" },
+      { method: "GET", path: "/search", query: "q=<script>alert(1)</script>", desc: "Reflected XSS", expect: "block" },
+      { method: "GET", path: "/.git/config", query: "", desc: "Exposed source control", expect: "block" },
+      { method: "GET", path: "/products", query: "id=9", desc: "Normal query", expect: "allow" },
+    ],
+    hints: [],
+    solution: `block when method eq TRACE\nblock when query contains <script\nblock when path contains /.git`,
+    solutionText: `block when method eq TRACE\nblock when query contains <script\nblock when path contains /.git`,
+  },
+
   /* ================= W20: COMPLIANCE & GOVERNANCE ================= */
   {
     id: "n96", world: "w20", title: "SOC 2", xp: 100, kind: "quiz",
@@ -4567,6 +4949,26 @@ E levation of privilege-> Authorization (least privilege)</pre>
     explanation: "Separation of duties splits a sensitive process so the person performing an action isn't the one who approves it — the code author needs a different reviewer and a protected pipeline to deploy — which prevents fraud and catches errors. Faster servers, budget alerts, and DNS fixes address speed, cost, and resolution, not who is allowed to approve what.",
     hints: ["The goal is that performing and approving are done by different people.", "Which named governance control splits a sensitive process in two?"],
     solutionText: "Separation of duties — split the process so no single person both performs and approves a sensitive action",
+  },
+  {
+    id: "cap20", world: "w20", title: "Capstone: Map the Controls", xp: 190, kind: "quiz",
+    story: `🏆 One scenario touches GDPR and PCI DSS at once. Name every obligation that actually applies.`,
+    deepDive: `GDPR protects EU data subjects regardless of where your company is based — you must honor the erasure right and notify the supervisory authority within <b>72 hours</b> of a breach. PCI DSS applies wherever you handle card data; the smartest move is to shrink scope by tokenizing the PAN and segmenting the cardholder-data environment. SOC 2 is an attestation, not a substitute for either.`,
+    why: `Architects must map a situation to the right frameworks and concrete duties. Knowing GDPR's reach + 72h rule and PCI scope reduction is exactly that governance literacy.`,
+    keyPoints: ["GDPR applies to EU data subjects regardless of HQ; 72h breach notice + erasure rights.", "PCI DSS: reduce scope — tokenize PAN, segment the CDE.", "SOC 2 is an independent attestation, not a replacement for GDPR/PCI."],
+    references: [{ title: "GDPR — Breach notification (Art. 33)", url: "https://gdpr-info.eu/art-33-gdpr/" }],
+    concept: `Identify which obligations apply when EU PII and card data are both in play during a breach + erasure request.`,
+    task: `You store EU customer PII and process card payments. A customer requests erasure the same week you detect a breach. Which obligations apply?`,
+    options: [
+      "PCI DSS only — GDPR doesn't apply outside the EU",
+      "Honor the GDPR erasure right and notify the supervisory authority within 72h of the breach; reduce PCI scope by tokenizing PAN and segmenting the cardholder-data environment",
+      "Ignore the erasure request while an incident is active",
+      "SOC 2 covers everything — no further action needed",
+    ],
+    answer: 1,
+    explanation: "GDPR applies to EU data subjects no matter where the company is headquartered, so you must act on the erasure request and notify the supervisory authority within 72 hours of the breach. PCI DSS applies to the card data, and the smart play is reducing scope by tokenizing the PAN and segmenting the cardholder-data environment. SOC 2 is an attestation of controls, not a substitute for these legal and contractual duties.",
+    hints: [],
+    solutionText: "Honor the GDPR erasure right and notify the supervisory authority within 72h of the breach; reduce PCI scope by tokenizing PAN and segmenting the cardholder-data environment",
   },
 ];
 
