@@ -39,10 +39,10 @@ Follow it top to bottom. Each lab names the quest world(s) it cashes in.
 | **Web Exploitation: Sprocket Shop** (`labs/web-exploit/`) | ✅ built | 🟡 intermediate | Capture 6 flags via SQLi, command injection, path traversal, SSTI, JWT forgery, IDOR — then patch all 6 | Python Quest *Secure Coding*; Network Quest *WAF & AppSec* |
 | **Password Cracking** (`labs/crack/`) | ✅ built | 🟡→🟠 intermediate/advanced | Crack a mixed-scheme dump with a rule engine, decrypt the admin vault; then build salted+stretched storage | Python Quest *crypto/hashing*, *Secure Coding* |
 | **Packet Capture Analysis** (`net-labs/pcap/`) | ✅ built | 🟡 intermediate | Hunt leaked creds, a C2 beacon, and DNS exfiltration in a real `.pcap` with scapy | Network Quest *traffic analysis* |
-| **Breaking Weak Crypto** (`labs/crypto-break/`) | 🔜 next | 🟠 advanced | Exploit ECB patterns, two-time-pad/nonce reuse, weak token PRNG; then use AEAD properly | Python Quest *crypto* |
+| **Breaking Weak Crypto** (`labs/crypto-break/`) | ✅ built | 🟠 advanced | Recover a two-time-pad message (keystream reuse) and byte-at-a-time decrypt an AES-ECB secret; then use AEAD | Python Quest *Secure Coding* (XOR & ECB lessons) |
+| **Log Forensics / Incident** (`labs/forensics/`) | ✅ built | 🟠 advanced | Reconstruct an SSH brute-force → compromise → exfiltration from real logs | Python Quest *Regex on Logs*, *Log Analytics*, *Incident Response* |
 | **Service Enumeration** (`net-labs/recon/`) | 🧭 planned | 🟡 intermediate | `nmap` real services in Docker, banner-grab, map the attack surface | Network Quest *recon, ports* |
 | **Firewall / iptables** (`net-labs/firewall/`) | 🧭 planned | 🟠 advanced | Configure real `iptables` to pass the connectivity grader | Network Quest *firewalls* |
-| **Log Forensics / Incident** (`labs/forensics/`) | 🧭 planned | 🟠 advanced | Reconstruct an intrusion from auth/web logs; write the detection | Both quests: blue-team |
 | **Advanced Web: SSRF / deserialization** (`labs/web-advanced/`) | 🧭 planned | 🔴 expert | SSRF to internal metadata, unsafe deserialization RCE; then mitigate | Network Quest *AppSec* |
 
 **Legend:** ✅ built & CI-verified · 🔜 building next · 🧭 planned.

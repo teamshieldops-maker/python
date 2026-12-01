@@ -1,0 +1,20 @@
+Nov 13 08:45:02 web01 sshd[980]: Accepted password for deploy from 10.0.0.5 port 50110 ssh2
+Nov 13 08:50:14 web01 sshd[990]: Failed password for root from 198.51.100.9 port 22013 ssh2
+Nov 13 08:51:40 web01 sshd[992]: Failed password for root from 198.51.100.9 port 22019 ssh2
+Nov 13 09:12:33 web01 sshd[1044]: Failed password for webadmin from 203.0.113.37 port 40001 ssh2
+Nov 13 09:12:35 web01 sshd[1045]: Failed password for webadmin from 203.0.113.37 port 40003 ssh2
+Nov 13 09:12:37 web01 sshd[1046]: Failed password for webadmin from 203.0.113.37 port 40005 ssh2
+Nov 13 09:12:39 web01 sshd[1047]: Failed password for webadmin from 203.0.113.37 port 40007 ssh2
+Nov 13 09:12:41 web01 sshd[1048]: Failed password for webadmin from 203.0.113.37 port 40009 ssh2
+Nov 13 09:12:43 web01 sshd[1049]: Failed password for webadmin from 203.0.113.37 port 40011 ssh2
+Nov 13 09:12:45 web01 sshd[1050]: Failed password for webadmin from 203.0.113.37 port 40013 ssh2
+Nov 13 09:12:47 web01 sshd[1051]: Failed password for webadmin from 203.0.113.37 port 40015 ssh2
+Nov 13 09:13:01 web01 sshd[1052]: Failed password for admin from 203.0.113.37 port 40017 ssh2
+Nov 13 09:13:03 web01 sshd[1053]: Failed password for webadmin from 203.0.113.37 port 40019 ssh2
+Nov 13 09:13:05 web01 sshd[1054]: Failed password for webadmin from 203.0.113.37 port 40021 ssh2
+Nov 13 09:13:07 web01 sshd[1055]: Failed password for webadmin from 203.0.113.37 port 40023 ssh2
+Nov 13 09:14:59 web01 sshd[1098]: Failed password for invalid user oracle from 192.0.2.4 port 51002 ssh2
+Nov 13 09:15:02 web01 sshd[1099]: Accepted password for webadmin from 203.0.113.37 port 40099 ssh2
+Nov 13 09:15:10 web01 sudo:  webadmin : TTY=pts/0 ; PWD=/home/webadmin ; USER=root ; COMMAND=/bin/bash
+Nov 13 09:16:00 web01 sshd[1110]: Accepted password for deploy from 10.0.0.6 port 50240 ssh2
+Nov 13 09:20:44 web01 sshd[1140]: Failed password for root from 198.51.100.9 port 22044 ssh2

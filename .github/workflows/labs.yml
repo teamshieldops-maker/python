@@ -65,3 +65,15 @@ jobs:
           cd net-labs/pcap
           cp solutions/analyze.py analyze.py
           python grade.py
+
+      - name: Crypto-break room — prove the breaks (2/2 flags)
+        run: |
+          cd labs/crypto-break
+          cp solutions/break.py break.py
+          python grade.py
+
+      - name: Forensics room — prove the investigation (3/3 findings)
+        run: |
+          cd labs/forensics
+          cp solutions/investigate.py investigate.py
+          python grade.py

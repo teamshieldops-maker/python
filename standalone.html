@@ -3070,6 +3070,65 @@ else:
     solution: `from cryptography.fernet import Fernet, InvalidToken\n\nkey = Fernet.generate_key()\nf = Fernet(key)\ntoken = f.encrypt(b"api-key-12345")\ndecrypted = f.decrypt(token).decode()\n\ntamper_blocked = False\ntry:\n    Fernet(Fernet.generate_key()).decrypt(token)\nexcept InvalidToken:\n    tamper_blocked = True\nprint(decrypted, tamper_blocked)`,
   },
   {
+    id: "s11", world: "w23", title: "XOR & the Two-Time Pad", xp: 140,
+    story: `A stream cipher XORs your data with a secret keystream. Reuse the same keystream for two messages and the secrecy collapses — XOR the two ciphertexts and the key cancels out. This is a real break (WEP, the Venona cables, reused nonces).`,
+    deepDive: `XOR is its own inverse: <code>a ^ b ^ b == a</code>. Encrypt by XORing plaintext with a keystream: <code>c = m ^ ks</code>. Decrypt with the same key: <code>m = c ^ ks</code>.
+<pre>c1 = m1 ^ ks
+c2 = m2 ^ ks
+c1 ^ c2 = (m1 ^ ks) ^ (m2 ^ ks) = m1 ^ m2    # the keystream CANCELS</pre>
+<p>So two ciphertexts under the <b>same</b> keystream leak <code>m1 ^ m2</code> — no key needed. If you know (or guess) one plaintext, you instantly recover the other: <code>m2 = (c1 ^ c2) ^ m1</code>. The fix: never reuse a keystream/nonce — one key(stream) per message.</p>`,
+    why: `"Why is nonce/keystream reuse catastrophic?" — because XOR cancels the key and exposes the plaintexts' XOR. Showing the two-ciphertext attack in three lines is a strong signal.`,
+    keyPoints: [
+      "XOR is self-inverse: a ^ b ^ b == a.",
+      "Same keystream twice -> c1 ^ c2 == m1 ^ m2 (key cancels).",
+      "Know one plaintext -> recover the other. Never reuse a keystream/nonce.",
+    ],
+    references: [{ title: "Wikipedia — Stream cipher attacks (key reuse)", url: "https://en.wikipedia.org/wiki/Stream_cipher_attacks" }],
+    concept: `<pre>c1 = xor(m1, ks); c2 = xor(m2, ks)
+xor(c1, c2) == xor(m1, m2)   # keystream cancelled</pre>`,
+    task: `A buggy cipher reuses <code>keystream</code> for both messages. Produce <code>c1</code> and <code>c2</code> (XOR each message with the keystream). Set <code>leak</code> True if <code>xor(c1,c2) == xor(m1,m2)</code>. Then, knowing <code>m1</code>, recover the other plaintext into <code>recovered</code> (must equal <code>m2</code>).`,
+    starter: `m1 = b"attack at dawn!!"\nm2 = b"retreat at noon!"\nkeystream = bytes(range(16))   # BUG: reused for both messages\n\ndef xor(a, b):\n    return bytes(x ^ y for x, y in zip(a, b))\n\n# c1 = ? ; c2 = ? ; leak = ? ; recovered = ?\n`,
+    check: `
+if any(k not in globals() for k in ('c1','c2','leak','recovered')):
+    _feedback = "Create c1, c2, leak and recovered."
+elif leak is True and recovered == m2:
+    _passed = True; _feedback = "🔓 Keystream reuse broken: XORing the two ciphertexts cancels the key, and one known plaintext reveals the other. Never reuse a keystream/nonce."
+else:
+    _feedback = f"Expected leak True and recovered == m2. Got leak={globals().get('leak')!r}, recovered={globals().get('recovered')!r}."
+`,
+    hints: ["c1 = xor(m1, keystream); c2 = xor(m2, keystream).", "leak = xor(c1, c2) == xor(m1, m2).", "recovered = xor(xor(c1, c2), m1)."],
+    solution: `m1 = b"attack at dawn!!"\nm2 = b"retreat at noon!"\nkeystream = bytes(range(16))\n\ndef xor(a, b):\n    return bytes(x ^ y for x, y in zip(a, b))\n\nc1 = xor(m1, keystream)\nc2 = xor(m2, keystream)\nleak = xor(c1, c2) == xor(m1, m2)\nrecovered = xor(xor(c1, c2), m1)\nprint(leak, recovered)`,
+  },
+  {
+    id: "s12", world: "w23", title: "Why ECB Leaks (use AEAD)", xp: 150, requires: ["cryptography"],
+    story: `AES is strong, but the MODE matters. ECB encrypts each 16-byte block independently, so identical plaintext blocks become identical ciphertext blocks — structure leaks straight through (the famous "ECB penguin"). You can detect ECB just by spotting repeated blocks.`,
+    deepDive: `ECB (Electronic Codebook) has no diffusion between blocks: <code>same block in -> same block out</code>. So a message with repeating 16-byte blocks produces repeating ciphertext blocks — an attacker sees the pattern and can even cut-and-paste blocks.
+<pre>blocks = [ct[i:i+16] for i in range(0, len(ct), 16)]
+leaking = len(blocks) != len(set(blocks))   # any duplicates?</pre>
+<p>The fix is an <b>authenticated</b> mode with a unique nonce per message — AES-GCM (or Fernet, which wraps AES-CBC+HMAC). Those add diffusion and integrity, so identical plaintext blocks don't reveal themselves and tampering is caught. Rule: never ECB; prefer AEAD (AES-GCM).</p>`,
+    why: `"What's wrong with AES-ECB?" — it leaks plaintext structure because identical blocks map to identical ciphertext. The answer and a 2-line detector show real crypto judgement.`,
+    keyPoints: [
+      "ECB encrypts each block independently -> identical blocks leak.",
+      "Detect ECB by repeated 16-byte ciphertext blocks.",
+      "Use AEAD (AES-GCM) with a unique nonce; never ECB.",
+    ],
+    references: [{ title: "NIST SP 800-38A — block cipher modes", url: "https://csrc.nist.gov/pubs/sp/800/38/a/final" }],
+    concept: `<pre>blocks = [ct[i:i+16] for i in range(0,len(ct),16)]
+ecb = len(blocks) != len(set(blocks))   # duplicates -> ECB</pre>`,
+    task: `A system encrypted <code>plaintext</code> (four identical 16-byte blocks) with AES-<b>ECB</b> into <code>ciphertext</code>. Split the ciphertext into 16-byte blocks, set <code>ecb_detected</code> True if any block repeats, and set <code>unique_blocks</code> to the number of distinct blocks.`,
+    starter: `import os\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\n\nkey = os.urandom(16)\nplaintext = b"SENSITIVE_BLOCK_" * 4   # four identical 16-byte blocks\nenc = Cipher(algorithms.AES(key), modes.ECB()).encryptor()\nciphertext = enc.update(plaintext) + enc.finalize()\n\n# blocks = ? ; ecb_detected = ? ; unique_blocks = ?\n`,
+    check: `
+if 'ecb_detected' not in globals() or 'unique_blocks' not in globals():
+    _feedback = "Create ecb_detected and unique_blocks."
+elif ecb_detected is True and unique_blocks == 1:
+    _passed = True; _feedback = "🔍 ECB exposed: four identical plaintext blocks became ONE repeated ciphertext block. Use AES-GCM (AEAD), never ECB."
+else:
+    _feedback = f"Expected ecb_detected True and unique_blocks 1. Got ecb_detected={globals().get('ecb_detected')!r}, unique_blocks={globals().get('unique_blocks')!r}."
+`,
+    hints: ["blocks = [ciphertext[i:i+16] for i in range(0, len(ciphertext), 16)].", "ecb_detected = len(blocks) != len(set(blocks)).", "unique_blocks = len(set(blocks))  # all four are identical, so 1."],
+    solution: `import os\nfrom cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes\n\nkey = os.urandom(16)\nplaintext = b"SENSITIVE_BLOCK_" * 4\nenc = Cipher(algorithms.AES(key), modes.ECB()).encryptor()\nciphertext = enc.update(plaintext) + enc.finalize()\n\nblocks = [ciphertext[i:i+16] for i in range(0, len(ciphertext), 16)]\necb_detected = len(blocks) != len(set(blocks))\nunique_blocks = len(set(blocks))\nprint(ecb_detected, unique_blocks)`,
+  },
+  {
     id: "s7", world: "w23", title: "Capstone: Secure Ingest", xp: 200,
     story: `No hints. Build the intake for an untrusted job request, applying every secure-coding habit from this world at once.`,
     deepDive: `A realistic secure pipeline: parse untrusted input safely, validate it, contain any path, and mint an unguessable id. Reject anything that doesn't pass.`,
