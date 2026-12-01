@@ -255,6 +255,11 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: #081020; 
 .drill-task code { background: #0b1630; padding: 1px 5px; border-radius: 5px; }
 .lab-sol { background: #0b1630; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; white-space: pre-wrap; margin: 6px 0 0; }
 
+/* ---------- roadmap codespaces footer ---------- */
+.rm-foot { margin-top: 6px; padding: 12px 14px; border: 1px dashed var(--accent); border-radius: 10px; background: rgba(47,143,255,.08); font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+.rm-foot a { color: var(--accent2); }
+.rm-foot code { background: #0b1630; padding: 1px 5px; border-radius: 5px; }
+
 </style>
 </head>
 <body>
@@ -5830,6 +5835,10 @@ function renderRoadmap() {
     tierEl.innerHTML = `<div class="rm-tier-head"><span>${info.emoji}</span><span class="tier-badge tier-${tier}">${tier}</span><span class="rm-tier-desc">${escapeHtml(info.desc)}</span></div><div class="rm-tier-body">${rows}</div>`;
     body.appendChild(tierEl);
   });
+  const foot = document.createElement("div");
+  foot.className = "rm-foot";
+  foot.innerHTML = '🛰️ <b>Real networking labs</b> — sockets, threads and packet crafting (scapy) can\'t run in a browser, so they live in a real Linux terminal: open this repo in <a href="https://codespaces.new/teamshieldops-maker/python" target="_blank" rel="noopener noreferrer">GitHub Codespaces</a> and run <code>cd net-labs &amp;&amp; python check.py</code> (see the <a href="https://github.com/teamshieldops-maker/python/tree/main/net-labs" target="_blank" rel="noopener noreferrer">net-labs/ folder</a>). Everything else runs right here.';
+  body.appendChild(foot);
   body.querySelectorAll(".rm-world").forEach(el => {
     if (el.dataset.unlocked === "1" && el.dataset.first) {
       el.onclick = () => { state.currentLessonId = el.dataset.first; save(); render(); closeRoadmap(); };

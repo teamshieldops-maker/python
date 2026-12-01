@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "labs/**"
+      - "net-labs/**"
       - "requirements.txt"
       - ".github/workflows/labs.yml"
   workflow_dispatch:
@@ -17,7 +18,11 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Run lab checker (zero-dependency)
+      - name: Python labs — checker
         run: cd labs && python check.py
-      - name: Run lab tests (pytest)
+      - name: Python labs — pytest
         run: cd labs && pytest -q
+      - name: Network labs — checker
+        run: cd net-labs && python check.py
+      - name: Network labs — pytest
+        run: cd net-labs && pytest -q
