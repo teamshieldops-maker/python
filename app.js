@@ -143,6 +143,7 @@ function renderSidebar() {
     header.innerHTML = `
       <span class="world-emoji">${world.emoji}</span>
       <span class="world-name">${world.name}</span>
+      ${world.tier ? `<span class="tier-badge tier-${world.tier}" title="${world.tier} tier">${world.tier}</span>` : ""}
       <span class="world-count ${done === lessons.length ? "all" : ""}">${done}/${lessons.length}</span>
       ${worldComplete(world.id) ? '<span class="badge-dot" title="World complete!">🏅</span>' : ""}
     `;
@@ -192,7 +193,7 @@ function renderLesson() {
   const shown = state.hintsShown[lesson.id] || 0;
 
   panel.innerHTML = `
-    <div class="lesson-crumbs">${world.emoji} ${world.name} · Quest ${idx + 1} of ${LESSONS.length}</div>
+    <div class="lesson-crumbs">${world.emoji} ${world.name} ${world.tier ? `<span class="tier-badge tier-${world.tier}">${world.tier}</span>` : ""} · Quest ${idx + 1} of ${LESSONS.length}</div>
     <h1 class="lesson-h1">${lesson.title} <span class="lesson-xp">+${lesson.xp} XP</span></h1>
     <div class="story">${lesson.story}</div>
     <div class="concept">${lesson.concept}</div>
@@ -730,6 +731,45 @@ async function runPlayground() {
   out.textContent = text.trim() || "(ran successfully — no output. Add print(...) to see results.)";
 }
 
+/* ---------------- roadmap / path outline ---------------- */
+function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
+function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
+function renderRoadmap() {
+  const body = document.getElementById("roadmap-body");
+  body.innerHTML = "";
+  TIERS.forEach(tier => {
+    const worlds = WORLDS.filter(w => w.tier === tier);
+    if (!worlds.length) return;
+    const info = TIER_INFO[tier] || { emoji: "", desc: "" };
+    let rows = "";
+    worlds.forEach(w => {
+      const ls = LESSONS.filter(l => l.world === w.id);
+      const done = ls.filter(l => isCompleted(l.id)).length;
+      const first = ls[0];
+      const unlocked = first && isUnlocked(first.id);
+      const allDone = ls.length > 0 && done === ls.length;
+      rows += `<div class="rm-world ${unlocked ? "" : "locked"}" data-first="${first ? first.id : ""}" data-unlocked="${unlocked ? 1 : 0}">
+        <div class="rm-wemoji">${unlocked ? w.emoji : "🔒"}</div>
+        <div>
+          <div class="rm-wname">${escapeHtml(w.name)}${allDone ? ' <span class="rm-done">✓ done</span>' : ""}</div>
+          <div class="rm-wout">${escapeHtml(w.outcome || w.blurb)}</div>
+          <div class="rm-wprereq">Prerequisite: ${escapeHtml(w.prereq || "—")}</div>
+        </div>
+        <div class="rm-wprog"><b>${done}</b>/${ls.length}</div>
+      </div>`;
+    });
+    const tierEl = document.createElement("div");
+    tierEl.className = "rm-tier";
+    tierEl.innerHTML = `<div class="rm-tier-head"><span>${info.emoji}</span><span class="tier-badge tier-${tier}">${tier}</span><span class="rm-tier-desc">${escapeHtml(info.desc)}</span></div><div class="rm-tier-body">${rows}</div>`;
+    body.appendChild(tierEl);
+  });
+  body.querySelectorAll(".rm-world").forEach(el => {
+    if (el.dataset.unlocked === "1" && el.dataset.first) {
+      el.onclick = () => { state.currentLessonId = el.dataset.first; save(); render(); closeRoadmap(); };
+    }
+  });
+}
+
 /* ---------------- boot ---------------- */
 window.addEventListener("DOMContentLoaded", () => {
   load();
@@ -750,6 +790,9 @@ window.addEventListener("DOMContentLoaded", () => {
   wire("sync-connect", connectSync);
   wire("sync-disconnect", disconnectSync);
   wire("sync-copy", copySyncCode);
+  // roadmap
+  wire("roadmap-btn", openRoadmap);
+  wire("roadmap-close", closeRoadmap);
   // playground
   wire("play-btn", openPlay);
   wire("play-close", closePlay);

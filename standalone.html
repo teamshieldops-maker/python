@@ -275,6 +275,30 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
 .play-out { margin: 0; background: #0b0f1f; border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; padding: 14px 16px; color: #c7f0d8; font-family: "JetBrains Mono", Consolas, monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; }
 .play-out.err { color: #ffc9d1; }
 
+/* ---------- roadmap / path outline ---------- */
+.roadmap-body { display: flex; flex-direction: column; gap: 18px; }
+.rm-tier { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.rm-tier-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--panel2); font-weight: 800; font-size: 14px; }
+.rm-tier-head .rm-tier-desc { font-weight: 400; font-size: 12px; color: var(--muted); }
+.rm-tier-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.rm-world { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 9px; background: #0b0f1f; border: 1px solid var(--line); cursor: pointer; }
+.rm-world:hover { border-color: var(--accent); }
+.rm-world.locked { opacity: .55; cursor: default; }
+.rm-world.locked:hover { border-color: var(--line); }
+.rm-wemoji { font-size: 20px; text-align: center; }
+.rm-wname { font-weight: 700; font-size: 13.5px; }
+.rm-wout { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.rm-wprereq { font-size: 11px; color: var(--warn); margin-top: 3px; }
+.rm-wprog { font-size: 11.5px; color: var(--muted); white-space: nowrap; text-align: right; }
+.rm-wprog b { color: var(--good); }
+.rm-done { color: var(--good); }
+/* difficulty badge (sidebar world head + lesson crumbs) */
+.tier-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.tier-Foundation { color: #35d07f; border-color: rgba(53,208,127,.5); }
+.tier-Core { color: #5cc8ff; border-color: rgba(92,200,255,.5); }
+.tier-Advanced { color: #ffcf5c; border-color: rgba(255,207,92,.5); }
+.tier-Expert { color: #ff6b81; border-color: rgba(255,107,129,.5); }
+
 </style>
   <!-- Pyodide: runs real Python in your browser -->
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
@@ -304,6 +328,7 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
         <div class="xp-bar"><div id="xp-bar-fill" class="xp-bar-fill"></div></div>
         <div class="xp-sub"><span id="xp-into">0 / 150</span> to next level</div>
       </div>
+      <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
       <button id="play-btn" class="mini-btn" title="Open the free Python playground">🧪 Playground</button>
       <button id="backup-btn" class="mini-btn" title="Sync / backup your progress">☁ sync</button>
       <button id="reset-progress" class="mini-btn danger" title="Reset all progress">reset</button>
@@ -355,6 +380,14 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
       </details>
       <div class="modal-btns" style="margin-top:14px"><button id="close-modal" class="btn ghost">Close</button></div>
       <div id="backup-msg" class="backup-msg"></div>
+    </div>
+  </div>
+
+  <div id="roadmap-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">🗺️ Your Learning Path <button id="roadmap-close" class="mini-btn play-x">✕ close</button></div>
+      <p class="modal-text">A deliberate order from Python basics to architect-level security automation — tailored to endpoint/Intune work. Finish a tier before the next; each world lists what you'll be able to do and what to complete first.</p>
+      <div id="roadmap-body" class="roadmap-body"></div>
     </div>
   </div>
 
@@ -735,28 +768,37 @@ def __state__():
    intune, graph, falcon — your code changes the portal in real time.
    ============================================================ */
 
+/* tier: Foundation | Core | Advanced | Expert — drives the roadmap grouping & difficulty badge.
+   prereq: human-readable "what you should finish first". outcome: what you can DO after this world. */
 const WORLDS = [
-  { id: "w1", name: "Foundations",        emoji: "🧱", blurb: "Variables, text, numbers & logic — the atoms of Python." },
-  { id: "w2", name: "Collections",        emoji: "🗂️", blurb: "Lists, dicts & sets — your device inventory in code." },
-  { id: "w3", name: "Logic & Flow",       emoji: "🔁", blurb: "Decisions, loops, comprehensions & error handling." },
-  { id: "w4", name: "Functions & Time",   emoji: "🔧", blurb: "Reusable tools, safe lookups & working with dates." },
-  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", blurb: "Automate a live mock Intune — watch tags apply in real time." },
-  { id: "w6", name: "Graph API",          emoji: "🌐", blurb: "Auth, GET/PATCH, pagination & 429 retry — real API skills." },
-  { id: "w7", name: "Security Boss",      emoji: "🛡️", blurb: "CrowdStrike triage, IOC hashing & auto-remediation." },
-  { id: "w8", name: "Advanced Python",    emoji: "🧠", blurb: "Generators, decorators, dataclasses, regex & exceptions." },
-  { id: "w9", name: "API Security",       emoji: "🔑", blurb: "JWTs, OAuth, scopes & input validation in Python." },
-  { id: "w10", name: "CI/CD & Automation", emoji: "⚙️", blurb: "Tests, retries, secret scanning & dependency checks." },
-  { id: "w11", name: "Log Analytics",     emoji: "📊", blurb: "Counter, parsing & detecting attacks in log data." },
-  { id: "w12", name: "Cloud Security",    emoji: "☁️", blurb: "boto3-style automation: public buckets, encryption & IAM." },
-  { id: "w13", name: "Container & K8s",   emoji: "🐳", blurb: "Audit pods: privileged, root, :latest & env secrets." },
-  { id: "w14", name: "Detection Eng",     emoji: "🚨", blurb: "Write SIEM rules: thresholds, correlation & alerts." },
-  { id: "w15", name: "Secrets Mgmt",      emoji: "🔑", blurb: "Vault automation: find stale, rotate & revoke leaked." },
-  { id: "w16", name: "Incident Response", emoji: "🧭", blurb: "Timeline, IOCs, scoping & a full incident report." },
-  { id: "w17", name: "IAM & KMS",         emoji: "🔐", blurb: "Key rotation, over-shared keys & admins without MFA." },
-  { id: "w18", name: "Threat Modeling",   emoji: "🧩", blurb: "STRIDE: map spoofing/tampering/injection & score risk." },
-  { id: "w19", name: "Web Exploitation",  emoji: "🕷️", blurb: "Catch IDOR, SSRF, open-redirect & CSRF in code." },
-  { id: "w20", name: "Compliance",        emoji: "📋", blurb: "PII, retention, access review & a compliance report." },
+  { id: "w1", name: "Foundations",        emoji: "🧱", tier: "Foundation", blurb: "Variables, text, numbers & logic — the atoms of Python.", prereq: "None — start here.", outcome: "Read and write basic Python: variables, strings, numbers, booleans." },
+  { id: "w2", name: "Collections",        emoji: "🗂️", tier: "Foundation", blurb: "Lists, dicts & sets — your device inventory in code.", prereq: "World 1", outcome: "Model a device fleet with lists, dicts and sets." },
+  { id: "w3", name: "Logic & Flow",       emoji: "🔁", tier: "Foundation", blurb: "Decisions, loops, comprehensions & error handling.", prereq: "Worlds 1–2", outcome: "Drive decisions and loop over data without crashing on bad input." },
+  { id: "w4", name: "Functions & Time",   emoji: "🔧", tier: "Foundation", blurb: "Reusable tools, safe lookups & working with dates.", prereq: "Worlds 1–3", outcome: "Package logic into functions and do date math (e.g. stale devices)." },
+  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", tier: "Core", blurb: "Automate a live mock Intune — watch tags apply in real time.", prereq: "Worlds 1–4 (Python foundations)", outcome: "Automate endpoint management: tag, categorise, remediate, report." },
+  { id: "w6", name: "Graph API",          emoji: "🌐", tier: "Core", blurb: "Auth, GET/PATCH, pagination & 429 retry — real API skills.", prereq: "Worlds 1–5", outcome: "Call a real-style REST API: auth, paging, updates, rate-limit retries." },
+  { id: "w7", name: "Security Boss",      emoji: "🛡️", tier: "Core", blurb: "CrowdStrike triage, IOC hashing & auto-remediation.", prereq: "Worlds 1–6", outcome: "Triage EDR detections, hash IOCs and build an auto-remediation flow." },
+  { id: "w8", name: "Advanced Python",    emoji: "🧠", tier: "Core", blurb: "Generators, decorators, dataclasses, regex & exceptions.", prereq: "Worlds 1–4", outcome: "Use generators, decorators, dataclasses and regex like a pro." },
+  { id: "w9", name: "API Security",       emoji: "🔑", tier: "Advanced", blurb: "JWTs, OAuth, scopes & input validation in Python.", prereq: "Worlds 6 & 8", outcome: "Verify JWTs, enforce scopes and validate untrusted input." },
+  { id: "w10", name: "CI/CD & Automation", emoji: "⚙️", tier: "Advanced", blurb: "Tests, retries, secret scanning & dependency checks.", prereq: "Worlds 4 & 8", outcome: "Write tests, scan for secrets and gate a pipeline in code." },
+  { id: "w11", name: "Log Analytics",     emoji: "📊", tier: "Advanced", blurb: "Counter, parsing & detecting attacks in log data.", prereq: "Worlds 2–4 & 8", outcome: "Parse logs and detect brute-force / top-talker patterns." },
+  { id: "w12", name: "Cloud Security",    emoji: "☁️", tier: "Advanced", blurb: "boto3-style automation: public buckets, encryption & IAM.", prereq: "Worlds 5–6", outcome: "Audit cloud posture: public buckets, encryption, over-broad IAM." },
+  { id: "w13", name: "Container & K8s",   emoji: "🐳", tier: "Advanced", blurb: "Audit pods: privileged, root, :latest & env secrets.", prereq: "Worlds 2–4", outcome: "Audit Kubernetes workloads for unsafe settings." },
+  { id: "w14", name: "Detection Eng",     emoji: "🚨", tier: "Advanced", blurb: "Write SIEM rules: thresholds, correlation & alerts.", prereq: "Worlds 11 & 7", outcome: "Write detection rules with thresholds and correlation." },
+  { id: "w15", name: "Secrets Mgmt",      emoji: "🔑", tier: "Advanced", blurb: "Vault automation: find stale, rotate & revoke leaked.", prereq: "Worlds 4 & 10", outcome: "Automate secret hygiene: find stale, rotate, revoke leaked." },
+  { id: "w16", name: "Incident Response", emoji: "🧭", tier: "Expert", blurb: "Timeline, IOCs, scoping & a full incident report.", prereq: "Worlds 7, 11 & 14", outcome: "Build an incident timeline, scope blast radius and report." },
+  { id: "w17", name: "IAM & KMS",         emoji: "🔐", tier: "Expert", blurb: "Key rotation, over-shared keys & admins without MFA.", prereq: "Worlds 9 & 12", outcome: "Audit identities and keys: rotation, over-share, missing MFA." },
+  { id: "w18", name: "Threat Modeling",   emoji: "🧩", tier: "Expert", blurb: "STRIDE: map spoofing/tampering/injection & score risk.", prereq: "Worlds 9 & 16", outcome: "Run a STRIDE threat model and score risk in code." },
+  { id: "w19", name: "Web Exploitation",  emoji: "🕷️", tier: "Expert", blurb: "Catch IDOR, SSRF, open-redirect & CSRF in code.", prereq: "Worlds 9 & 18", outcome: "Spot and fix IDOR, SSRF, open-redirect and CSRF." },
+  { id: "w20", name: "Compliance",        emoji: "📋", tier: "Expert", blurb: "PII, retention, access review & a compliance report.", prereq: "Worlds 16–18", outcome: "Detect PII, enforce retention and produce a compliance report." },
 ];
+const TIERS = ["Foundation", "Core", "Advanced", "Expert"];
+const TIER_INFO = {
+  Foundation: { emoji: "🟢", desc: "Core Python you'll use in every script." },
+  Core:       { emoji: "🔵", desc: "Your day-job automation: Intune, Graph, EDR." },
+  Advanced:   { emoji: "🟠", desc: "Security engineering: APIs, cloud, detections." },
+  Expert:     { emoji: "🔴", desc: "Architect-level: IR, IAM, threat modeling, compliance." },
+};
 
 const LESSONS = [
   /* ================= WORLD 1: FOUNDATIONS ================= */
@@ -5726,6 +5768,7 @@ function renderSidebar() {
     header.innerHTML = `
       <span class="world-emoji">${world.emoji}</span>
       <span class="world-name">${world.name}</span>
+      ${world.tier ? `<span class="tier-badge tier-${world.tier}" title="${world.tier} tier">${world.tier}</span>` : ""}
       <span class="world-count ${done === lessons.length ? "all" : ""}">${done}/${lessons.length}</span>
       ${worldComplete(world.id) ? '<span class="badge-dot" title="World complete!">🏅</span>' : ""}
     `;
@@ -5775,7 +5818,7 @@ function renderLesson() {
   const shown = state.hintsShown[lesson.id] || 0;
 
   panel.innerHTML = `
-    <div class="lesson-crumbs">${world.emoji} ${world.name} · Quest ${idx + 1} of ${LESSONS.length}</div>
+    <div class="lesson-crumbs">${world.emoji} ${world.name} ${world.tier ? `<span class="tier-badge tier-${world.tier}">${world.tier}</span>` : ""} · Quest ${idx + 1} of ${LESSONS.length}</div>
     <h1 class="lesson-h1">${lesson.title} <span class="lesson-xp">+${lesson.xp} XP</span></h1>
     <div class="story">${lesson.story}</div>
     <div class="concept">${lesson.concept}</div>
@@ -6313,6 +6356,45 @@ async function runPlayground() {
   out.textContent = text.trim() || "(ran successfully — no output. Add print(...) to see results.)";
 }
 
+/* ---------------- roadmap / path outline ---------------- */
+function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
+function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
+function renderRoadmap() {
+  const body = document.getElementById("roadmap-body");
+  body.innerHTML = "";
+  TIERS.forEach(tier => {
+    const worlds = WORLDS.filter(w => w.tier === tier);
+    if (!worlds.length) return;
+    const info = TIER_INFO[tier] || { emoji: "", desc: "" };
+    let rows = "";
+    worlds.forEach(w => {
+      const ls = LESSONS.filter(l => l.world === w.id);
+      const done = ls.filter(l => isCompleted(l.id)).length;
+      const first = ls[0];
+      const unlocked = first && isUnlocked(first.id);
+      const allDone = ls.length > 0 && done === ls.length;
+      rows += `<div class="rm-world ${unlocked ? "" : "locked"}" data-first="${first ? first.id : ""}" data-unlocked="${unlocked ? 1 : 0}">
+        <div class="rm-wemoji">${unlocked ? w.emoji : "🔒"}</div>
+        <div>
+          <div class="rm-wname">${escapeHtml(w.name)}${allDone ? ' <span class="rm-done">✓ done</span>' : ""}</div>
+          <div class="rm-wout">${escapeHtml(w.outcome || w.blurb)}</div>
+          <div class="rm-wprereq">Prerequisite: ${escapeHtml(w.prereq || "—")}</div>
+        </div>
+        <div class="rm-wprog"><b>${done}</b>/${ls.length}</div>
+      </div>`;
+    });
+    const tierEl = document.createElement("div");
+    tierEl.className = "rm-tier";
+    tierEl.innerHTML = `<div class="rm-tier-head"><span>${info.emoji}</span><span class="tier-badge tier-${tier}">${tier}</span><span class="rm-tier-desc">${escapeHtml(info.desc)}</span></div><div class="rm-tier-body">${rows}</div>`;
+    body.appendChild(tierEl);
+  });
+  body.querySelectorAll(".rm-world").forEach(el => {
+    if (el.dataset.unlocked === "1" && el.dataset.first) {
+      el.onclick = () => { state.currentLessonId = el.dataset.first; save(); render(); closeRoadmap(); };
+    }
+  });
+}
+
 /* ---------------- boot ---------------- */
 window.addEventListener("DOMContentLoaded", () => {
   load();
@@ -6333,6 +6415,9 @@ window.addEventListener("DOMContentLoaded", () => {
   wire("sync-connect", connectSync);
   wire("sync-disconnect", disconnectSync);
   wire("sync-copy", copySyncCode);
+  // roadmap
+  wire("roadmap-btn", openRoadmap);
+  wire("roadmap-close", closeRoadmap);
   // playground
   wire("play-btn", openPlay);
   wire("play-close", closePlay);

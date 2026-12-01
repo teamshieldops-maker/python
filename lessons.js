@@ -5,28 +5,37 @@
    intune, graph, falcon — your code changes the portal in real time.
    ============================================================ */
 
+/* tier: Foundation | Core | Advanced | Expert — drives the roadmap grouping & difficulty badge.
+   prereq: human-readable "what you should finish first". outcome: what you can DO after this world. */
 const WORLDS = [
-  { id: "w1", name: "Foundations",        emoji: "🧱", blurb: "Variables, text, numbers & logic — the atoms of Python." },
-  { id: "w2", name: "Collections",        emoji: "🗂️", blurb: "Lists, dicts & sets — your device inventory in code." },
-  { id: "w3", name: "Logic & Flow",       emoji: "🔁", blurb: "Decisions, loops, comprehensions & error handling." },
-  { id: "w4", name: "Functions & Time",   emoji: "🔧", blurb: "Reusable tools, safe lookups & working with dates." },
-  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", blurb: "Automate a live mock Intune — watch tags apply in real time." },
-  { id: "w6", name: "Graph API",          emoji: "🌐", blurb: "Auth, GET/PATCH, pagination & 429 retry — real API skills." },
-  { id: "w7", name: "Security Boss",      emoji: "🛡️", blurb: "CrowdStrike triage, IOC hashing & auto-remediation." },
-  { id: "w8", name: "Advanced Python",    emoji: "🧠", blurb: "Generators, decorators, dataclasses, regex & exceptions." },
-  { id: "w9", name: "API Security",       emoji: "🔑", blurb: "JWTs, OAuth, scopes & input validation in Python." },
-  { id: "w10", name: "CI/CD & Automation", emoji: "⚙️", blurb: "Tests, retries, secret scanning & dependency checks." },
-  { id: "w11", name: "Log Analytics",     emoji: "📊", blurb: "Counter, parsing & detecting attacks in log data." },
-  { id: "w12", name: "Cloud Security",    emoji: "☁️", blurb: "boto3-style automation: public buckets, encryption & IAM." },
-  { id: "w13", name: "Container & K8s",   emoji: "🐳", blurb: "Audit pods: privileged, root, :latest & env secrets." },
-  { id: "w14", name: "Detection Eng",     emoji: "🚨", blurb: "Write SIEM rules: thresholds, correlation & alerts." },
-  { id: "w15", name: "Secrets Mgmt",      emoji: "🔑", blurb: "Vault automation: find stale, rotate & revoke leaked." },
-  { id: "w16", name: "Incident Response", emoji: "🧭", blurb: "Timeline, IOCs, scoping & a full incident report." },
-  { id: "w17", name: "IAM & KMS",         emoji: "🔐", blurb: "Key rotation, over-shared keys & admins without MFA." },
-  { id: "w18", name: "Threat Modeling",   emoji: "🧩", blurb: "STRIDE: map spoofing/tampering/injection & score risk." },
-  { id: "w19", name: "Web Exploitation",  emoji: "🕷️", blurb: "Catch IDOR, SSRF, open-redirect & CSRF in code." },
-  { id: "w20", name: "Compliance",        emoji: "📋", blurb: "PII, retention, access review & a compliance report." },
+  { id: "w1", name: "Foundations",        emoji: "🧱", tier: "Foundation", blurb: "Variables, text, numbers & logic — the atoms of Python.", prereq: "None — start here.", outcome: "Read and write basic Python: variables, strings, numbers, booleans." },
+  { id: "w2", name: "Collections",        emoji: "🗂️", tier: "Foundation", blurb: "Lists, dicts & sets — your device inventory in code.", prereq: "World 1", outcome: "Model a device fleet with lists, dicts and sets." },
+  { id: "w3", name: "Logic & Flow",       emoji: "🔁", tier: "Foundation", blurb: "Decisions, loops, comprehensions & error handling.", prereq: "Worlds 1–2", outcome: "Drive decisions and loop over data without crashing on bad input." },
+  { id: "w4", name: "Functions & Time",   emoji: "🔧", tier: "Foundation", blurb: "Reusable tools, safe lookups & working with dates.", prereq: "Worlds 1–3", outcome: "Package logic into functions and do date math (e.g. stale devices)." },
+  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", tier: "Core", blurb: "Automate a live mock Intune — watch tags apply in real time.", prereq: "Worlds 1–4 (Python foundations)", outcome: "Automate endpoint management: tag, categorise, remediate, report." },
+  { id: "w6", name: "Graph API",          emoji: "🌐", tier: "Core", blurb: "Auth, GET/PATCH, pagination & 429 retry — real API skills.", prereq: "Worlds 1–5", outcome: "Call a real-style REST API: auth, paging, updates, rate-limit retries." },
+  { id: "w7", name: "Security Boss",      emoji: "🛡️", tier: "Core", blurb: "CrowdStrike triage, IOC hashing & auto-remediation.", prereq: "Worlds 1–6", outcome: "Triage EDR detections, hash IOCs and build an auto-remediation flow." },
+  { id: "w8", name: "Advanced Python",    emoji: "🧠", tier: "Core", blurb: "Generators, decorators, dataclasses, regex & exceptions.", prereq: "Worlds 1–4", outcome: "Use generators, decorators, dataclasses and regex like a pro." },
+  { id: "w9", name: "API Security",       emoji: "🔑", tier: "Advanced", blurb: "JWTs, OAuth, scopes & input validation in Python.", prereq: "Worlds 6 & 8", outcome: "Verify JWTs, enforce scopes and validate untrusted input." },
+  { id: "w10", name: "CI/CD & Automation", emoji: "⚙️", tier: "Advanced", blurb: "Tests, retries, secret scanning & dependency checks.", prereq: "Worlds 4 & 8", outcome: "Write tests, scan for secrets and gate a pipeline in code." },
+  { id: "w11", name: "Log Analytics",     emoji: "📊", tier: "Advanced", blurb: "Counter, parsing & detecting attacks in log data.", prereq: "Worlds 2–4 & 8", outcome: "Parse logs and detect brute-force / top-talker patterns." },
+  { id: "w12", name: "Cloud Security",    emoji: "☁️", tier: "Advanced", blurb: "boto3-style automation: public buckets, encryption & IAM.", prereq: "Worlds 5–6", outcome: "Audit cloud posture: public buckets, encryption, over-broad IAM." },
+  { id: "w13", name: "Container & K8s",   emoji: "🐳", tier: "Advanced", blurb: "Audit pods: privileged, root, :latest & env secrets.", prereq: "Worlds 2–4", outcome: "Audit Kubernetes workloads for unsafe settings." },
+  { id: "w14", name: "Detection Eng",     emoji: "🚨", tier: "Advanced", blurb: "Write SIEM rules: thresholds, correlation & alerts.", prereq: "Worlds 11 & 7", outcome: "Write detection rules with thresholds and correlation." },
+  { id: "w15", name: "Secrets Mgmt",      emoji: "🔑", tier: "Advanced", blurb: "Vault automation: find stale, rotate & revoke leaked.", prereq: "Worlds 4 & 10", outcome: "Automate secret hygiene: find stale, rotate, revoke leaked." },
+  { id: "w16", name: "Incident Response", emoji: "🧭", tier: "Expert", blurb: "Timeline, IOCs, scoping & a full incident report.", prereq: "Worlds 7, 11 & 14", outcome: "Build an incident timeline, scope blast radius and report." },
+  { id: "w17", name: "IAM & KMS",         emoji: "🔐", tier: "Expert", blurb: "Key rotation, over-shared keys & admins without MFA.", prereq: "Worlds 9 & 12", outcome: "Audit identities and keys: rotation, over-share, missing MFA." },
+  { id: "w18", name: "Threat Modeling",   emoji: "🧩", tier: "Expert", blurb: "STRIDE: map spoofing/tampering/injection & score risk.", prereq: "Worlds 9 & 16", outcome: "Run a STRIDE threat model and score risk in code." },
+  { id: "w19", name: "Web Exploitation",  emoji: "🕷️", tier: "Expert", blurb: "Catch IDOR, SSRF, open-redirect & CSRF in code.", prereq: "Worlds 9 & 18", outcome: "Spot and fix IDOR, SSRF, open-redirect and CSRF." },
+  { id: "w20", name: "Compliance",        emoji: "📋", tier: "Expert", blurb: "PII, retention, access review & a compliance report.", prereq: "Worlds 16–18", outcome: "Detect PII, enforce retention and produce a compliance report." },
 ];
+const TIERS = ["Foundation", "Core", "Advanced", "Expert"];
+const TIER_INFO = {
+  Foundation: { emoji: "🟢", desc: "Core Python you'll use in every script." },
+  Core:       { emoji: "🔵", desc: "Your day-job automation: Intune, Graph, EDR." },
+  Advanced:   { emoji: "🟠", desc: "Security engineering: APIs, cloud, detections." },
+  Expert:     { emoji: "🔴", desc: "Architect-level: IR, IAM, threat modeling, compliance." },
+};
 
 const LESSONS = [
   /* ================= WORLD 1: FOUNDATIONS ================= */
