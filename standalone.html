@@ -836,7 +836,8 @@ const WORLDS = [
   { id: "w3", name: "Logic & Flow",       emoji: "🔁", tier: "Foundation", blurb: "Decisions, loops, comprehensions & error handling.", prereq: "Worlds 1–2", outcome: "Drive decisions and loop over data without crashing on bad input." },
   { id: "w4", name: "Functions & Time",   emoji: "🔧", tier: "Foundation", blurb: "Reusable tools, safe lookups & working with dates.", prereq: "Worlds 1–3", outcome: "Package logic into functions and do date math (e.g. stale devices)." },
   { id: "w21", name: "Real-World Python",  emoji: "🧰", tier: "Core", blurb: "The real stdlib + requests: ipaddress, csv/json, hashlib, HTTP, debugging & a build-from-scratch capstone — the interview bridge.", prereq: "Worlds 1–4 (Python foundations)", outcome: "Parse real data, do IP/subnet math, hash & verify, call HTTP APIs with retries, debug, and build a tool from scratch." },
-  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", tier: "Core", blurb: "Automate a live mock Intune — watch tags apply in real time.", prereq: "World 21 (Real-World Python)", outcome: "Automate endpoint management: tag, categorise, remediate, report." },
+  { id: "w22", name: "Python at Work",     emoji: "🛠️", tier: "Core", blurb: "CLI tools (argparse), proper logging, itertools/functools, context managers, reading tracebacks & running Python locally.", prereq: "World 21", outcome: "Write real CLI tools with logging, wield stdlib idioms, read a traceback, and run Python in a real terminal." },
+  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", tier: "Core", blurb: "Automate a live mock Intune — watch tags apply in real time.", prereq: "World 22", outcome: "Automate endpoint management: tag, categorise, remediate, report." },
   { id: "w6", name: "Graph API",          emoji: "🌐", tier: "Core", blurb: "Auth, GET/PATCH, pagination & 429 retry — real API skills.", prereq: "Worlds 1–5", outcome: "Call a real-style REST API: auth, paging, updates, rate-limit retries." },
   { id: "w7", name: "Security Boss",      emoji: "🛡️", tier: "Core", blurb: "CrowdStrike triage, IOC hashing & auto-remediation.", prereq: "Worlds 1–6", outcome: "Triage EDR detections, hash IOCs and build an auto-remediation flow." },
   { id: "w8", name: "Advanced Python",    emoji: "🧠", tier: "Core", blurb: "Generators, decorators, dataclasses, regex & exceptions.", prereq: "Worlds 1–4", outcome: "Use generators, decorators, dataclasses and regex like a pro." },
@@ -2144,6 +2145,211 @@ else:
 `,
     hints: ["Loop csv.DictReader rows; keep only IPs in ipaddress.ip_network('10.0.9.0/24').", "Parse last_seen with datetime.strptime(r['last_seen'], '%Y-%m-%d').date(); stale = (today - seen).days > 60.", "A host is at risk if compliant == 'false' OR stale; then json.dumps({'at_risk': sorted(names), 'count': len(names)})."],
     solution: `import csv, io, json, ipaddress\nfrom datetime import date, datetime\ntoday = date(2026, 11, 13)\n\nnet = ipaddress.ip_network("10.0.9.0/24")\nat_risk = []\nfor r in csv.DictReader(io.StringIO(SAMPLE_CSV)):\n    if ipaddress.ip_address(r["ip"]) in net:\n        seen = datetime.strptime(r["last_seen"], "%Y-%m-%d").date()\n        stale = (today - seen).days > 60\n        if r["compliant"] == "false" or stale:\n            at_risk.append(r["name"])\nat_risk = sorted(at_risk)\nreport_json = json.dumps({"at_risk": at_risk, "count": len(at_risk)})\nprint(report_json)`,
+  },
+
+  /* ================= WORLD 22: PYTHON AT WORK (stdlib + tooling) ================= */
+  {
+    id: "q1", world: "w22", title: "Build a CLI (argparse)", xp: 80,
+    story: `Scripts become tools when they take arguments. <code>argparse</code> is how real security tooling parses the command line.`,
+    deepDive: `<code>argparse</code> builds a parser, validates types, supplies defaults, and generates <code>--help</code> for free:
+<pre>import argparse
+p = argparse.ArgumentParser()
+p.add_argument("--host", required=True)
+p.add_argument("--limit", type=int, default=10)
+p.add_argument("--verbose", action="store_true")
+ns = p.parse_args()          # reads sys.argv; or pass a list to test
+ns.host, ns.limit, ns.verbose</pre>
+<p>Dashes become underscores (<code>--max-age</code> → <code>ns.max_age</code>). Pass a list to <code>parse_args([...])</code> to test without a real shell.</p>`,
+    why: `"Turn this script into a usable tool" is a common follow-up. argparse (types, defaults, required, store_true) shows you build things others can run, not just one-off snippets.`,
+    keyPoints: [
+      "add_argument with type=, default=, required=, action='store_true'.",
+      "parse_args() reads sys.argv; parse_args([...]) is how you unit-test it.",
+      "--flag-name is read as ns.flag_name.",
+    ],
+    references: [{ title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" }],
+    concept: `<pre>p = argparse.ArgumentParser()
+p.add_argument("--limit", type=int, default=10)
+ns = p.parse_args(["--limit", "5"])   # ns.limit == 5</pre>`,
+    task: `Build a parser with <code>--host</code> (required) and <code>--limit</code> (int, default 10). Parse the provided <code>argv</code> list and set <code>host</code> and <code>limit</code> from it.`,
+    starter: `import argparse\nargv = ["--host", "dc-01", "--limit", "25"]\n\n# parser = ... ; ns = parser.parse_args(argv)\n# host = ? ; limit = ?\n`,
+    check: `
+if 'host' not in globals() or 'limit' not in globals():
+    _feedback = "Create host and limit from the parsed args."
+elif host == "dc-01" and limit == 25 and isinstance(limit, int):
+    _passed = True; _feedback = "A real CLI tool — typed, defaulted, testable. 🛠️"
+else:
+    _feedback = f"Expected host 'dc-01' and limit 25 (int). Got host={globals().get('host')!r}, limit={globals().get('limit')!r}."
+`,
+    hints: ["add_argument('--host', required=True) and add_argument('--limit', type=int, default=10).", "parse_args(argv) returns a namespace; read ns.host and ns.limit.", "type=int makes limit a real integer, not the string '25'."],
+    solution: `import argparse\nargv = ["--host", "dc-01", "--limit", "25"]\n\nparser = argparse.ArgumentParser()\nparser.add_argument("--host", required=True)\nparser.add_argument("--limit", type=int, default=10)\nns = parser.parse_args(argv)\nhost = ns.host\nlimit = ns.limit\nprint(host, limit)`,
+  },
+  {
+    id: "q2", world: "w22", title: "Log It, Don't Print It", xp: 80,
+    story: `<code>print</code> is for humans at a terminal. <code>logging</code> is for software — levels, routing, timestamps, and no secrets by accident.`,
+    deepDive: `The <code>logging</code> module separates <i>what</i> you record from <i>where</i> it goes and <i>which</i> levels you keep:
+<pre>import logging
+log = logging.getLogger("audit")
+log.addHandler(logging.StreamHandler())   # or FileHandler(...)
+log.setLevel(logging.INFO)
+log.info("scan started"); log.warning("host unreachable")</pre>
+<p>Levels: DEBUG &lt; INFO &lt; WARNING &lt; ERROR &lt; CRITICAL. In production you route logs to files/SIEM, raise the level to cut noise, and <b>never log secrets or tokens</b>.</p>`,
+    why: `Senior interviews probe observability: "how would you make this script debuggable in prod?" The answer is structured logging with levels — plus the security note of never logging credentials.`,
+    keyPoints: [
+      "getLogger(name) + a handler + setLevel; log.info/warning/error.",
+      "Levels let you keep signal and drop noise without code changes.",
+      "Never log secrets, tokens, or full PII.",
+    ],
+    references: [{ title: "Python docs — logging", url: "https://docs.python.org/3/library/logging.html" }],
+    concept: `<pre>log = logging.getLogger("audit")
+log.addHandler(logging.StreamHandler(buf))
+log.setLevel(logging.INFO)
+log.warning("host unreachable")</pre>`,
+    task: `A <code>buf</code> (StringIO) and a logger are provided. Attach a <code>StreamHandler(buf)</code>, set level to INFO, log one <code>info</code> and one <code>warning</code> message, then set <code>count</code> = the number of non-empty log lines captured in <code>buf</code>.`,
+    starter: `import logging, io\nbuf = io.StringIO()\nlog = logging.getLogger("audit")\nlog.handlers.clear()\n\n# add StreamHandler(buf), set INFO, log info + warning, set count\n`,
+    check: `
+if 'count' not in globals():
+    _feedback = "Create count."
+elif count == 2 and "unreachable" in buf.getvalue():
+    _passed = True; _feedback = "Structured logging, not stray prints — that's production-ready. 📋"
+else:
+    _feedback = f"Expected 2 captured lines including a warning. Got count={globals().get('count')!r}."
+`,
+    hints: ["log.addHandler(logging.StreamHandler(buf)); log.setLevel(logging.INFO).", "log.info(...) and log.warning(...).", "count = number of non-empty lines in buf.getvalue().splitlines()."],
+    solution: `import logging, io\nbuf = io.StringIO()\nlog = logging.getLogger("audit")\nlog.handlers.clear()\n\nlog.addHandler(logging.StreamHandler(buf))\nlog.setLevel(logging.INFO)\nlog.info("scan started")\nlog.warning("host unreachable")\ncount = len([l for l in buf.getvalue().splitlines() if l.strip()])\nprint(count)`,
+  },
+  {
+    id: "q3", world: "w22", title: "Guarantee Cleanup (context managers)", xp: 90,
+    story: `Files, connections, and locks must be released even when code blows up. That's what <code>with</code> and context managers guarantee.`,
+    deepDive: `A context manager runs setup on enter and teardown on exit — <b>even if the block raises</b>. You use them constantly (<code>with open(...) as f</code>) and can write your own with <code>@contextmanager</code>:
+<pre>from contextlib import contextmanager
+@contextmanager
+def audit_run(events):
+    events.append("start")
+    try:
+        yield
+    finally:
+        events.append("end")   # always runs</pre>
+<p>The <code>finally</code> is the point: cleanup is guaranteed. This is how you avoid leaked file handles, sockets, and DB connections.</p>`,
+    why: `"What happens to that open file if the function throws?" The right answer — a context manager guarantees release — separates people who've shipped resource-handling code from those who haven't.`,
+    keyPoints: [
+      "with ... as ...: runs teardown even on exceptions.",
+      "Write your own with @contextmanager: setup, yield, teardown in finally.",
+      "Prevents leaked files/sockets/connections.",
+    ],
+    references: [{ title: "Python docs — contextlib", url: "https://docs.python.org/3/library/contextlib.html" }],
+    concept: `<pre>@contextmanager
+def audit_run(events):
+    events.append("start")
+    try:
+        yield
+    finally:
+        events.append("end")</pre>`,
+    task: `Write a context manager <code>audit_run()</code> that appends <code>"start"</code> to the provided <code>events</code> list on enter and ALWAYS appends <code>"end"</code> on exit. Run it with a body that <code>raise</code>s, catch the error, and leave <code>events == ["start", "end"]</code>.`,
+    starter: `from contextlib import contextmanager\nevents = []\n\n# define audit_run(); use it with a body that raises; catch the error\n`,
+    check: `
+if 'events' not in globals():
+    _feedback = "Keep the events list."
+elif list(events) == ["start", "end"]:
+    _passed = True; _feedback = "Cleanup guaranteed even through an exception. That's the whole point of 'with'. 🧹"
+else:
+    _feedback = f"Expected events ['start', 'end'] (end must run even when the body raises). Got {list(globals().get('events', []))}."
+`,
+    hints: ["Decorate with @contextmanager; append 'start', then yield, then append 'end' in a finally.", "Wrap the 'with' in try/except so the raised error doesn't stop the script.", "The finally block is what guarantees 'end' runs."],
+    solution: `from contextlib import contextmanager\nevents = []\n\n@contextmanager\ndef audit_run():\n    events.append("start")\n    try:\n        yield\n    finally:\n        events.append("end")\n\ntry:\n    with audit_run():\n        raise ValueError("boom")\nexcept ValueError:\n    pass\nprint(events)`,
+  },
+  {
+    id: "q4", world: "w22", title: "itertools & functools", xp: 90,
+    story: `The functional stdlib turns loops into tight, readable transforms — and scales your thinking to big data.`,
+    deepDive: `<code>itertools</code> and <code>functools</code> give you grouping, batching, and reduction without hand-rolled loops:
+<pre>import itertools, functools
+# group sorted data by a key
+for key, grp in itertools.groupby(rows, key=lambda r: r["user"]): ...
+functools.reduce(lambda a, b: a + b, nums)     # fold a sequence
+functools.lru_cache(maxsize=None)              # memoise expensive calls
+itertools.islice(stream, 100)                  # take N from a huge/endless source</pre>
+<p><b>Scaling note:</b> for I/O-bound work at volume (hitting 10k hosts/APIs) you'd reach for <code>concurrent.futures.ThreadPoolExecutor</code> or <code>asyncio</code>. (Those spawn threads, which this browser sandbox can't — but know the pattern: submit work, collect futures, bound concurrency.)</p>`,
+    why: `"Now do it for a million rows" tests whether you stream (itertools/generators) instead of loading everything, and whether you know the concurrency options for I/O-bound scale.`,
+    keyPoints: [
+      "groupby needs the data sorted by the same key first.",
+      "reduce folds a sequence; lru_cache memoises; islice bounds a stream.",
+      "For I/O-bound scale: ThreadPoolExecutor / asyncio (know the pattern).",
+    ],
+    references: [
+      { title: "Python docs — itertools", url: "https://docs.python.org/3/library/itertools.html" },
+      { title: "Python docs — functools", url: "https://docs.python.org/3/library/functools.html" },
+    ],
+    concept: `<pre>logins.sort(key=lambda t: t[0])
+for user, grp in itertools.groupby(logins, key=lambda t: t[0]):
+    ...  # grp is this user's rows</pre>`,
+    task: `Given <code>logins</code> (list of <code>(user, ok)</code> tuples), use <code>itertools.groupby</code> to build <code>fails_by_user</code> = a dict of user → count of their <b>failed</b> logins (where <code>ok</code> is False).`,
+    starter: `import itertools\nlogins = [("alice", True), ("bob", False), ("alice", False), ("bob", False), ("alice", False)]\n\n# fails_by_user = ?  (remember: sort by the key before groupby)\n`,
+    check: `
+if 'fails_by_user' not in globals():
+    _feedback = "Create fails_by_user."
+elif fails_by_user == {"alice": 2, "bob": 2}:
+    _passed = True; _feedback = "Grouped and tallied with itertools — scales far better than nested loops. 🧮"
+else:
+    _feedback = f"Expected {{'alice': 2, 'bob': 2}}. Got {globals().get('fails_by_user')!r}. Did you sort by user before groupby?"
+`,
+    hints: ["groupby only groups ADJACENT equal keys — sort logins by user first.", "For each (user, group), count rows where ok is False.", "Build the dict: fails_by_user[user] = sum(1 for _, ok in group if not ok)."],
+    solution: `import itertools\nlogins = [("alice", True), ("bob", False), ("alice", False), ("bob", False), ("alice", False)]\n\nlogins.sort(key=lambda t: t[0])\nfails_by_user = {}\nfor user, group in itertools.groupby(logins, key=lambda t: t[0]):\n    fails_by_user[user] = sum(1 for _, ok in group if not ok)\nprint(fails_by_user)`,
+  },
+  {
+    id: "q5", world: "w22", title: "Read the Traceback (and run locally)", xp: 100,
+    story: `In an interview you'll be handed a crashing script. The traceback already tells you where and why — if you can read it.`,
+    deepDive: `Read a traceback <b>bottom-up</b>: the last line is the exception type and message; the frames above are the call stack, most-recent last. The last <code>File</code> frame inside <i>your</i> code is usually the culprit.
+<pre>Traceback (most recent call last):
+  File "scan.py", line 42, in &lt;module&gt;
+    main()
+  File "scan.py", line 31, in main
+    host = record["hostname"]
+KeyError: 'hostname'          &lt;- type: KeyError, at scan.py line 31</pre>
+<p><b>Run it for real (outside this sandbox):</b> <code>python -m venv .venv</code> → activate it → <code>pip install requests</code> → <code>python scan.py</code>. When it throws, you'll read exactly this. True hands-on confidence comes from doing this loop in a real terminal — the browser can't replace it.</p>`,
+    why: `"Walk me through this error" is a staple. Reading a traceback fast — exception at the bottom, culprit in the last in-code frame — is a daily skill and an instant credibility signal.`,
+    keyPoints: [
+      "Last line = exception type + message. Read tracebacks bottom-up.",
+      "The last 'File ... line N' frame in your code is usually the fault.",
+      "Locally: venv → pip install → python script.py → read the traceback it prints.",
+    ],
+    references: [{ title: "Python docs — venv", url: "https://docs.python.org/3/library/venv.html" }],
+    concept: `The last line is <code>ErrorType: message</code>; each <code>File "...", line N, in func</code> is a stack frame. The deepest frame in your own code is where to look first.`,
+    task: `A crashing run's traceback is given as the string <code>tb</code>. Set <code>error_type</code> to the exception type on its last line, and <code>culprit_line</code> to the line number from the <b>last</b> <code>File</code> frame.`,
+    starter: `tb = """Traceback (most recent call last):\n  File "scan.py", line 42, in <module>\n    main()\n  File "scan.py", line 31, in main\n    host = record["hostname"]\nKeyError: 'hostname'"""\n\n# error_type = ? ; culprit_line = ?\n`,
+    check: `
+if 'error_type' not in globals() or 'culprit_line' not in globals():
+    _feedback = "Create error_type and culprit_line."
+elif error_type == "KeyError" and culprit_line == 31:
+    _passed = True; _feedback = "Read it bottom-up: KeyError at scan.py line 31. That's the debugging instinct. 🔎"
+else:
+    _feedback = f"Expected error_type 'KeyError' and culprit_line 31. Got {globals().get('error_type')!r}, {globals().get('culprit_line')!r}."
+`,
+    hints: ["Split tb into lines; the last line is 'ErrorType: message' — split on the first ':'.", "The 'File' lines are frames; take the LAST one.", "From a File line, the number sits between 'line ' and the next ','."],
+    solution: `tb = """Traceback (most recent call last):\n  File "scan.py", line 42, in <module>\n    main()\n  File "scan.py", line 31, in main\n    host = record["hostname"]\nKeyError: 'hostname'"""\n\nlines = [l.strip() for l in tb.strip().splitlines() if l.strip()]\nerror_type = lines[-1].split(":", 1)[0].strip()\nfile_frames = [l for l in lines if l.startswith("File")]\nculprit_line = int(file_frames[-1].split("line ")[1].split(",")[0])\nprint(error_type, culprit_line)`,
+  },
+  {
+    id: "q6", world: "w22", title: "Capstone: a CLI Audit Tool", xp: 200,
+    story: `No hints. Combine everything from this tier into one runnable tool — argparse, csv, ipaddress, dates and logging.`,
+    deepDive: `This is a realistic take-home: a clear brief, a blank editor, and a definition of done. Decompose it — parse args, parse data, apply the rule, log findings, summarise.`,
+    why: `Tying argparse + parsing + security logic + logging into one correct tool is precisely the "can you actually build it?" bar.`,
+    keyPoints: [
+      "Decompose: args -> parse data -> filter by rule -> log -> summarise.",
+      "Reuse the right stdlib for each step.",
+      "Emit a clear summary, and log the findings.",
+    ],
+    references: [{ title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" }],
+    concept: `You have <code>argv</code>, <code>SAMPLE_CSV</code>, and <code>today</code>. Build a tool that flags risky hosts and reports how many.`,
+    task: `Parse <code>argv</code> for <code>--cidr</code> (default <code>"10.0.9.0/24"</code>) and <code>--max-age</code> (int, default 60). From <code>SAMPLE_CSV</code>, a host is flagged if its IP is in <code>--cidr</code> AND (non-compliant OR <code>last_seen</code> is more than <code>--max-age</code> days before <code>today</code>). Set <code>flagged</code> = sorted flagged names and <code>summary</code> = <code>f"FLAGGED {n} host(s)"</code>.`,
+    starter: `import argparse, csv, io, ipaddress\nfrom datetime import date, datetime\ntoday = date(2026, 11, 13)\nargv = ["--cidr", "10.0.9.0/24", "--max-age", "60"]\n\n# Build flagged and summary from scratch.\n`,
+    check: `
+if 'flagged' not in globals() or 'summary' not in globals():
+    _feedback = "Create flagged and summary."
+elif list(flagged) == ["KIOSK-03", "SERVER-09"] and summary == "FLAGGED 2 host(s)":
+    _passed = True; _feedback = "🏆 Capstone cleared — a parameterised CLI audit tool, end to end. That's job-ready."
+else:
+    _feedback = f"Expected flagged ['KIOSK-03', 'SERVER-09'] and summary 'FLAGGED 2 host(s)'. Got flagged={list(globals().get('flagged', []))}, summary={globals().get('summary')!r}."
+`,
+    hints: [],
+    solution: `import argparse, csv, io, ipaddress\nfrom datetime import date, datetime\ntoday = date(2026, 11, 13)\nargv = ["--cidr", "10.0.9.0/24", "--max-age", "60"]\n\nparser = argparse.ArgumentParser()\nparser.add_argument("--cidr", default="10.0.9.0/24")\nparser.add_argument("--max-age", type=int, default=60)\nns = parser.parse_args(argv)\n\nnet = ipaddress.ip_network(ns.cidr)\nflagged = []\nfor r in csv.DictReader(io.StringIO(SAMPLE_CSV)):\n    if ipaddress.ip_address(r["ip"]) in net:\n        seen = datetime.strptime(r["last_seen"], "%Y-%m-%d").date()\n        stale = (today - seen).days > ns.max_age\n        if r["compliant"] == "false" or stale:\n            flagged.append(r["name"])\nflagged = sorted(flagged)\nsummary = f"FLAGGED {len(flagged)} host(s)"\nprint(summary, flagged)`,
   },
 
   /* ================= WORLD 5: INTUNE SIMULATOR ================= */
