@@ -898,7 +898,8 @@ const WORLDS = [
   { id: "w2", name: "Collections",        emoji: "🗂️", tier: "Foundation", blurb: "Lists, dicts & sets — your device inventory in code.", prereq: "World 1", outcome: "Model a device fleet with lists, dicts and sets." },
   { id: "w3", name: "Logic & Flow",       emoji: "🔁", tier: "Foundation", blurb: "Decisions, loops, comprehensions & error handling.", prereq: "Worlds 1–2", outcome: "Drive decisions and loop over data without crashing on bad input." },
   { id: "w4", name: "Functions & Time",   emoji: "🔧", tier: "Foundation", blurb: "Reusable tools, safe lookups & working with dates.", prereq: "Worlds 1–3", outcome: "Package logic into functions and do date math (e.g. stale devices)." },
-  { id: "w21", name: "Real-World Python",  emoji: "🧰", tier: "Core", blurb: "The real stdlib + requests: ipaddress, csv/json, hashlib, HTTP, debugging & a build-from-scratch capstone — the interview bridge.", prereq: "Worlds 1–4 (Python foundations)", outcome: "Parse real data, do IP/subnet math, hash & verify, call HTTP APIs with retries, debug, and build a tool from scratch." },
+  { id: "w25", name: "Classes & Objects",  emoji: "🏗️", tier: "Foundation", blurb: "Model state + behavior with classes: __init__, methods, properties, inheritance, and class vs dict vs dataclass.", prereq: "Worlds 1–4", outcome: "Write a class that holds state and behavior (like an API client), use properties and inheritance, and know when a class beats a dict." },
+  { id: "w21", name: "Real-World Python",  emoji: "🧰", tier: "Core", blurb: "The real stdlib + requests: ipaddress, csv/json, hashlib, HTTP, debugging & a build-from-scratch capstone — the interview bridge.", prereq: "Classes & Objects (World 25)", outcome: "Parse real data, do IP/subnet math, hash & verify, call HTTP APIs with retries, debug, and build a tool from scratch." },
   { id: "w22", name: "Python at Work",     emoji: "🛠️", tier: "Core", blurb: "CLI tools (argparse), proper logging, itertools/functools, context managers, reading tracebacks & running Python locally.", prereq: "World 21", outcome: "Write real CLI tools with logging, wield stdlib idioms, read a traceback, and run Python in a real terminal." },
   { id: "w23", name: "Secure Python Coding", emoji: "🔒", tier: "Core", blurb: "Language-level secure coding: secrets, safe deserialization, literal_eval, SQL/command injection, path traversal.", prereq: "World 22", outcome: "Write Python that resists injection, unsafe deserialization, traversal and weak randomness — the security-architect lens." },
   { id: "w24", name: "Code Quality & Testing", emoji: "✅", tier: "Core", blurb: "Mocking, table-driven tests, type hints and TOML config — ship code others can trust and maintain.", prereq: "World 23", outcome: "Test code that calls external services, parametrize cases, add type hints, and read TOML config." },
@@ -1989,6 +1990,195 @@ else:
 `,
     hints: [],
     solution: `from datetime import date\ntoday = date(2026, 11, 13)\nthreshold = 60\ndevices = [\n    {"name": "A", "last_seen": date(2026, 11, 10)},\n    {"name": "B", "last_seen": date(2026, 8, 1)},\n    {"name": "C", "last_seen": date(2026, 10, 1)},\n]\n\ndef days_since(d, today):\n    return (today - d).days\n\ndef flag_stale(devices, today, threshold):\n    return sorted(dev["name"] for dev in devices if days_since(dev["last_seen"], today) > threshold)\n\nstale = flag_stale(devices, today, threshold)\nprint(stale)`,
+  },
+
+  /* ================= WORLD 25: CLASSES & OBJECTS ================= */
+  {
+    id: "o1", world: "w25", title: "Your First Class", xp: 80,
+    story: `A class bundles <b>data</b> and the <b>behavior</b> that acts on it into one object — exactly how SDKs model a device, a client, or a session.`,
+    deepDive: `A <code>class</code> is a blueprint; an instance is one object built from it. <code>__init__</code> runs when you create an instance and sets up its state; <code>self</code> is that instance; methods are functions that act on it:
+<pre>class Device:
+    def __init__(self, name, os):
+        self.name = name      # per-instance state
+        self.os = os
+        self.tags = []
+    def add_tag(self, tag):   # behavior
+        if tag not in self.tags:
+            self.tags.append(tag)
+
+d = Device("LAPTOP-01", "Windows")
+d.add_tag("compliant")</pre>
+<p>Each instance has its <i>own</i> state — two Devices don't share <code>tags</code>.</p>`,
+    why: `You consume classes constantly (every SDK client is one). Being able to define one — state in <code>__init__</code>, behavior in methods — is baseline "can you model a thing in Python?".`,
+    keyPoints: [
+      "class = blueprint; instance = one object built from it.",
+      "__init__ sets per-instance state; self is the instance.",
+      "Methods are functions that take self and act on the object.",
+    ],
+    references: [{ title: "Python docs — Classes", url: "https://docs.python.org/3/tutorial/classes.html" }],
+    concept: `<pre>class Device:
+    def __init__(self, name, os):
+        self.name = name; self.os = os; self.tags = []
+    def add_tag(self, tag):
+        if tag not in self.tags: self.tags.append(tag)</pre>`,
+    task: `Define a class <code>Device</code> with <code>__init__(self, name, os)</code> that stores <code>name</code>, <code>os</code>, and an empty <code>tags</code> list, and a method <code>add_tag(self, tag)</code> that appends a tag only if it's not already there. Create <code>d = Device("LAPTOP-01", "Windows")</code>, add <code>"compliant"</code> twice, then set <code>dname = d.name</code> and <code>result = d.tags</code>.`,
+    starter: `# define class Device with __init__ and add_tag\n# d = Device("LAPTOP-01", "Windows"); add "compliant" twice\n# dname = ? ; result = ?\n`,
+    check: `
+if 'dname' not in globals() or 'result' not in globals():
+    _feedback = "Create d, then dname and result."
+elif dname == "LAPTOP-01" and result == ["compliant"]:
+    _passed = True; _feedback = "🏗️ A real object: state in __init__, behavior in a method, and no duplicate tag. That's a class."
+else:
+    _feedback = f"Expected dname 'LAPTOP-01' and result ['compliant'] (deduped). Got dname={globals().get('dname')!r}, result={globals().get('result')!r}."
+`,
+    hints: ["Store state in __init__: self.name, self.os, self.tags = [].", "add_tag should check 'if tag not in self.tags' before appending.", "Adding 'compliant' twice must still leave just one."],
+    solution: `class Device:\n    def __init__(self, name, os):\n        self.name = name\n        self.os = os\n        self.tags = []\n    def add_tag(self, tag):\n        if tag not in self.tags:\n            self.tags.append(tag)\n\nd = Device("LAPTOP-01", "Windows")\nd.add_tag("compliant")\nd.add_tag("compliant")\ndname = d.name\nresult = d.tags\nprint(dname, result)`,
+  },
+  {
+    id: "o2", world: "w25", title: "Properties & repr", xp: 90,
+    story: `Objects should expose clean derived values and print readably — <code>@property</code> and <code>__repr__</code> do that.`,
+    deepDive: `A <code>@property</code> turns a method into a computed attribute you access without parentheses; <code>__repr__</code> gives a useful string for debugging and logs:
+<pre>class Device:
+    def __init__(self, name, compliant):
+        self.name = name; self.compliant = compliant
+    @property
+    def status(self):
+        return "ok" if self.compliant else "review"
+    def __repr__(self):
+        return f"Device({self.name}, {self.status})"</pre>
+<p><code>d.status</code> (no parens) reads like data but is computed live. A good <code>__repr__</code> makes objects legible in logs and the REPL.</p>`,
+    why: `Clean objects matter in reviews: a computed property avoids stale duplicate state, and a real __repr__ saves you in debugging. Both are quick wins interviewers notice.`,
+    keyPoints: [
+      "@property = computed attribute, accessed without ().",
+      "__repr__ = the object's debug/log string.",
+      "Compute derived values; don't store what you can derive.",
+    ],
+    references: [{ title: "Python docs — property", url: "https://docs.python.org/3/library/functions.html#property" }],
+    concept: `<pre>@property
+def status(self):
+    return "ok" if self.compliant else "review"
+def __repr__(self):
+    return f"Device({self.name}, {self.status})"</pre>`,
+    task: `Define <code>Device</code> with <code>__init__(self, name, compliant)</code>, a <code>@property</code> <code>status</code> returning <code>"ok"</code> if compliant else <code>"review"</code>, and <code>__repr__</code> returning <code>f"Device({name}, {status})"</code>. Create <code>d = Device("SRV-1", False)</code>; set <code>st = d.status</code> and <code>rep = repr(d)</code>.`,
+    starter: `# define Device with a status property and __repr__\n# d = Device("SRV-1", False) ; st = ? ; rep = ?\n`,
+    check: `
+if 'st' not in globals() or 'rep' not in globals():
+    _feedback = "Create st and rep."
+elif st == "review" and rep == "Device(SRV-1, review)":
+    _passed = True; _feedback = "🏷️ status reads like an attribute but is computed, and repr is log-ready. Clean object."
+else:
+    _feedback = f"Expected st 'review' and rep 'Device(SRV-1, review)'. Got st={globals().get('st')!r}, rep={globals().get('rep')!r}."
+`,
+    hints: ["Decorate the method with @property; access it as d.status (no parens).", "__repr__ should return f\"Device({self.name}, {self.status})\".", "repr(d) calls __repr__."],
+    solution: `class Device:\n    def __init__(self, name, compliant):\n        self.name = name\n        self.compliant = compliant\n    @property\n    def status(self):\n        return "ok" if self.compliant else "review"\n    def __repr__(self):\n        return f"Device({self.name}, {self.status})"\n\nd = Device("SRV-1", False)\nst = d.status\nrep = repr(d)\nprint(st, rep)`,
+  },
+  {
+    id: "o3", world: "w25", title: "Inheritance, Used Well", xp: 100,
+    story: `When several things share behavior, a base class holds the common part and subclasses specialize — but keep it shallow.`,
+    deepDive: `A subclass reuses and overrides a base class; <code>super().__init__(...)</code> calls the parent's setup:
+<pre>class Resource:
+    def __init__(self, id):
+        self.id = id
+    def audit(self):
+        return []                 # base: nothing to flag
+
+class Device(Resource):
+    def __init__(self, id, compliant):
+        super().__init__(id)
+        self.compliant = compliant
+    def audit(self):              # override
+        return [] if self.compliant else ["non-compliant"]</pre>
+<p><b>Use sparingly.</b> Inheritance models a true "is-a" relationship. For "has-a", prefer <b>composition</b> (hold an object as an attribute) and keep hierarchies one level deep — deep trees get brittle.</p>`,
+    why: `Interviews probe whether you reach for inheritance thoughtfully. Knowing super(), override, isinstance — and that composition is often better — signals maturity, not just syntax.`,
+    keyPoints: [
+      "Subclass reuses + overrides a base; super() calls the parent.",
+      "isinstance(obj, Base) is True for subclasses.",
+      "Prefer composition over deep inheritance; keep it shallow.",
+    ],
+    references: [{ title: "Python docs — Inheritance", url: "https://docs.python.org/3/tutorial/classes.html#inheritance" }],
+    concept: `<pre>class Device(Resource):
+    def __init__(self, id, compliant, days):
+        super().__init__(id); self.compliant = compliant; self.days = days
+    def audit(self): ...   # override the base</pre>`,
+    task: `Make a base <code>Resource</code> with <code>__init__(self, id)</code> and <code>audit(self)</code> returning <code>[]</code>. Make <code>Device(Resource)</code> taking <code>(id, compliant, days_since_seen)</code> (call <code>super().__init__</code>) whose <code>audit</code> returns issues: <code>"non-compliant"</code> if not compliant, <code>"stale"</code> if <code>days_since_seen &gt; 30</code>. Create <code>Device("DEV-9", False, 45)</code>; set <code>issues = sorted(d.audit())</code> and <code>is_resource = isinstance(d, Resource)</code>.`,
+    starter: `# class Resource (base) and class Device(Resource) overriding audit\n# d = Device("DEV-9", False, 45) ; issues = sorted(d.audit()) ; is_resource = ?\n`,
+    check: `
+if 'issues' not in globals() or 'is_resource' not in globals():
+    _feedback = "Create issues and is_resource."
+elif issues == ["non-compliant", "stale"] and is_resource is True:
+    _passed = True; _feedback = "🧬 Shared behavior in the base, specialised in the subclass, and isinstance proves the 'is-a'. Inheritance used well."
+else:
+    _feedback = f"Expected issues ['non-compliant', 'stale'] and is_resource True. Got issues={globals().get('issues')!r}, is_resource={globals().get('is_resource')!r}."
+`,
+    hints: ["Device.__init__ should call super().__init__(id) then store its own fields.", "audit builds a list: add 'non-compliant' if not compliant, 'stale' if days_since_seen > 30.", "isinstance(d, Resource) is True because Device subclasses Resource."],
+    solution: `class Resource:\n    def __init__(self, id):\n        self.id = id\n    def audit(self):\n        return []\n\nclass Device(Resource):\n    def __init__(self, id, compliant, days_since_seen):\n        super().__init__(id)\n        self.compliant = compliant\n        self.days_since_seen = days_since_seen\n    def audit(self):\n        issues = []\n        if not self.compliant:\n            issues.append("non-compliant")\n        if self.days_since_seen > 30:\n            issues.append("stale")\n        return issues\n\nd = Device("DEV-9", False, 45)\nissues = sorted(d.audit())\nis_resource = isinstance(d, Resource)\nprint(issues, is_resource)`,
+  },
+  {
+    id: "o4", world: "w25", title: "Class vs dict vs dataclass", xp: 100,
+    story: `The interview question: "would you use a dict, a class, or a dataclass here?" Knowing the trade-off is the real skill.`,
+    deepDive: `Three ways to hold structured data, each with a fit:
+<ul>
+<li><b>dict</b> — loose, dynamic keys. Best for unknown/arbitrary shapes and JSON you just parsed.</li>
+<li><b>class</b> — when the thing has real <i>behavior</i> or invariants to enforce.</li>
+<li><b>dataclass</b> — a class that's mostly data: you get <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for free. The sweet spot for known-shape records.</li>
+</ul>
+<pre>from dataclasses import dataclass
+@dataclass
+class Finding:
+    severity: str
+    host: str
+    score: int = 0
+
+Finding("high","h1") == Finding("high","h1")   # True — free __eq__</pre>`,
+    why: `Reaching for a dataclass for a record (not a bare dict, not a hand-written class) is exactly the judgment reviewers and interviewers look for.`,
+    keyPoints: [
+      "dict for arbitrary/JSON shapes; class for behavior/invariants.",
+      "dataclass = known-shape record with free init/repr/eq.",
+      "Pick the lightest tool that still gives the guarantees you need.",
+    ],
+    references: [{ title: "Python docs — dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" }],
+    concept: `<pre>@dataclass
+class Finding:
+    severity: str
+    host: str
+    score: int = 0</pre>`,
+    task: `Define a <code>@dataclass</code> <code>Finding</code> with fields <code>severity: str</code>, <code>host: str</code>, and <code>score: int = 0</code>. Create <code>f = Finding("high", "h1", 5)</code>; set <code>auto_repr = repr(f)</code> and <code>eq = (Finding("high", "h1") == Finding("high", "h1"))</code>.`,
+    starter: `from dataclasses import dataclass\n\n# @dataclass Finding(severity, host, score=0)\n# f = Finding("high", "h1", 5) ; auto_repr = repr(f) ; eq = ?\n`,
+    check: `
+if 'auto_repr' not in globals() or 'eq' not in globals():
+    _feedback = "Create auto_repr and eq."
+elif eq is True and "Finding(" in auto_repr and "severity='high'" in auto_repr:
+    _passed = True; _feedback = "🎯 A dataclass gave you a clean repr AND value equality for free — the right tool for a record."
+else:
+    _feedback = f"Expected eq True and a dataclass repr containing severity='high'. Got eq={globals().get('eq')!r}, auto_repr={globals().get('auto_repr')!r}."
+`,
+    hints: ["Decorate with @dataclass and annotate the fields with types.", "score: int = 0 gives a default.", "Two dataclass instances with equal fields compare == automatically."],
+    solution: `from dataclasses import dataclass\n\n@dataclass\nclass Finding:\n    severity: str\n    host: str\n    score: int = 0\n\nf = Finding("high", "h1", 5)\nauto_repr = repr(f)\neq = Finding("high", "h1") == Finding("high", "h1")\nprint(auto_repr, eq)`,
+  },
+  {
+    id: "o5", world: "w25", title: "Capstone: Build a TagManager", xp: 180,
+    story: `No hints. Build a small stateful manager class — the shape of a real automation client that holds an inventory and acts on it.`,
+    deepDive: `This mirrors how you'd wrap a device inventory (or an API client): state in <code>__init__</code>, methods that mutate or report on it. Compose; keep methods focused.`,
+    why: `A class that holds state and exposes clear methods is exactly how you'd structure reusable automation — and a clean, tested small class is a strong interview artifact.`,
+    keyPoints: [
+      "Hold the collection as instance state.",
+      "Methods mutate state (tag) and derive views (report).",
+      "Return useful values so callers can act/verify.",
+    ],
+    references: [{ title: "Python docs — Classes", url: "https://docs.python.org/3/tutorial/classes.html" }],
+    concept: `Build a <code>TagManager</code> holding device dicts, with <code>add</code>, <code>tag_noncompliant</code>, and <code>report</code> methods.`,
+    task: `Write a class <code>TagManager</code>: <code>__init__</code> starts an empty <code>devices</code> list; <code>add(device)</code> appends a device dict; <code>tag_noncompliant()</code> appends <code>"quarantine"</code> to the <code>tags</code> list of every device whose <code>compliant</code> is False (create the list if missing) and returns how many it tagged; <code>report()</code> returns a dict of <code>os</code> → count. Then build the manager with the three given devices and set <code>quarantined</code> = <code>tag_noncompliant()</code> result and <code>rep</code> = <code>report()</code>.`,
+    starter: `# class TagManager with __init__, add, tag_noncompliant, report\n# tm = TagManager(); add these three, then set quarantined and rep:\n#   {"name":"A","os":"Windows","compliant":True}\n#   {"name":"B","os":"Windows","compliant":False}\n#   {"name":"C","os":"macOS","compliant":False}\n`,
+    check: `
+if 'quarantined' not in globals() or 'rep' not in globals():
+    _feedback = "Create the TagManager, then quarantined and rep."
+elif quarantined == 2 and rep == {"Windows": 2, "macOS": 1} and tm.devices[1].get("tags") == ["quarantine"]:
+    _passed = True; _feedback = "🏆 A stateful manager class — holds an inventory, mutates it, and reports on it. That's how real automation is structured."
+else:
+    _feedback = f"Expected quarantined 2 and rep {{'Windows': 2, 'macOS': 1}} with B tagged. Got quarantined={globals().get('quarantined')!r}, rep={globals().get('rep')!r}."
+`,
+    hints: [],
+    solution: `class TagManager:\n    def __init__(self):\n        self.devices = []\n    def add(self, device):\n        self.devices.append(device)\n    def tag_noncompliant(self):\n        n = 0\n        for d in self.devices:\n            if not d.get("compliant", True):\n                d.setdefault("tags", []).append("quarantine")\n                n += 1\n        return n\n    def report(self):\n        out = {}\n        for d in self.devices:\n            out[d["os"]] = out.get(d["os"], 0) + 1\n        return out\n\ntm = TagManager()\ntm.add({"name": "A", "os": "Windows", "compliant": True})\ntm.add({"name": "B", "os": "Windows", "compliant": False})\ntm.add({"name": "C", "os": "macOS", "compliant": False})\nquarantined = tm.tag_noncompliant()\nrep = tm.report()\nprint(quarantined, rep)`,
   },
 
   /* ================= WORLD 21: REAL-WORLD PYTHON (interview bridge) ================= */
