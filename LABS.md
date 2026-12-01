@@ -43,7 +43,7 @@ Follow it top to bottom. Each lab names the quest world(s) it cashes in.
 | **Log Forensics / Incident** (`labs/forensics/`) | ✅ built | 🟠 advanced | Reconstruct an SSH brute-force → compromise → exfiltration from real logs | Python Quest *Regex on Logs*, *Log Analytics*, *Incident Response* |
 | **Service Enumeration** (`net-labs/recon/`) | 🧭 planned | 🟡 intermediate | `nmap` real services in Docker, banner-grab, map the attack surface | Network Quest *recon, ports* |
 | **Firewall / iptables** (`net-labs/firewall/`) | 🧭 planned | 🟠 advanced | Configure real `iptables` to pass the connectivity grader | Network Quest *firewalls* |
-| **Advanced Web: SSRF / deserialization** (`labs/web-advanced/`) | 🧭 planned | 🔴 expert | SSRF to internal metadata, unsafe deserialization RCE; then mitigate | Network Quest *AppSec* |
+| **Advanced Web: SSRF / deserialization** (`labs/web-advanced/`) | ✅ built | 🔴 expert | SSRF to internal metadata + pickle-deserialization RCE; then mitigate both | Python Quest *Safe Deserialization*/*Block SSRF*; Network Quest *SSRF to Metadata* |
 
 **Legend:** ✅ built & CI-verified · 🔜 building next · 🧭 planned.
 

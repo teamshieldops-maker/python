@@ -77,3 +77,15 @@ jobs:
           cd labs/forensics
           cp solutions/investigate.py investigate.py
           python grade.py
+
+      - name: Advanced-web room — prove the attack (SSRF + deser, 2/2)
+        run: |
+          cd labs/web-advanced
+          cp solutions/exploit.py exploit.py
+          python grade.py attack
+
+      - name: Advanced-web room — prove the fixes (patched blocks both)
+        run: |
+          cd labs/web-advanced
+          cp solutions/patched_app.py app/vulnerable_app.py
+          python grade.py defend
