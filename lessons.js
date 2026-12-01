@@ -1712,7 +1712,7 @@ secrets.token_hex(16)        # 32-hex-char token
 secrets.token_urlsafe(16)    # URL-safe token
 secrets.compare_digest(a, b) # constant-time equality</pre>
 <p>Compare secrets with <code>compare_digest</code>, never <code>==</code> — <code>==</code> returns early on the first differing byte, leaking length/content via timing.</p>
-<p><b>Passwords are different again:</b> never store them raw or as a fast hash. Use a slow, salted KDF — <code>bcrypt</code>, <code>argon2</code>, or <code>hashlib.pbkdf2_hmac</code> with a per-user salt and many iterations (do that locally; this browser's hashlib omits pbkdf2).</p>`,
+<p><b>Passwords are different again:</b> never store them raw or as a fast hash. Use a slow, salted KDF — <code>bcrypt</code>, <code>argon2</code>, or <code>PBKDF2</code> with a per-user salt and many iterations. You'll run real PBKDF2 a few lessons from now ("Password Hashing").</p>`,
     why: `"How do you generate a session token / compare a signature?" The expected answer is the secrets module and constant-time comparison. Reaching for random here is an instant red flag.`,
     keyPoints: [
       "secrets (not random) for tokens, keys, reset codes.",
@@ -1885,6 +1885,101 @@ else:
 `,
     hints: ["normpath(join(base, name)) collapses the .. segments.", "Keep it only if it equals base or starts with base + os.sep.", "Return None when it escapes."],
     solution: `import os\n\ndef safe_join(base, name):\n    base = os.path.normpath(base)\n    full = os.path.normpath(os.path.join(base, name))\n    if full == base or full.startswith(base + os.sep):\n        return full\n    return None\n\nok = safe_join("/srv/data", "report.txt")\nescape = safe_join("/srv/data", "../../etc/passwd")\nprint(ok, escape)`,
+  },
+  {
+    id: "s8", world: "w23", title: "Password Hashing (real PBKDF2)", xp: 140, requires: ["cryptography"],
+    story: `Now the real thing: hash a password with a slow, salted key-derivation function using the <code>cryptography</code> library — loaded live into your browser.`,
+    deepDive: `Never store passwords as plaintext or a single fast hash (SHA-256) — GPUs brute-force those billions/sec. Use a deliberately slow, salted KDF so each guess is expensive:
+<pre>from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from cryptography.hazmat.primitives import hashes
+kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100_000)
+digest = kdf.derive(password_bytes)          # store salt + digest
+PBKDF2HMAC(...).verify(password_bytes, digest)  # raises on mismatch</pre>
+<p>Each PBKDF2HMAC object is single-use — build a fresh one to derive and another to verify. In production prefer <b>argon2</b> or <b>bcrypt</b> (memory-hard); PBKDF2 is the stdlib-adjacent baseline.</p>
+<p>The environment fetches the real <code>cryptography</code> wheel from the CDN the first time you Run — the same library you'd <code>pip install</code> locally.</p>`,
+    why: `"How do you store passwords?" has one acceptable shape: slow, salted KDF (argon2/bcrypt/PBKDF2) with per-user salt — never plain or SHA-only. Running it cements it.`,
+    keyPoints: [
+      "Slow + salted KDF per password; store salt + digest, never the password.",
+      "PBKDF2HMAC.derive() to hash; .verify() to check (raises on mismatch).",
+      "Prefer argon2/bcrypt in prod; never a bare fast hash.",
+    ],
+    references: [{ title: "cryptography — PBKDF2HMAC", url: "https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/#pbkdf2" }],
+    concept: `<pre>kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100000)
+digest = kdf.derive(password)</pre>`,
+    task: `Derive <code>digest</code> (hex) from <code>password</code> with PBKDF2HMAC-SHA256 (length 32, 100000 iterations, the given <code>salt</code>). Then set <code>matches</code> True if verifying the same password succeeds, and <code>rejects</code> True if a wrong password is refused.`,
+    starter: `from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC\nfrom cryptography.hazmat.primitives import hashes\n\npassword = b"correct horse battery staple"\nsalt = b"per-user-salt-16"\n\n# digest = ? (hex) ; matches = ? ; rejects = ?\n`,
+    check: `
+if 'digest' not in globals() or 'matches' not in globals() or 'rejects' not in globals():
+    _feedback = "Create digest, matches and rejects."
+elif isinstance(digest, str) and len(digest) == 64 and matches is True and rejects is True:
+    _passed = True; _feedback = "🔑 Real PBKDF2: salted, 100k iterations, verifies the right password and refuses the wrong one."
+else:
+    _feedback = f"Expected a 64-hex digest, matches True, rejects True. Got digest len {len(str(globals().get('digest','')))}, matches={globals().get('matches')!r}, rejects={globals().get('rejects')!r}."
+`,
+    hints: ["Build a fresh PBKDF2HMAC each time (they're single-use): one to derive, one to verify.", "digest = kdf.derive(password).hex().", "Use a new kdf.verify(password, bytes.fromhex(digest)) in try/except; wrong password raises."],
+    solution: `from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC\nfrom cryptography.hazmat.primitives import hashes\n\npassword = b"correct horse battery staple"\nsalt = b"per-user-salt-16"\n\ndef kdf():\n    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100000)\n\ndigest = kdf().derive(password).hex()\n\nmatches = False\ntry:\n    kdf().verify(password, bytes.fromhex(digest)); matches = True\nexcept Exception:\n    matches = False\n\nrejects = False\ntry:\n    kdf().verify(b"wrong password", bytes.fromhex(digest))\nexcept Exception:\n    rejects = True\nprint(digest, matches, rejects)`,
+  },
+  {
+    id: "s9", world: "w23", title: "Parameterized SQL on a Real DB", xp: 140, requires: ["sqlite3"],
+    story: `You learned the pattern — now prove it. Spin up a real SQLite database and watch a parameterized query neutralize an injection payload.`,
+    deepDive: `A live <code>sqlite3</code> database (loaded into your browser) makes the point concrete. The same payload that would wreck a string-built query is inert when bound as a parameter:
+<pre>con = sqlite3.connect(":memory:")
+con.execute("INSERT INTO users VALUES (?)", (name,))            # bound = data
+con.execute("SELECT name FROM users WHERE name = ?", (evil,))   # DROP never runs</pre>
+<p>Because the value travels separately from the SQL text, <code>"alice'; DROP TABLE users;--"</code> is just a (non-matching) name. The table survives.</p>`,
+    why: `Demonstrating injection safety against a real DB — not just describing it — is the difference between knowing the term and knowing the fix.`,
+    keyPoints: [
+      "Placeholders bind values as data; the SQL text is fixed.",
+      "An injection payload becomes a harmless literal — the table is untouched.",
+      "This is exactly what ORMs do under the hood.",
+    ],
+    references: [{ title: "Python docs — sqlite3 placeholders", url: "https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" }],
+    concept: `<pre>con.execute("SELECT name FROM users WHERE name = ?", (evil,))
+# table still intact afterwards</pre>`,
+    task: `A real in-memory DB is yours to build. Create a <code>users</code> table with <code>alice</code> and <code>bob</code>. Do a parameterized lookup for the malicious <code>evil</code> value, then set <code>found</code> = rows for name <code>"alice"</code> and <code>table_intact</code> = True if the table still holds 2 rows.`,
+    starter: `import sqlite3\nevil = "alice'; DROP TABLE users;--"\n\n# con = sqlite3.connect(":memory:"); create users(name) with alice, bob\n# do a parameterized lookup with evil, then set found and table_intact\n`,
+    check: `
+if 'found' not in globals() or 'table_intact' not in globals():
+    _feedback = "Create found and table_intact."
+elif len(found) == 1 and found[0][0] == "alice" and table_intact is True:
+    _passed = True; _feedback = "🛡️ The DROP payload was bound as data — the table survived and the real lookup worked. Parameterization, proven."
+else:
+    _feedback = f"Expected found == [('alice',)] and table_intact True. Got found={globals().get('found')!r}, table_intact={globals().get('table_intact')!r}."
+`,
+    hints: ["con.execute('CREATE TABLE users (name TEXT)'); con.executemany('INSERT INTO users VALUES (?)', [('alice',), ('bob',)]).", "Look up with a ? placeholder: con.execute('SELECT name FROM users WHERE name = ?', (evil,)).fetchall().", "found = lookup for 'alice'; table_intact = COUNT(*) == 2."],
+    solution: `import sqlite3\nevil = "alice'; DROP TABLE users;--"\n\ncon = sqlite3.connect(":memory:")\ncon.execute("CREATE TABLE users (name TEXT)")\ncon.executemany("INSERT INTO users VALUES (?)", [("alice",), ("bob",)])\n\ncon.execute("SELECT name FROM users WHERE name = ?", (evil,)).fetchall()\nfound = con.execute("SELECT name FROM users WHERE name = ?", ("alice",)).fetchall()\ntable_intact = con.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 2\nprint(found, table_intact)`,
+  },
+  {
+    id: "s10", world: "w23", title: "Encrypt Data at Rest (Fernet)", xp: 150, requires: ["cryptography"],
+    story: `Secrets you must store (tokens, config values) should be encrypted. Fernet gives you safe, authenticated symmetric encryption in a few lines.`,
+    deepDive: `<code>Fernet</code> (from <code>cryptography</code>) is authenticated symmetric encryption (AES-CBC + HMAC) with a simple API — so you don't roll your own crypto:
+<pre>from cryptography.fernet import Fernet
+key = Fernet.generate_key()          # store this in a KMS/vault, NOT in code
+f = Fernet(key)
+token = f.encrypt(b"secret")         # ciphertext (tamper-evident)
+f.decrypt(token)                     # -> b"secret"; wrong key / tampering raises</pre>
+<p>The hard part isn't the encryption — it's <b>key management</b>: keep keys in a KMS or secrets manager, rotate them, and never commit them. Decryption with the wrong key fails loudly (authenticated).</p>`,
+    why: `"How would you store a sensitive value at rest?" → authenticated symmetric encryption (Fernet/AES-GCM) with managed keys, not a hand-rolled XOR. And the honest follow-up: key management is the real problem.`,
+    keyPoints: [
+      "Fernet = authenticated symmetric encryption; don't roll your own.",
+      "Wrong key or tampered ciphertext fails to decrypt (authenticated).",
+      "Key management (KMS/vault, rotation, never in code) is the hard part.",
+    ],
+    references: [{ title: "cryptography — Fernet", url: "https://cryptography.io/en/latest/fernet/" }],
+    concept: `<pre>f = Fernet(Fernet.generate_key())
+token = f.encrypt(b"secret"); f.decrypt(token)  # round-trips</pre>`,
+    task: `Generate a key, encrypt <code>b"api-key-12345"</code> into <code>token</code>, and decrypt it back into <code>decrypted</code> (a str). Then confirm a <b>different</b> key can't read it: set <code>tamper_blocked</code> True if decrypting <code>token</code> with another key raises.`,
+    starter: `from cryptography.fernet import Fernet, InvalidToken\n\n# token = ? ; decrypted = ? (str) ; tamper_blocked = ?\n`,
+    check: `
+if 'decrypted' not in globals() or 'token' not in globals() or 'tamper_blocked' not in globals():
+    _feedback = "Create token, decrypted and tamper_blocked."
+elif decrypted == "api-key-12345" and token != b"api-key-12345" and tamper_blocked is True:
+    _passed = True; _feedback = "🔒 Encrypted, round-tripped, and a foreign key was rejected — authenticated symmetric encryption, done right."
+else:
+    _feedback = f"Expected decrypted 'api-key-12345', a real ciphertext token, and tamper_blocked True. Got decrypted={globals().get('decrypted')!r}, tamper_blocked={globals().get('tamper_blocked')!r}."
+`,
+    hints: ["key = Fernet.generate_key(); f = Fernet(key); token = f.encrypt(b'api-key-12345').", "decrypted = f.decrypt(token).decode().", "Make a second Fernet(Fernet.generate_key()); its .decrypt(token) raises InvalidToken — catch it to set tamper_blocked."],
+    solution: `from cryptography.fernet import Fernet, InvalidToken\n\nkey = Fernet.generate_key()\nf = Fernet(key)\ntoken = f.encrypt(b"api-key-12345")\ndecrypted = f.decrypt(token).decode()\n\ntamper_blocked = False\ntry:\n    Fernet(Fernet.generate_key()).decrypt(token)\nexcept InvalidToken:\n    tamper_blocked = True\nprint(decrypted, tamper_blocked)`,
   },
   {
     id: "s7", world: "w23", title: "Capstone: Secure Ingest", xp: 200,

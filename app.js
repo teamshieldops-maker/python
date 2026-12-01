@@ -82,8 +82,20 @@ function indent(src) {
   return src.split("\n").map(l => "    " + l).join("\n");
 }
 
-async function runUserCode(userCode, testCode) {
+// Lazily fetch Pyodide packages (sqlite3, cryptography, …) from the CDN the
+// first time a lesson needs them. Cached after first load.
+let _loadedPkgs = new Set();
+async function ensurePackages(reqs) {
+  if (!reqs || !reqs.length || !pyodide || !pyodide.loadPackage) return;
+  const need = reqs.filter(p => !_loadedPkgs.has(p));
+  if (!need.length) return;
+  await pyodide.loadPackage(need);
+  need.forEach(p => _loadedPkgs.add(p));
+}
+
+async function runUserCode(userCode, testCode, requires) {
   if (!pyReady) return { passed: false, feedback: "Python is still loading…", output: "", state: null };
+  try { await ensurePackages(requires); } catch (e) { /* offline — the import in-code will report it */ }
 
   // ENV_PYTHON (from env.js) builds the fresh simulated intune/graph/falcon
   // world at the top level, then user + test code run inside a try block.
@@ -275,9 +287,10 @@ async function doRun(lesson, isCheck) {
   const feedbackEl = document.getElementById("feedback");
   feedbackEl.className = "feedback";
   feedbackEl.textContent = "";
-  consoleEl.textContent = "⏳ running…";
+  const needsLoad = lesson.requires && lesson.requires.some(p => !_loadedPkgs.has(p));
+  consoleEl.textContent = needsLoad ? ("📦 loading " + lesson.requires.join(", ") + " from CDN … (first time only)") : "⏳ running…";
 
-  const res = await runUserCode(editor.value, isCheck ? lesson.check : "");
+  const res = await runUserCode(editor.value, isCheck ? lesson.check : "", lesson.requires);
   consoleEl.textContent = res.output ? res.output : "(no output)";
   if (res.state) renderPortal(res.state);
 
@@ -810,7 +823,7 @@ async function replReset() {
 /* ---------------- interview drill (timed, hint-free) ---------------- */
 let drillLesson = null, drillTimerId = null, drillStart = 0;
 function drillPool() {
-  return LESSONS.filter(l => /Capstone|BOSS/i.test(l.title) || l.world === "w21" || l.world === "w22");
+  return LESSONS.filter(l => /Capstone|BOSS/i.test(l.title) || ["w21", "w22", "w23", "w24"].includes(l.world));
 }
 function fmtTime(ms) {
   const s = Math.floor(ms / 1000);
@@ -845,8 +858,8 @@ async function drillCheck() {
   const out = document.getElementById("drill-out");
   out.classList.remove("err");
   if (!pyReady) { out.textContent = "🐍 Python is still loading…"; return; }
-  out.textContent = "Checking…";
-  const res = await runUserCode(document.getElementById("drill-ed").value, drillLesson.check);
+  out.textContent = (drillLesson.requires && drillLesson.requires.some(p => !_loadedPkgs.has(p))) ? ("📦 loading " + drillLesson.requires.join(", ") + " …") : "Checking…";
+  const res = await runUserCode(document.getElementById("drill-ed").value, drillLesson.check, drillLesson.requires);
   const elapsed = fmtTime(Date.now() - drillStart);
   if (res.passed) {
     stopDrillTimer();
@@ -862,7 +875,7 @@ async function drillRun() {
   const out = document.getElementById("drill-out");
   if (!pyReady) { out.textContent = "🐍 Python is still loading…"; return; }
   out.textContent = "Running…";
-  const res = await runUserCode(document.getElementById("drill-ed").value, "");
+  const res = await runUserCode(document.getElementById("drill-ed").value, "", drillLesson.requires);
   out.classList.remove("err");
   if (res.feedback) { out.classList.add("err"); out.textContent = res.feedback; }
   else out.textContent = res.output || "(ran — no output; add print(...) to inspect)";
