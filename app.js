@@ -731,6 +731,76 @@ async function runPlayground() {
   out.textContent = text.trim() || "(ran successfully — no output. Add print(...) to see results.)";
 }
 
+/* ---------------- interview drill (timed, hint-free) ---------------- */
+let drillLesson = null, drillTimerId = null, drillStart = 0;
+function drillPool() {
+  return LESSONS.filter(l => /Capstone|BOSS/i.test(l.title) || l.world === "w21" || l.world === "w22");
+}
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function startDrillTimer() {
+  drillStart = Date.now();
+  clearInterval(drillTimerId);
+  document.getElementById("drill-timer").textContent = "00:00";
+  drillTimerId = setInterval(() => {
+    const el = document.getElementById("drill-timer");
+    if (el) el.textContent = fmtTime(Date.now() - drillStart);
+  }, 1000);
+}
+function stopDrillTimer() { clearInterval(drillTimerId); }
+function pickDrill() {
+  const pool = drillPool();
+  drillLesson = pool[Math.floor(Math.random() * pool.length)];
+  const world = WORLDS.find(w => w.id === drillLesson.world);
+  document.getElementById("drill-task").innerHTML = `<b>🎯 ${escapeHtml(drillLesson.title)}</b><br>${drillLesson.task}`;
+  const tb = document.getElementById("drill-tier");
+  tb.textContent = world && world.tier ? world.tier : "";
+  tb.className = "tier-badge" + (world && world.tier ? " tier-" + world.tier : "");
+  document.getElementById("drill-ed").value = drillLesson.starter || "";
+  const out = document.getElementById("drill-out");
+  out.classList.remove("err");
+  out.textContent = "⏱️ Timer running — solve it, then Check.";
+  startDrillTimer();
+}
+async function drillCheck() {
+  if (!drillLesson) { pickDrill(); return; }
+  const out = document.getElementById("drill-out");
+  out.classList.remove("err");
+  if (!pyReady) { out.textContent = "🐍 Python is still loading…"; return; }
+  out.textContent = "Checking…";
+  const res = await runUserCode(document.getElementById("drill-ed").value, drillLesson.check);
+  const elapsed = fmtTime(Date.now() - drillStart);
+  if (res.passed) {
+    stopDrillTimer();
+    out.textContent = `✅ PASS in ${elapsed}\n` + (res.feedback || "") + (res.output ? "\n\n" + res.output : "");
+    confetti();
+  } else {
+    out.classList.add("err");
+    out.textContent = `❌ Not yet (${elapsed})\n` + (res.feedback || res.output || "Keep going.");
+  }
+}
+async function drillRun() {
+  if (!drillLesson) return;
+  const out = document.getElementById("drill-out");
+  if (!pyReady) { out.textContent = "🐍 Python is still loading…"; return; }
+  out.textContent = "Running…";
+  const res = await runUserCode(document.getElementById("drill-ed").value, "");
+  out.classList.remove("err");
+  if (res.feedback) { out.classList.add("err"); out.textContent = res.feedback; }
+  else out.textContent = res.output || "(ran — no output; add print(...) to inspect)";
+}
+function drillReveal() {
+  if (!drillLesson) return;
+  stopDrillTimer();
+  const out = document.getElementById("drill-out");
+  out.classList.remove("err");
+  out.textContent = "— Reference solution —\n\n" + (drillLesson.solution || "(none)");
+}
+function openDrill() { if (!drillLesson) pickDrill(); document.getElementById("drill-modal").classList.add("show"); }
+function closeDrill() { stopDrillTimer(); document.getElementById("drill-modal").classList.remove("show"); }
+
 /* ---------------- roadmap / path outline ---------------- */
 function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
@@ -793,6 +863,13 @@ window.addEventListener("DOMContentLoaded", () => {
   // roadmap
   wire("roadmap-btn", openRoadmap);
   wire("roadmap-close", closeRoadmap);
+  // interview drill
+  wire("drill-btn", openDrill);
+  wire("drill-close", closeDrill);
+  wire("drill-new", pickDrill);
+  wire("drill-check", drillCheck);
+  wire("drill-run", drillRun);
+  wire("drill-reveal", drillReveal);
   // playground
   wire("play-btn", openPlay);
   wire("play-close", closePlay);

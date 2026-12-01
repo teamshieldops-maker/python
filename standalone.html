@@ -299,6 +299,12 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
 .tier-Advanced { color: #ffcf5c; border-color: rgba(255,207,92,.5); }
 .tier-Expert { color: #ff6b81; border-color: rgba(255,107,129,.5); }
 
+/* ---------- interview drill ---------- */
+.drill-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.drill-timer { font-family: "JetBrains Mono", Consolas, monospace; font-size: 18px; font-weight: 800; color: var(--accent2); min-width: 58px; }
+.drill-task { background: rgba(124,92,255,.1); border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin-bottom: 12px; }
+.drill-task code { background: #0b0f1f; padding: 1px 5px; border-radius: 5px; }
+
 </style>
   <!-- Pyodide: runs real Python in your browser -->
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
@@ -329,6 +335,7 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
         <div class="xp-sub"><span id="xp-into">0 / 150</span> to next level</div>
       </div>
       <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
+      <button id="drill-btn" class="mini-btn" title="Timed, hint-free interview drill">🎯 Drill</button>
       <button id="play-btn" class="mini-btn" title="Open the free Python playground">🧪 Playground</button>
       <button id="backup-btn" class="mini-btn" title="Sync / backup your progress">☁ sync</button>
       <button id="reset-progress" class="mini-btn danger" title="Reset all progress">reset</button>
@@ -380,6 +387,29 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
       </details>
       <div class="modal-btns" style="margin-top:14px"><button id="close-modal" class="btn ghost">Close</button></div>
       <div id="backup-msg" class="backup-msg"></div>
+    </div>
+  </div>
+
+  <div id="drill-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">🎯 Interview Drill <button id="drill-close" class="mini-btn play-x">✕ close</button></div>
+      <p class="modal-text">A random, interview-grade prompt pulled from the capstones and boss challenges — no concept, no hints, just you, the problem and a timer. Write it, Check it, like a live hands-on round.</p>
+      <div class="drill-bar">
+        <span id="drill-tier" class="tier-badge"></span>
+        <span id="drill-timer" class="drill-timer">00:00</span>
+        <button id="drill-new" class="btn ghost">↻ New prompt</button>
+      </div>
+      <div id="drill-task" class="drill-task"></div>
+      <div class="editor-wrap">
+        <div class="editor-bar"><span>drill.py</span></div>
+        <textarea id="drill-ed" class="play-ed" spellcheck="false"></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="drill-check" class="btn check">✓ Check</button>
+        <button id="drill-run" class="btn run">▶ Run</button>
+        <button id="drill-reveal" class="btn ghost">👀 Reveal solution</button>
+      </div>
+      <div id="drill-out" class="play-out">Press "New prompt" to begin.</div>
     </div>
   </div>
 
@@ -7109,6 +7139,76 @@ async function runPlayground() {
   out.textContent = text.trim() || "(ran successfully — no output. Add print(...) to see results.)";
 }
 
+/* ---------------- interview drill (timed, hint-free) ---------------- */
+let drillLesson = null, drillTimerId = null, drillStart = 0;
+function drillPool() {
+  return LESSONS.filter(l => /Capstone|BOSS/i.test(l.title) || l.world === "w21" || l.world === "w22");
+}
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function startDrillTimer() {
+  drillStart = Date.now();
+  clearInterval(drillTimerId);
+  document.getElementById("drill-timer").textContent = "00:00";
+  drillTimerId = setInterval(() => {
+    const el = document.getElementById("drill-timer");
+    if (el) el.textContent = fmtTime(Date.now() - drillStart);
+  }, 1000);
+}
+function stopDrillTimer() { clearInterval(drillTimerId); }
+function pickDrill() {
+  const pool = drillPool();
+  drillLesson = pool[Math.floor(Math.random() * pool.length)];
+  const world = WORLDS.find(w => w.id === drillLesson.world);
+  document.getElementById("drill-task").innerHTML = `<b>🎯 ${escapeHtml(drillLesson.title)}</b><br>${drillLesson.task}`;
+  const tb = document.getElementById("drill-tier");
+  tb.textContent = world && world.tier ? world.tier : "";
+  tb.className = "tier-badge" + (world && world.tier ? " tier-" + world.tier : "");
+  document.getElementById("drill-ed").value = drillLesson.starter || "";
+  const out = document.getElementById("drill-out");
+  out.classList.remove("err");
+  out.textContent = "⏱️ Timer running — solve it, then Check.";
+  startDrillTimer();
+}
+async function drillCheck() {
+  if (!drillLesson) { pickDrill(); return; }
+  const out = document.getElementById("drill-out");
+  out.classList.remove("err");
+  if (!pyReady) { out.textContent = "🐍 Python is still loading…"; return; }
+  out.textContent = "Checking…";
+  const res = await runUserCode(document.getElementById("drill-ed").value, drillLesson.check);
+  const elapsed = fmtTime(Date.now() - drillStart);
+  if (res.passed) {
+    stopDrillTimer();
+    out.textContent = `✅ PASS in ${elapsed}\n` + (res.feedback || "") + (res.output ? "\n\n" + res.output : "");
+    confetti();
+  } else {
+    out.classList.add("err");
+    out.textContent = `❌ Not yet (${elapsed})\n` + (res.feedback || res.output || "Keep going.");
+  }
+}
+async function drillRun() {
+  if (!drillLesson) return;
+  const out = document.getElementById("drill-out");
+  if (!pyReady) { out.textContent = "🐍 Python is still loading…"; return; }
+  out.textContent = "Running…";
+  const res = await runUserCode(document.getElementById("drill-ed").value, "");
+  out.classList.remove("err");
+  if (res.feedback) { out.classList.add("err"); out.textContent = res.feedback; }
+  else out.textContent = res.output || "(ran — no output; add print(...) to inspect)";
+}
+function drillReveal() {
+  if (!drillLesson) return;
+  stopDrillTimer();
+  const out = document.getElementById("drill-out");
+  out.classList.remove("err");
+  out.textContent = "— Reference solution —\n\n" + (drillLesson.solution || "(none)");
+}
+function openDrill() { if (!drillLesson) pickDrill(); document.getElementById("drill-modal").classList.add("show"); }
+function closeDrill() { stopDrillTimer(); document.getElementById("drill-modal").classList.remove("show"); }
+
 /* ---------------- roadmap / path outline ---------------- */
 function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal").classList.add("show"); }
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
@@ -7171,6 +7271,13 @@ window.addEventListener("DOMContentLoaded", () => {
   // roadmap
   wire("roadmap-btn", openRoadmap);
   wire("roadmap-close", closeRoadmap);
+  // interview drill
+  wire("drill-btn", openDrill);
+  wire("drill-close", closeDrill);
+  wire("drill-new", pickDrill);
+  wire("drill-check", drillCheck);
+  wire("drill-run", drillRun);
+  wire("drill-reveal", drillReveal);
   // playground
   wire("play-btn", openPlay);
   wire("play-close", closePlay);

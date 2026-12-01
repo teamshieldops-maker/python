@@ -34,6 +34,7 @@
         <div class="xp-sub"><span id="xp-into">0 / 150</span> to next level</div>
       </div>
       <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
+      <button id="drill-btn" class="mini-btn" title="Timed, hint-free interview drill">🎯 Drill</button>
       <button id="play-btn" class="mini-btn" title="Open the free Python playground">🧪 Playground</button>
       <button id="backup-btn" class="mini-btn" title="Sync / backup your progress">☁ sync</button>
       <button id="reset-progress" class="mini-btn danger" title="Reset all progress">reset</button>
@@ -85,6 +86,29 @@
       </details>
       <div class="modal-btns" style="margin-top:14px"><button id="close-modal" class="btn ghost">Close</button></div>
       <div id="backup-msg" class="backup-msg"></div>
+    </div>
+  </div>
+
+  <div id="drill-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">🎯 Interview Drill <button id="drill-close" class="mini-btn play-x">✕ close</button></div>
+      <p class="modal-text">A random, interview-grade prompt pulled from the capstones and boss challenges — no concept, no hints, just you, the problem and a timer. Write it, Check it, like a live hands-on round.</p>
+      <div class="drill-bar">
+        <span id="drill-tier" class="tier-badge"></span>
+        <span id="drill-timer" class="drill-timer">00:00</span>
+        <button id="drill-new" class="btn ghost">↻ New prompt</button>
+      </div>
+      <div id="drill-task" class="drill-task"></div>
+      <div class="editor-wrap">
+        <div class="editor-bar"><span>drill.py</span></div>
+        <textarea id="drill-ed" class="play-ed" spellcheck="false"></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="drill-check" class="btn check">✓ Check</button>
+        <button id="drill-run" class="btn run">▶ Run</button>
+        <button id="drill-reveal" class="btn ghost">👀 Reveal solution</button>
+      </div>
+      <div id="drill-out" class="play-out">Press "New prompt" to begin.</div>
     </div>
   </div>
 
