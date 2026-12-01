@@ -41,16 +41,19 @@ Follow it top to bottom. Each lab names the quest world(s) it cashes in.
 | **Packet Capture Analysis** (`net-labs/pcap/`) | ✅ built | 🟡 intermediate | Hunt leaked creds, a C2 beacon, and DNS exfiltration in a real `.pcap` with scapy | Network Quest *traffic analysis* |
 | **Breaking Weak Crypto** (`labs/crypto-break/`) | ✅ built | 🟠 advanced | Recover a two-time-pad message (keystream reuse) and byte-at-a-time decrypt an AES-ECB secret; then use AEAD | Python Quest *Secure Coding* (XOR & ECB lessons) |
 | **Log Forensics / Incident** (`labs/forensics/`) | ✅ built | 🟠 advanced | Reconstruct an SSH brute-force → compromise → exfiltration from real logs | Python Quest *Regex on Logs*, *Log Analytics*, *Incident Response* |
-| **Service Enumeration** (`net-labs/recon/`) | 🧭 planned | 🟡 intermediate | `nmap` real services in Docker, banner-grab, map the attack surface | Network Quest *recon, ports* |
-| **Firewall / iptables** (`net-labs/firewall/`) | 🧭 planned | 🟠 advanced | Configure real `iptables` to pass the connectivity grader | Network Quest *firewalls* |
+| **Service Enumeration** (`net-labs/recon/`) | ✅ built | 🟡 intermediate | Build a connect-scanner + banner-grabber, fingerprint services, loot a leaked flag (nmap for real in Codespaces) | Network Quest *ports/TCP-UDP*, *Spot the Scan* |
+| **Firewall / iptables** (`net-labs/firewall/`) | ✅ built | 🟠 advanced | Write real `iptables` rules to enforce an allow/deny policy a grader tests live | Network Quest *Firewalls & ACLs* (w3) |
 | **Advanced Web: SSRF / deserialization** (`labs/web-advanced/`) | ✅ built | 🔴 expert | SSRF to internal metadata + pickle-deserialization RCE; then mitigate both | Python Quest *Safe Deserialization*/*Block SSRF*; Network Quest *SSRF to Metadata* |
 
-**Legend:** ✅ built & CI-verified · 🔜 building next · 🧭 planned.
+**Legend:** ✅ built & CI-verified. **All 10 rooms are complete** — every one
+runs green on GitHub's Linux runners on each push.
 
 By the end you'll have attacked and hardened web apps, cracked hashes, broken
 and fixed crypto, analysed real traffic, enumerated and firewalled services, and
 investigated an incident — the same muscles THM/HTB build, with a defender's
-"now fix it" half that most ranges skip.
+"now fix it" half that most ranges skip. Each room names the quest world(s) that
+teach its prerequisites, so if you follow the quests in order first, you'll have
+everything you need to finish the labs.
 
 > ⚠️ **Rules of engagement.** The vulnerable targets run attacker input on
 > purpose. Only run them inside your Codespace / a machine you own. Never deploy

@@ -89,3 +89,15 @@ jobs:
           cd labs/web-advanced
           cp solutions/patched_app.py app/vulnerable_app.py
           python grade.py defend
+
+      - name: Recon room — prove the enumeration (3/3)
+        run: |
+          cd net-labs/recon
+          cp solutions/scan.py scan.py
+          python grade.py
+
+      - name: Firewall room — prove the iptables policy (4/4, real iptables)
+        run: |
+          cd net-labs/firewall
+          cp solutions/rules.sh rules.sh
+          sudo python3 grade.py
