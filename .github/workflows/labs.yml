@@ -35,3 +35,15 @@ jobs:
           cp net-labs/solutions/*.py net-labs/
           rm -rf net-labs/solutions
           cd net-labs && python check.py && pytest -q
+
+      - name: Web-exploit room — prove the attack works (reference exploits)
+        run: |
+          cd labs/web-exploit
+          cp solutions/exploit.py exploit.py
+          python grade.py attack
+
+      - name: Web-exploit room — prove the fixes work (patched app blocks all)
+        run: |
+          cd labs/web-exploit
+          cp solutions/patched_app.py app/vulnerable_app.py
+          python grade.py defend

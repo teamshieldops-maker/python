@@ -7,5 +7,5 @@
       "extensions": ["ms-python.python"]
     }
   },
-  "postAttachCommand": "echo '👉  Practice the real-OS labs — edit the TODOs, then check your work:' && echo '    Python:   cd labs && python check.py' && echo '    Network:  cd net-labs && python check.py' && echo '    Stuck? peek at the matching file in solutions/'"
+  "postAttachCommand": "echo '👉  Hands-on labs (see LABS.md for the full path):' && echo '    Web hacking room:  cd labs/web-exploit && python grade.py   (capture 6 flags, then defend)' && echo '    Real-OS Python:    cd labs && python check.py' && echo '    Real-OS Network:   cd net-labs && python check.py' && echo '    Stuck? each lab has a solutions/ folder.'"
 }

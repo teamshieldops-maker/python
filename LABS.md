@@ -1,0 +1,57 @@
+# 🧪 Hands-On Lab Program — the "do it for real" track
+
+The in-browser quests teach the concepts with interactive exercises. **This lab
+program is where you prove them with your hands**, TryHackMe/HackTheBox style:
+real targets running in a real Linux container, real tools, **flags you capture
+by actually exploiting things**, and then you *defend* — patch the target until
+the attacks stop working.
+
+Everything runs free in **GitHub Codespaces** (a real Ubuntu box with a true
+terminal) — no local install, no VM.
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/teamshieldops-maker/python)
+
+```bash
+# once per Codespace:
+pip install -r requirements.txt
+```
+
+## How the labs work
+
+- **Attack → Defend.** You first exploit the target to capture flags, then switch
+  sides and patch it. Security is both halves.
+- **Flags.** Each objective hides a `FLAG{...}` you can only get by pulling off the
+  technique. A grader verifies it (by hash — it never just hands you the answer).
+- **A grader per lab** (`grade.py` / `check.py`) starts the target, scores you,
+  and shows `⏳ TODO → ✅`. **A `solutions/` folder** has the worked attack, the
+  patched target, and a walkthrough for when you're stuck.
+- **CI-verified.** Every lab's reference attack *and* fix run on GitHub's Linux
+  runners on each push, so the labs genuinely work (not just on my machine).
+
+## The path — beginner → advanced
+
+Follow it top to bottom. Each lab names the quest world(s) it cashes in.
+
+| Lab | Status | Level | You do | Reinforces |
+|-----|--------|-------|--------|------------|
+| **Real-OS Python** (`labs/`) | ✅ built | 🟢 beginner | Implement threads / multiprocessing / subprocess / sockets | Python Quest: concurrency, secure subprocess |
+| **Real-OS Network** (`net-labs/`) | ✅ built | 🟢 beginner | Build a port scanner, craft/dissect packets (scapy), frame a TCP protocol | Network Quest: sockets, packets, protocols |
+| **Web Exploitation: Sprocket Shop** (`labs/web-exploit/`) | ✅ built | 🟡 intermediate | Capture 6 flags via SQLi, command injection, path traversal, SSTI, JWT forgery, IDOR — then patch all 6 | Python Quest *Secure Coding*; Network Quest *WAF & AppSec* |
+| **Password Cracking** (`labs/crack/`) | 🔜 next | 🟡 intermediate | Dictionary + rule attacks on leaked hashes; then salt/stretch correctly | Python Quest *crypto/hashing* |
+| **Breaking Weak Crypto** (`labs/crypto-break/`) | 🧭 planned | 🟠 advanced | Exploit ECB patterns, nonce reuse, weak token PRNG; then use AEAD properly | Python Quest *crypto* |
+| **Packet Capture Analysis** (`net-labs/pcap/`) | 🔜 next | 🟡 intermediate | Hunt credentials / a C2 beacon in a real `.pcap` with scapy/tshark | Network Quest *traffic analysis* |
+| **Service Enumeration** (`net-labs/recon/`) | 🧭 planned | 🟡 intermediate | `nmap` real services in Docker, banner-grab, map the attack surface | Network Quest *recon, ports* |
+| **Firewall / iptables** (`net-labs/firewall/`) | 🧭 planned | 🟠 advanced | Configure real `iptables` to pass the connectivity grader | Network Quest *firewalls* |
+| **Log Forensics / Incident** (`labs/forensics/`) | 🧭 planned | 🟠 advanced | Reconstruct an intrusion from auth/web logs; write the detection | Both quests: blue-team |
+| **Advanced Web: SSRF / deserialization** (`labs/web-advanced/`) | 🧭 planned | 🔴 expert | SSRF to internal metadata, unsafe deserialization RCE; then mitigate | Network Quest *AppSec* |
+
+**Legend:** ✅ built & CI-verified · 🔜 building next · 🧭 planned.
+
+By the end you'll have attacked and hardened web apps, cracked hashes, broken
+and fixed crypto, analysed real traffic, enumerated and firewalled services, and
+investigated an incident — the same muscles THM/HTB build, with a defender's
+"now fix it" half that most ranges skip.
+
+> ⚠️ **Rules of engagement.** The vulnerable targets run attacker input on
+> purpose. Only run them inside your Codespace / a machine you own. Never deploy
+> them or point tools at systems you're not authorised to test.
