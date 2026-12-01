@@ -1,0 +1,23 @@
+name: Real-OS Labs
+on:
+  push:
+    paths:
+      - "labs/**"
+      - "requirements.txt"
+      - ".github/workflows/labs.yml"
+  workflow_dispatch:
+
+jobs:
+  labs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run lab checker (zero-dependency)
+        run: cd labs && python check.py
+      - name: Run lab tests (pytest)
+        run: cd labs && pytest -q
