@@ -318,6 +318,65 @@ class VaultSim:
         s["revoked"] = True
         return s
 
+# ---- Real-World Python tier: sample data you parse like real files ----
+SAMPLE_CSV = """name,ip,last_seen,compliant
+LAPTOP-01,10.0.4.15,2026-11-10,true
+SERVER-09,10.0.9.3,2026-09-01,false
+PHONE-07,192.168.50.7,2026-11-12,true
+KIOSK-03,10.0.9.200,2026-08-15,false
+DMZ-WEB-1,10.0.99.4,2026-11-13,true"""
+
+SAMPLE_JSON = _json.dumps({
+    "detections": [
+        {"id": "d1", "host": "LAPTOP-01", "severity": "high", "technique": "T1059"},
+        {"id": "d2", "host": "SERVER-09", "severity": "critical", "technique": "T1486"},
+        {"id": "d3", "host": "PHONE-07", "severity": "low", "technique": "T1078"},
+    ]
+})
+
+# A faithful stand-in for the real 'requests' library (same call signatures).
+# The browser sandbox has no network, so the environment provides this object
+# directly — use it as 'requests', exactly like the real thing.
+class _RequestsSim:
+    def __init__(self):
+        self._flaky_calls = 0
+        self._devices = [
+            {"id": "DEV-001", "name": "LAPTOP-01", "os": "Windows"},
+            {"id": "DEV-002", "name": "MACBOOK-07", "os": "macOS"},
+            {"id": "DEV-003", "name": "SERVER-09", "os": "Windows"},
+            {"id": "DEV-004", "name": "PHONE-07", "os": "iOS"},
+            {"id": "DEV-005", "name": "KIOSK-03", "os": "Linux"},
+        ]
+    def get(self, url, headers=None, params=None, timeout=None):
+        params = params or {}
+        if "/flaky" in url:
+            self._flaky_calls += 1
+            if self._flaky_calls < 3:
+                return _Response(429, {"error": "rate limited"}, {"Retry-After": "1"})
+            return _Response(200, {"ok": True, "attempts": self._flaky_calls})
+        if "/devices" in url:
+            page = None
+            if "page=" in url:
+                try:
+                    page = int(url.split("page=")[1].split("&")[0])
+                except Exception:
+                    page = None
+            if page is None:
+                page = int(params.get("page", 1))
+            size = 2
+            start = (page - 1) * size
+            chunk = self._devices[start:start + size]
+            has_next = (start + size) < len(self._devices)
+            body = {
+                "results": chunk,
+                "page": page,
+                "next": ("https://api.example.com/devices?page=" + str(page + 1)) if has_next else None,
+            }
+            return _Response(200, body)
+        return _Response(404, {"error": "not found"})
+    def Session(self):
+        return self
+
 # Singletons the lessons automate against
 intune = IntuneSim()
 graph = GraphClient(intune)
@@ -326,6 +385,7 @@ aws = AwsSim()
 k8s = K8sSim()
 siem = SiemSim()
 vault = VaultSim()
+requests = _RequestsSim()
 
 def __state__():
     return _json.dumps({
