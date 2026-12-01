@@ -1102,6 +1102,28 @@ else:
     solution: `raw = "  Laptop-01.contoso.com  "\n\nhostname = raw.strip().split(".")[0].upper()\nprint(hostname)`,
   },
 
+  {
+    id: "c1", world: "w1", title: "Capstone: Device Label Builder", xp: 150,
+    story: `No hints. Turn three facts into one normalized device label and a status line — the string work every tagging system does.`,
+    deepDive: `Compose small pieces into one clean output: build the tag, decide the status, format the summary. Keep each step obvious.`,
+    why: `A tiny end-to-end build proves you can chain variables, conditionals and f-strings into a correct result without scaffolding.`,
+    keyPoints: ["Lowercase and join to normalize a label.", "Use a conditional expression for status.", "Assemble the final string with an f-string."],
+    references: [{ title: "Python docs — f-strings", url: "https://docs.python.org/3/reference/lexical_analysis.html#f-strings" }],
+    concept: `From <code>os_name</code>, <code>version</code>, <code>compliant</code>, build a lowercase tag, an ok/review status, and a summary line.`,
+    task: `Build <code>tag</code> = <code>f"{os_name}-{version}"</code> lowercased, <code>status</code> = <code>"ok"</code> if <code>compliant</code> else <code>"review"</code>, and <code>summary</code> = <code>f"{name}: {tag} [{status}]"</code>.`,
+    starter: `name = "LAPTOP-01"\nos_name = "Windows"\nversion = "11"\ncompliant = False\n\n# tag, status, summary = ?\n`,
+    check: `
+if 'summary' not in globals():
+    _feedback = "Create summary (and tag, status)."
+elif summary == "LAPTOP-01: windows-11 [review]":
+    _passed = True; _feedback = "🏆 Clean end-to-end: normalized tag, status, formatted summary."
+else:
+    _feedback = f"Expected 'LAPTOP-01: windows-11 [review]', got {globals().get('summary')!r}."
+`,
+    hints: [],
+    solution: `name = "LAPTOP-01"\nos_name = "Windows"\nversion = "11"\ncompliant = False\n\ntag = f"{os_name}-{version}".lower()\nstatus = "ok" if compliant else "review"\nsummary = f"{name}: {tag} [{status}]"\nprint(summary)`,
+  },
+
   /* ================= WORLD 2: COLLECTIONS ================= */
   {
     id: "l6", world: "w2", title: "The Inventory List", xp: 50,
@@ -1339,6 +1361,28 @@ else:
 `,
     hints: ['Count matches with sum(1 for d in devices if ...).', 'A percentage is matches / total * 100; wrap it in round() for a whole number.', 'Derive rate from the count and len(devices) rather than hard-coding the number.'],
     solution: `devices = [\n    {"name": "A", "compliant": True},\n    {"name": "B", "compliant": False},\n    {"name": "C", "compliant": True},\n    {"name": "D", "compliant": True},\n]\n\ncompliant_count = sum(1 for d in devices if d["compliant"])\nrate = round(compliant_count / len(devices) * 100)\nprint(compliant_count, rate)`,
+  },
+
+  {
+    id: "c2", world: "w2", title: "Capstone: Fleet Inventory Report", xp: 150,
+    story: `No hints. Summarise a device fleet three ways — counts by OS, the owner roster, and the problem list.`,
+    deepDive: `Three classic collection moves: a dict tally (counts), a set for unique values, and a filtered+sorted list.`,
+    why: `Summarising records into counts, unique sets and filtered lists is the bread and butter of inventory and audit scripts.`,
+    keyPoints: ["Tally with a dict and .get(key, 0) + 1.", "Dedupe with a set, then sort.", "Filter + sort for the problem list."],
+    references: [{ title: "Python docs — Data structures", url: "https://docs.python.org/3/tutorial/datastructures.html" }],
+    concept: `From <code>devices</code> (list of dicts) build an OS tally, a sorted owner set, and the sorted non-compliant names.`,
+    task: `Build <code>by_os</code> = dict of OS → device count, <code>owners</code> = sorted unique owners, and <code>noncompliant</code> = sorted names where <code>compliant</code> is False.`,
+    starter: `devices = [\n    {"name": "PC-1", "os": "Windows", "owner": "alice", "compliant": True},\n    {"name": "PC-2", "os": "Windows", "owner": "bob", "compliant": False},\n    {"name": "MAC-1", "os": "macOS", "owner": "alice", "compliant": True},\n    {"name": "SRV-1", "os": "Windows", "owner": "carol", "compliant": False},\n]\n\n# by_os, owners, noncompliant = ?\n`,
+    check: `
+if 'by_os' not in globals() or 'owners' not in globals() or 'noncompliant' not in globals():
+    _feedback = "Create by_os, owners and noncompliant."
+elif by_os == {"Windows": 3, "macOS": 1} and list(owners) == ["alice", "bob", "carol"] and list(noncompliant) == ["PC-2", "SRV-1"]:
+    _passed = True; _feedback = "🏆 A full inventory report: tally, roster, and the problem list."
+else:
+    _feedback = f"Check your outputs. Got by_os={globals().get('by_os')!r}, owners={list(globals().get('owners', []))}, noncompliant={list(globals().get('noncompliant', []))}."
+`,
+    hints: [],
+    solution: `devices = [\n    {"name": "PC-1", "os": "Windows", "owner": "alice", "compliant": True},\n    {"name": "PC-2", "os": "Windows", "owner": "bob", "compliant": False},\n    {"name": "MAC-1", "os": "macOS", "owner": "alice", "compliant": True},\n    {"name": "SRV-1", "os": "Windows", "owner": "carol", "compliant": False},\n]\n\nby_os = {}\nfor d in devices:\n    by_os[d["os"]] = by_os.get(d["os"], 0) + 1\nowners = sorted({d["owner"] for d in devices})\nnoncompliant = sorted(d["name"] for d in devices if not d["compliant"])\nprint(by_os, owners, noncompliant)`,
   },
 
   /* ================= WORLD 3: LOGIC & FLOW ================= */
@@ -1590,6 +1634,28 @@ else:
     solution: `queue = ["DEV-1", "DEV-2", "DEV-3", "DEV-4"]\nprocessed = 0\n\nwhile queue:\n    queue.pop()\n    processed += 1\nprint(processed, queue)`,
   },
 
+  {
+    id: "c3", world: "w3", title: "Capstone: Fleet Triage", xp: 160,
+    story: `No hints. Walk the fleet and sort each device into stale, non-compliant, or ok — without crashing on missing fields.`,
+    deepDive: `Real data has holes. Read optional fields with <code>.get(key, default)</code> so a missing <code>last_seen</code> is handled, not an exception. Classify with if/elif so each device lands in exactly one bucket.`,
+    why: `Triaging messy records with safe lookups and clear precedence is exactly what audit and remediation scripts do.`,
+    keyPoints: ["Use .get(key, default) for optional fields.", "if/elif gives each item exactly one bucket.", "Parse dates with datetime.strptime(...).date()."],
+    references: [{ title: "Python docs — dict.get", url: "https://docs.python.org/3/library/stdtypes.html#dict.get" }],
+    concept: `Classify each device: stale if last_seen older than <code>threshold</code> days; else non-compliant if not compliant; else ok. Missing fields must not crash.`,
+    task: `Build <code>buckets</code> = <code>{"stale": [...], "noncompliant": [...], "ok": [...]}</code> with sorted names. A device with no <code>last_seen</code> is not stale; a device with no <code>compliant</code> field counts as compliant.`,
+    starter: `from datetime import date, datetime\ntoday = date(2026, 11, 13)\nthreshold = 30\ndevices = [\n    {"name": "A", "last_seen": "2026-11-10", "compliant": True},\n    {"name": "B", "last_seen": "2026-01-01", "compliant": True},\n    {"name": "C", "compliant": False},\n    {"name": "D", "last_seen": "2026-11-12", "compliant": True},\n]\n\n# buckets = ?\n`,
+    check: `
+if 'buckets' not in globals():
+    _feedback = "Create buckets."
+elif buckets == {"stale": ["B"], "noncompliant": ["C"], "ok": ["A", "D"]}:
+    _passed = True; _feedback = "🏆 Triaged cleanly — and the missing field didn't crash you."
+else:
+    _feedback = f"Expected stale ['B'], noncompliant ['C'], ok ['A','D']. Got {globals().get('buckets')!r}."
+`,
+    hints: [],
+    solution: `from datetime import date, datetime\ntoday = date(2026, 11, 13)\nthreshold = 30\ndevices = [\n    {"name": "A", "last_seen": "2026-11-10", "compliant": True},\n    {"name": "B", "last_seen": "2026-01-01", "compliant": True},\n    {"name": "C", "compliant": False},\n    {"name": "D", "last_seen": "2026-11-12", "compliant": True},\n]\n\nbuckets = {"stale": [], "noncompliant": [], "ok": []}\nfor d in devices:\n    ls = d.get("last_seen")\n    stale = False\n    if ls:\n        seen = datetime.strptime(ls, "%Y-%m-%d").date()\n        stale = (today - seen).days > threshold\n    if stale:\n        buckets["stale"].append(d["name"])\n    elif not d.get("compliant", True):\n        buckets["noncompliant"].append(d["name"])\n    else:\n        buckets["ok"].append(d["name"])\nfor k in buckets:\n    buckets[k] = sorted(buckets[k])\nprint(buckets)`,
+  },
+
   /* ================= WORLD 4: FUNCTIONS & TIME ================= */
   {
     id: "l16", world: "w4", title: "Your First Tool", xp: 70,
@@ -1836,6 +1902,28 @@ else:
 `,
     hints: ['Subtracting two dates gives a timedelta; its .days is the gap in days.', 'Loop the devices, compute each gap, and collect names where the gap passes 30.', 'Track the biggest gap separately — max() over every device gap gives max_gap.'],
     solution: `from datetime import date\ntoday = date(2026, 11, 13)\ndevices = [\n    {"name": "LAPTOP-01", "last_seen": date(2026, 11, 10)},\n    {"name": "PHONE-07",  "last_seen": date(2026, 9, 1)},\n    {"name": "SERVER-09", "last_seen": date(2026, 10, 1)},\n]\n\nstale = []\ngaps = []\nfor d in devices:\n    gap = (today - d["last_seen"]).days\n    gaps.append(gap)\n    if gap > 30:\n        stale.append(d["name"])\nstale = sorted(stale)\nmax_gap = max(gaps)\nprint(stale, max_gap)`,
+  },
+
+  {
+    id: "c4", world: "w4", title: "Capstone: Stale Device Hunter", xp: 160,
+    story: `No hints. Package date logic into reusable functions, then use them to hunt stale devices.`,
+    deepDive: `Factor the calculation into a small, testable function (<code>days_since</code>) and build the higher-level tool (<code>flag_stale</code>) on top. Small functions compose into real tools.`,
+    why: `Interviewers want functions, not one long script. A clean helper plus a function that uses it shows you decompose problems.`,
+    keyPoints: ["(today - d).days gives whole days between dates.", "Build flag_stale on top of days_since.", "Return sorted results for stable output."],
+    references: [{ title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" }],
+    concept: `Write <code>days_since(d, today)</code> and <code>flag_stale(devices, today, threshold)</code>, then call it.`,
+    task: `Define <code>days_since(d, today)</code> returning whole days between two dates, and <code>flag_stale(devices, today, threshold)</code> returning the sorted names whose <code>last_seen</code> is more than <code>threshold</code> days before <code>today</code>. Set <code>stale</code> = the result for the given data.`,
+    starter: `from datetime import date\ntoday = date(2026, 11, 13)\nthreshold = 60\ndevices = [\n    {"name": "A", "last_seen": date(2026, 11, 10)},\n    {"name": "B", "last_seen": date(2026, 8, 1)},\n    {"name": "C", "last_seen": date(2026, 10, 1)},\n]\n\n# define days_since, flag_stale; set stale = flag_stale(devices, today, threshold)\n`,
+    check: `
+if 'stale' not in globals():
+    _feedback = "Create stale via flag_stale."
+elif list(stale) == ["B"]:
+    _passed = True; _feedback = "🏆 Reusable functions composed into a working hunter."
+else:
+    _feedback = f"Expected ['B'] (only B is >60 days old). Got {list(globals().get('stale', []))}."
+`,
+    hints: [],
+    solution: `from datetime import date\ntoday = date(2026, 11, 13)\nthreshold = 60\ndevices = [\n    {"name": "A", "last_seen": date(2026, 11, 10)},\n    {"name": "B", "last_seen": date(2026, 8, 1)},\n    {"name": "C", "last_seen": date(2026, 10, 1)},\n]\n\ndef days_since(d, today):\n    return (today - d).days\n\ndef flag_stale(devices, today, threshold):\n    return sorted(dev["name"] for dev in devices if days_since(dev["last_seen"], today) > threshold)\n\nstale = flag_stale(devices, today, threshold)\nprint(stale)`,
   },
 
   /* ================= WORLD 21: REAL-WORLD PYTHON (interview bridge) ================= */
@@ -2627,6 +2715,29 @@ else:
     solution: `report = ["deviceName,compliant"]\nfor d in intune.list_devices():\n    report.append(f"{d['name']},{d['compliant']}")\nprint("\\n".join(report))`,
   },
 
+  {
+    id: "c5", world: "w5", title: "Capstone: Bulk Quarantine", xp: 180,
+    story: `No hints. Sweep the live Intune fleet and remediate every non-compliant device — tag it and re-categorise it.`,
+    deepDive: `Real endpoint automation against the <code>intune</code> object: enumerate, decide, act, and record. Use <code>intune.list_devices()</code>, <code>intune.add_tag(id, tag)</code>, <code>intune.set_category(id, cat)</code>.`,
+    why: `"Automate a bulk remediation" is the core of an endpoint-engineer interview. Enumerate → act → report is the pattern.`,
+    keyPoints: ["Enumerate with intune.list_devices().", "Act with add_tag / set_category using the device id.", "Record exactly what you changed."],
+    references: [{ title: "Microsoft Graph — managed devices", url: "https://learn.microsoft.com/en-us/graph/api/resources/intune-devices-manageddevice" }],
+    concept: `For every non-compliant device: <code>intune.add_tag(id, "quarantine")</code> and <code>intune.set_category(id, "At Risk")</code>, then collect the names.`,
+    task: `Tag every non-compliant device (<code>compliant</code> is False) with <code>"quarantine"</code> and set its category to <code>"At Risk"</code>. Set <code>fixed</code> = the sorted names of the devices you changed.`,
+    starter: `# Use the live 'intune' object: list_devices(), add_tag(id, tag), set_category(id, category)\n# fixed = ?\n`,
+    check: `
+_nc = [d for d in intune.list_devices() if not d["compliant"]]
+if 'fixed' not in globals():
+    _feedback = "Create fixed."
+elif list(fixed) == ["IPHONE-22", "KIOSK-03", "SERVER-01"] and all("quarantine" in d["tags"] and d["category"] == "At Risk" for d in _nc):
+    _passed = True; _feedback = "🏆 Bulk remediation done — tagged and re-categorised every non-compliant device."
+else:
+    _feedback = f"Expected to quarantine IPHONE-22, KIOSK-03, SERVER-01 (tag + category). Got fixed={list(globals().get('fixed', []))}."
+`,
+    hints: [],
+    solution: `fixed = []\nfor d in intune.list_devices():\n    if not d["compliant"]:\n        intune.add_tag(d["id"], "quarantine")\n        intune.set_category(d["id"], "At Risk")\n        fixed.append(d["name"])\nfixed = sorted(fixed)\nprint(fixed)`,
+  },
+
   /* ================= WORLD 6: GRAPH API ================= */
   {
     id: "l27", world: "w6", title: "Get a Token", xp: 110,
@@ -2853,6 +2964,28 @@ else:
 `,
     hints: ['Loop with for attempt in range(5):', 'resp = graph.flaky_get(url)', 'On a successful status code, record it and break out so you stop retrying.'],
     solution: `url = "https://graph.microsoft.com/v1.0/deviceManagement/managedDevices"\nstatus = None\n\nfor attempt in range(5):\n    resp = graph.flaky_get(url)\n    if resp.status_code == 200:\n        status = 200\n        break\nprint(status)`,
+  },
+
+  {
+    id: "c6", world: "w6", title: "Capstone: Full Device Sync", xp: 180,
+    story: `No hints. Authenticate to Graph, page through every managed device, and push one update back.`,
+    deepDive: `The full API round-trip: <code>graph.authenticate(client_id, client_secret, tenant_id)</code>, then <code>graph.get(url)</code> following <code>@odata.nextLink</code> until it's gone, then <code>graph.patch(url, json=...)</code>.`,
+    why: `Auth + pagination + write-back is the shape of nearly every Graph/REST automation. Doing all three correctly is the interview bar.`,
+    keyPoints: ["Authenticate before any call.", "Follow @odata.nextLink until it's falsy.", "Device fields come back as deviceName."],
+    references: [{ title: "Microsoft Graph — paging", url: "https://learn.microsoft.com/en-us/graph/paging" }],
+    concept: `Authenticate, loop <code>graph.get</code> following <code>@odata.nextLink</code>, collect every <code>deviceName</code>, then PATCH one device.`,
+    task: `Authenticate <code>graph</code> (any non-empty credentials), page through <code>/deviceManagement/managedDevices</code> collecting <code>all_device_names</code>, set <code>total</code> = how many you retrieved, then PATCH device <code>DEV-001</code>.`,
+    starter: `# graph.authenticate(client_id, client_secret, tenant_id); graph.get(url); graph.patch(url, json=...)\n# all_device_names, total = ?\n`,
+    check: `
+if 'all_device_names' not in globals() or 'total' not in globals():
+    _feedback = "Create all_device_names and total."
+elif total == 6 and len(all_device_names) == 6 and graph.token is not None:
+    _passed = True; _feedback = "🏆 Authenticated, paged through all 6 devices, and wrote back. Full Graph round-trip."
+else:
+    _feedback = f"Expected 6 device names with an authenticated client. Got total={globals().get('total')}, authed={graph.token is not None}."
+`,
+    hints: [],
+    solution: `graph.authenticate("app-id", "secret", "tenant")\nall_device_names = []\nurl = "/deviceManagement/managedDevices"\nwhile url:\n    body = graph.get(url).json()\n    all_device_names += [d["deviceName"] for d in body["value"]]\n    url = body.get("@odata.nextLink")\ntotal = len(all_device_names)\ngraph.patch("/deviceManagement/managedDevices/DEV-001", json={"deviceCategoryDisplayName": "Synced"})\nprint(total, all_device_names)`,
   },
 
   /* ================= WORLD 7: SECURITY BOSS ================= */
@@ -3338,6 +3471,28 @@ else:
     solution: `class ComplianceError(Exception):\n    pass\n\ndef enforce(device):\n    if not device["compliant"]:\n        raise ComplianceError("device not compliant")\n    return True\n\ncaught = False\ntry:\n    enforce({"compliant": False})\nexcept ComplianceError:\n    caught = True\nprint(caught)`,
   },
 
+  {
+    id: "c7", world: "w8", title: "Capstone: Log Parser Pipeline", xp: 180,
+    story: `No hints. Build a small parsing pipeline: a dataclass record, a generator that parses raw lines, and an aggregation.`,
+    deepDive: `Compose advanced-Python pieces: a <code>@dataclass</code> for structure, a <b>generator</b> to stream lines lazily, and parsing (split or <code>re</code>) to extract fields. Then tally the results.`,
+    why: `Streaming + structured records + parsing is exactly how real log processors are built, and it shows command of the advanced stdlib.`,
+    keyPoints: ["@dataclass gives a clean typed record.", "A generator streams lines without loading all into memory.", "Aggregate into a dict tally."],
+    references: [{ title: "Python docs — dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" }],
+    concept: `Parse lines like <code>"WARNING db-1"</code> into dataclass records via a generator, then count by level.`,
+    task: `Each line in <code>raw</code> is <code>"LEVEL host"</code>. Using a <code>@dataclass</code> and a generator, parse them and build <code>by_level</code> = dict of level → count.`,
+    starter: `import re\nfrom dataclasses import dataclass\nraw = ["INFO web-1", "WARNING db-1", "ERROR db-1", "WARNING web-2", "INFO web-1"]\n\n# by_level = ?\n`,
+    check: `
+if 'by_level' not in globals():
+    _feedback = "Create by_level."
+elif by_level == {"INFO": 2, "WARNING": 2, "ERROR": 1}:
+    _passed = True; _feedback = "🏆 A real parsing pipeline: dataclass + generator + aggregation."
+else:
+    _feedback = f"Expected {{'INFO': 2, 'WARNING': 2, 'ERROR': 1}}. Got {globals().get('by_level')!r}."
+`,
+    hints: [],
+    solution: `from dataclasses import dataclass\nraw = ["INFO web-1", "WARNING db-1", "ERROR db-1", "WARNING web-2", "INFO web-1"]\n\n@dataclass\nclass Entry:\n    level: str\n    host: str\n\ndef parse(lines):\n    for line in lines:\n        parts = line.split()\n        if len(parts) >= 2:\n            yield Entry(parts[0], parts[1])\n\nby_level = {}\nfor e in parse(raw):\n    by_level[e.level] = by_level.get(e.level, 0) + 1\nprint(by_level)`,
+  },
+
   /* ================= WORLD 9: API SECURITY ================= */
   {
     id: "l41", world: "w9", title: "Decode a JWT", xp: 130,
@@ -3572,6 +3727,28 @@ else:
 `,
     hints: ["Extra keys: set(payload) - ALLOWED should be empty.", "Type check: isinstance(payload.get('name'), str)", "Return False if extra keys OR name isn't a str."],
     solution: `ALLOWED = {"name", "os"}\n\ndef validate(payload):\n    if set(payload) - ALLOWED:\n        return False\n    return isinstance(payload.get("name"), str)\n\nprint(validate({"name": "X", "os": "Windows"}))`,
+  },
+
+  {
+    id: "c8", world: "w9", title: "Capstone: Token Gatekeeper", xp: 180,
+    story: `No hints. Build the authorization check that guards an API: present, unexpired, and correctly scoped — or denied.`,
+    deepDive: `Real authZ fails closed and checks three things: the token exists, it hasn't expired (compare its expiry to now), and it carries the required scope. Any failure → deny.`,
+    why: `"Write the check that authorizes this request" is a core API-security question. Presence + expiry + scope, defaulting to deny, is the expected answer.`,
+    keyPoints: ["Fail closed: deny unless all checks pass.", "Compare token expiry against 'now'.", "Require the specific scope, not just any token."],
+    references: [{ title: "OAuth 2.0 — scopes", url: "https://oauth.net/2/scope/" }],
+    concept: `Write <code>is_allowed(token, scope, now)</code>: True only if token is non-empty, <code>token["exp"] &gt; now</code>, and <code>scope</code> is in <code>token["scopes"]</code>.`,
+    task: `Write <code>is_allowed(token, required_scope, now)</code> enforcing presence, expiry and scope. Set <code>allowed</code> = the result for <code>token</code> with scope <code>"devices.write"</code>, and <code>blocked</code> = the result for <code>expired_token</code> with the same scope.`,
+    starter: `from datetime import datetime\nnow = datetime(2026, 11, 13)\ntoken = {"sub": "svc-1", "scopes": ["devices.read", "devices.write"], "exp": datetime(2027, 1, 1)}\nexpired_token = {"sub": "svc-1", "scopes": ["devices.write"], "exp": datetime(2026, 1, 1)}\n\n# define is_allowed; set allowed and blocked\n`,
+    check: `
+if 'allowed' not in globals() or 'blocked' not in globals():
+    _feedback = "Create allowed and blocked via is_allowed."
+elif allowed is True and blocked is False:
+    _passed = True; _feedback = "🏆 Fails closed, checks expiry and scope — a correct API gatekeeper."
+else:
+    _feedback = f"Expected allowed True (valid) and blocked False (expired). Got allowed={globals().get('allowed')!r}, blocked={globals().get('blocked')!r}."
+`,
+    hints: [],
+    solution: `from datetime import datetime\nnow = datetime(2026, 11, 13)\ntoken = {"sub": "svc-1", "scopes": ["devices.read", "devices.write"], "exp": datetime(2027, 1, 1)}\nexpired_token = {"sub": "svc-1", "scopes": ["devices.write"], "exp": datetime(2026, 1, 1)}\n\ndef is_allowed(tok, required_scope, now):\n    if not tok:\n        return False\n    if tok.get("exp") is None or tok["exp"] <= now:\n        return False\n    return required_scope in tok.get("scopes", [])\n\nallowed = is_allowed(token, "devices.write", now)\nblocked = is_allowed(expired_token, "devices.write", now)\nprint(allowed, blocked)`,
   },
 
   /* ================= WORLD 10: CI/CD & AUTOMATION ================= */
