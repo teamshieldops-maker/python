@@ -8,6 +8,11 @@ on:
       - ".github/workflows/labs.yml"
   workflow_dispatch:
 
+# The lab files shipped in the repo are PRACTICE starters (TODO stubs), so they
+# don't pass as-is — that's intentional. CI instead verifies the reference
+# solutions under each solutions/ folder, proving the "reveal solution" answers
+# are correct. It runs on an ephemeral checkout, so copying solutions over the
+# starters here is safe and never touches what learners clone.
 jobs:
   labs:
     runs-on: ubuntu-latest
@@ -18,11 +23,15 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Python labs — checker
-        run: cd labs && python check.py
-      - name: Python labs — pytest
-        run: cd labs && pytest -q
-      - name: Network labs — checker
-        run: cd net-labs && python check.py
-      - name: Network labs — pytest
-        run: cd net-labs && pytest -q
+
+      - name: Python labs — verify reference solutions
+        run: |
+          cp labs/solutions/*.py labs/
+          rm -rf labs/solutions
+          cd labs && python check.py && pytest -q
+
+      - name: Network labs — verify reference solutions
+        run: |
+          cp net-labs/solutions/*.py net-labs/
+          rm -rf net-labs/solutions
+          cd net-labs && python check.py && pytest -q

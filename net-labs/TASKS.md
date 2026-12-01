@@ -1,6 +1,6 @@
 # Extension challenges (network labs)
 
-Each lab ships working; extend it and keep `check.py` / `pytest` green.
+Once a lab reports **✅ complete**, extend it and keep `check.py` / `pytest` green.
 
 ## Lab 1 — port scanner
 - Add a timeout tier: classify `open` / `closed` / `filtered` (no response vs refused).

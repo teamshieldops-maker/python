@@ -2651,10 +2651,12 @@ KeyError: 'hostname'          &lt;- type: KeyError, at scan.py line 31</pre>
 <p><b>🖥️ Hands-on real-OS labs — step by step.</b> OS threads, multiprocessing, subprocess and raw sockets can't run in any browser, so do them in a free cloud Linux terminal (no setup):</p>
 <ol>
 <li>Open <a href="https://codespaces.new/teamshieldops-maker/python" target="_blank" rel="noopener noreferrer">codespaces.new/teamshieldops-maker/python</a> — or on GitHub, the green <b>Code</b> button → <b>Codespaces</b> tab → <b>Create codespace on main</b>.</li>
-<li>Wait ~1–2 min while it builds. The devcontainer auto-installs <code>cryptography</code>, <code>requests</code> and <code>pytest</code> for you.</li>
-<li>In the terminal at the bottom, run: <code>cd labs &amp;&amp; python check.py</code></li>
-<li>You should see <b>6 passed, 0 failed</b>. Also try <code>pytest -q</code> (5 tests).</li>
-<li>Read each <code>labs/lab1_threads.py</code> … <code>lab4_sockets.py</code>, then open <code>labs/TASKS.md</code> and attempt the extension challenges (the checks must still pass).</li>
+<li>Wait ~1–2 min while it builds. The devcontainer auto-installs <code>scapy</code>, <code>cryptography</code>, <code>requests</code> and <code>pytest</code> for you.</li>
+<li>In the terminal at the bottom, run: <code>cd labs &amp;&amp; python check.py</code> — you'll see four <b>⏳ TODO</b> labs. <i>You</i> write the code.</li>
+<li>Open a lab file (start with <code>labs/lab1_threads.py</code>), read the <b>YOUR TASK</b> block at the top, and fill in the function marked <code>TODO</code> / <code>raise NotImplementedError</code>.</li>
+<li>Re-run <code>python check.py</code> (or <code>pytest -q</code>) until it prints <b>✅ complete</b>. Work through <code>lab1</code>→<code>lab4</code> until it reports <b>4/4 labs complete</b>.</li>
+<li>Stuck on one? The worked answer is in <code>labs/solutions/</code> — read it, understand it, then type it yourself. Finished early? Try the extensions in <code>labs/TASKS.md</code>.</li>
+<li>Want the network labs too? <code>cd ../net-labs &amp;&amp; python check.py</code> — a port scanner, a scapy packet crafter, and a framed TCP protocol, same practice flow.</li>
 </ol>
 <p><b>No Codespaces?</b> Same thing on any machine with Python 3.11+: <code>git clone https://github.com/teamshieldops-maker/python</code> → <code>pip install -r requirements.txt</code> → <code>cd labs &amp;&amp; python check.py</code>.</p>`,
     why: `"Walk me through this error" is a staple. Reading a traceback fast — exception at the bottom, culprit in the last in-code frame — is a daily skill and an instant credibility signal.`,

@@ -1,7 +1,7 @@
 # Extension challenges
 
-Each lab ships working so you can run it immediately. Now make it yours — the
-`check.py` / `pytest` suite still has to pass (extend the tests as you go).
+Once a lab reports **✅ complete**, make it yours — the `check.py` / `pytest`
+suite still has to pass (extend the tests as you go).
 
 ## Lab 1 — threads
 - Add a real `socket`-based TCP connect check instead of `time.sleep` and probe

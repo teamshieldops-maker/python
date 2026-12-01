@@ -1,17 +1,34 @@
 """
-Net Lab 1 — Concurrent TCP connect scanner (real sockets + threads).
+Net Lab 1 — Concurrent TCP connect scanner (real sockets + threads).  ✏️ PRACTICE
 
-A browser can't open sockets or spawn threads; a Codespace can. We bring up a
-listener on localhost and connect-scan a set of ports concurrently — the core
-of a port scanner.
+A browser can't open sockets or spawn threads; a Codespace can. A listener is
+brought up for you on localhost — you write the concurrent connect-scan that
+finds it.
+
+YOUR TASK
+---------
+Implement `scan(host, ports, workers=50, timeout=0.4)`:
+
+  - For each port, try to open a TCP connection to (host, port).
+  - A successful connect  -> that port is "open".
+    A refused / timed-out connect (any exception) -> "closed".
+  - Do the probes CONCURRENTLY with a ThreadPoolExecutor(max_workers=workers),
+    and give each socket `settimeout(timeout)`.
+  - Return a dict {port: "open" | "closed"}.
+
+Check your work:   python check.py        (or:  pytest -q)
+Stuck?            open  solutions/net_lab1_portscan.py
 """
 import socket
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor  # noqa: F401  (you'll use this)
 
 
 def open_listener():
-    """Start a background TCP listener on a free localhost port; return (srv, port)."""
+    """Start a background TCP listener on a free localhost port; return (srv, port).
+
+    (Provided — this is the target your scanner should find as 'open'.)
+    """
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", 0))
@@ -32,18 +49,9 @@ def open_listener():
 
 def scan(host, ports, workers=50, timeout=0.4):
     """Connect-scan ports concurrently; return {port: 'open' | 'closed'}."""
-    def probe(p):
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.settimeout(timeout)
-        try:
-            s.connect((host, p))
-            s.close()
-            return p, "open"
-        except Exception:
-            return p, "closed"
-
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        return dict(pool.map(probe, ports))
+    # TODO: define probe(p) that connects with a timeout and returns (p, "open"/"closed"),
+    #       then run it across a ThreadPoolExecutor and return dict(pool.map(probe, ports)).
+    raise NotImplementedError("Implement scan() — see the TASK in this file's docstring.")
 
 
 if __name__ == "__main__":
