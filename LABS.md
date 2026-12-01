@@ -39,14 +39,16 @@ Follow it top to bottom. Each lab names the quest world(s) it cashes in.
 | **Web Exploitation: Sprocket Shop** (`labs/web-exploit/`) | ✅ built | 🟡 intermediate | Capture 6 flags via SQLi, command injection, path traversal, SSTI, JWT forgery, IDOR — then patch all 6 | Python Quest *Secure Coding*; Network Quest *WAF & AppSec* |
 | **Password Cracking** (`labs/crack/`) | ✅ built | 🟡→🟠 intermediate/advanced | Crack a mixed-scheme dump with a rule engine, decrypt the admin vault; then build salted+stretched storage | Python Quest *crypto/hashing*, *Secure Coding* |
 | **Packet Capture Analysis** (`net-labs/pcap/`) | ✅ built | 🟡 intermediate | Hunt leaked creds, a C2 beacon, and DNS exfiltration in a real `.pcap` with scapy | Network Quest *traffic analysis* |
+| **ARP Spoofing / Layer 2** (`net-labs/arp/`) | ✅ built | 🟠 advanced | Craft a spoofed ARP reply and detect LAN ARP poisoning (IP↔MAC conflict) with scapy | Network Quest *Layer 2 & Access Control* (w21) |
+| **TLS & PKI** (`net-labs/tls-pki/`) | ✅ built | 🟠 advanced | Build a CA, issue & validate certs, reject bad ones, then complete a real TLS handshake | Network Quest *Cryptography & PKI* (w22), *Secure Protocols*, *mTLS* |
 | **Breaking Weak Crypto** (`labs/crypto-break/`) | ✅ built | 🟠 advanced | Recover a two-time-pad message (keystream reuse) and byte-at-a-time decrypt an AES-ECB secret; then use AEAD | Python Quest *Secure Coding* (XOR & ECB lessons) |
 | **Log Forensics / Incident** (`labs/forensics/`) | ✅ built | 🟠 advanced | Reconstruct an SSH brute-force → compromise → exfiltration from real logs | Python Quest *Regex on Logs*, *Log Analytics*, *Incident Response* |
 | **Service Enumeration** (`net-labs/recon/`) | ✅ built | 🟡 intermediate | Build a connect-scanner + banner-grabber, fingerprint services, loot a leaked flag (nmap for real in Codespaces) | Network Quest *ports/TCP-UDP*, *Spot the Scan* |
 | **Firewall / iptables** (`net-labs/firewall/`) | ✅ built | 🟠 advanced | Write real `iptables` rules to enforce an allow/deny policy a grader tests live | Network Quest *Firewalls & ACLs* (w3) |
 | **Advanced Web: SSRF / deserialization** (`labs/web-advanced/`) | ✅ built | 🔴 expert | SSRF to internal metadata + pickle-deserialization RCE; then mitigate both | Python Quest *Safe Deserialization*/*Block SSRF*; Network Quest *SSRF to Metadata* |
 
-**Legend:** ✅ built & CI-verified. **All 10 rooms are complete** — every one
-runs green on GitHub's Linux runners on each push.
+**Legend:** ✅ built & CI-verified. **All 12 rooms are complete** — 6 Python-side
+and 6 network-side — every one runs green on GitHub's Linux runners on each push.
 
 By the end you'll have attacked and hardened web apps, cracked hashes, broken
 and fixed crypto, analysed real traffic, enumerated and firewalled services, and

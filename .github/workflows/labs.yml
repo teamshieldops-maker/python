@@ -101,3 +101,15 @@ jobs:
           cd net-labs/firewall
           cp solutions/rules.sh rules.sh
           sudo python3 grade.py
+
+      - name: TLS/PKI room — prove the chain of trust (2/2, real TLS handshake)
+        run: |
+          cd net-labs/tls-pki
+          cp solutions/pki.py pki.py
+          python grade.py
+
+      - name: ARP/L2 room — prove craft + detection (3/3)
+        run: |
+          cd net-labs/arp
+          cp solutions/detect.py detect.py
+          python grade.py
