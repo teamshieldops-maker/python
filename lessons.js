@@ -14,7 +14,9 @@ const WORLDS = [
   { id: "w4", name: "Functions & Time",   emoji: "🔧", tier: "Foundation", blurb: "Reusable tools, safe lookups & working with dates.", prereq: "Worlds 1–3", outcome: "Package logic into functions and do date math (e.g. stale devices)." },
   { id: "w21", name: "Real-World Python",  emoji: "🧰", tier: "Core", blurb: "The real stdlib + requests: ipaddress, csv/json, hashlib, HTTP, debugging & a build-from-scratch capstone — the interview bridge.", prereq: "Worlds 1–4 (Python foundations)", outcome: "Parse real data, do IP/subnet math, hash & verify, call HTTP APIs with retries, debug, and build a tool from scratch." },
   { id: "w22", name: "Python at Work",     emoji: "🛠️", tier: "Core", blurb: "CLI tools (argparse), proper logging, itertools/functools, context managers, reading tracebacks & running Python locally.", prereq: "World 21", outcome: "Write real CLI tools with logging, wield stdlib idioms, read a traceback, and run Python in a real terminal." },
-  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", tier: "Core", blurb: "Automate a live mock Intune — watch tags apply in real time.", prereq: "World 22", outcome: "Automate endpoint management: tag, categorise, remediate, report." },
+  { id: "w23", name: "Secure Python Coding", emoji: "🔒", tier: "Core", blurb: "Language-level secure coding: secrets, safe deserialization, literal_eval, SQL/command injection, path traversal.", prereq: "World 22", outcome: "Write Python that resists injection, unsafe deserialization, traversal and weak randomness — the security-architect lens." },
+  { id: "w24", name: "Code Quality & Testing", emoji: "✅", tier: "Core", blurb: "Mocking, table-driven tests, type hints and TOML config — ship code others can trust and maintain.", prereq: "World 23", outcome: "Test code that calls external services, parametrize cases, add type hints, and read TOML config." },
+  { id: "w5", name: "Intune Simulator",   emoji: "🖥️", tier: "Core", blurb: "Automate a live mock Intune — watch tags apply in real time.", prereq: "World 24", outcome: "Automate endpoint management: tag, categorise, remediate, report." },
   { id: "w6", name: "Graph API",          emoji: "🌐", tier: "Core", blurb: "Auth, GET/PATCH, pagination & 429 retry — real API skills.", prereq: "Worlds 1–5", outcome: "Call a real-style REST API: auth, paging, updates, rate-limit retries." },
   { id: "w7", name: "Security Boss",      emoji: "🛡️", tier: "Core", blurb: "CrowdStrike triage, IOC hashing & auto-remediation.", prereq: "Worlds 1–6", outcome: "Triage EDR detections, hash IOCs and build an auto-remediation flow." },
   { id: "w8", name: "Advanced Python",    emoji: "🧠", tier: "Core", blurb: "Generators, decorators, dataclasses, regex & exceptions.", prereq: "Worlds 1–4", outcome: "Use generators, decorators, dataclasses and regex like a pro." },
@@ -1698,6 +1700,367 @@ else:
 `,
     hints: [],
     solution: `import argparse, csv, io, ipaddress\nfrom datetime import date, datetime\ntoday = date(2026, 11, 13)\nargv = ["--cidr", "10.0.9.0/24", "--max-age", "60"]\n\nparser = argparse.ArgumentParser()\nparser.add_argument("--cidr", default="10.0.9.0/24")\nparser.add_argument("--max-age", type=int, default=60)\nns = parser.parse_args(argv)\n\nnet = ipaddress.ip_network(ns.cidr)\nflagged = []\nfor r in csv.DictReader(io.StringIO(SAMPLE_CSV)):\n    if ipaddress.ip_address(r["ip"]) in net:\n        seen = datetime.strptime(r["last_seen"], "%Y-%m-%d").date()\n        stale = (today - seen).days > ns.max_age\n        if r["compliant"] == "false" or stale:\n            flagged.append(r["name"])\nflagged = sorted(flagged)\nsummary = f"FLAGGED {len(flagged)} host(s)"\nprint(summary, flagged)`,
+  },
+
+  /* ================= WORLD 23: SECURE PYTHON CODING ================= */
+  {
+    id: "s1", world: "w23", title: "Secure Tokens (secrets)", xp: 110,
+    story: `Session IDs, API keys and reset tokens must be unguessable. <code>random</code> is predictable; <code>secrets</code> is built for this.`,
+    deepDive: `<code>random</code> is a deterministic PRNG — seeded, reproducible, and <b>predictable</b> to an attacker who sees a few outputs. For anything security-sensitive use the <code>secrets</code> module:
+<pre>import secrets
+secrets.token_hex(16)        # 32-hex-char token
+secrets.token_urlsafe(16)    # URL-safe token
+secrets.compare_digest(a, b) # constant-time equality</pre>
+<p>Compare secrets with <code>compare_digest</code>, never <code>==</code> — <code>==</code> returns early on the first differing byte, leaking length/content via timing.</p>
+<p><b>Passwords are different again:</b> never store them raw or as a fast hash. Use a slow, salted KDF — <code>bcrypt</code>, <code>argon2</code>, or <code>hashlib.pbkdf2_hmac</code> with a per-user salt and many iterations (do that locally; this browser's hashlib omits pbkdf2).</p>`,
+    why: `"How do you generate a session token / compare a signature?" The expected answer is the secrets module and constant-time comparison. Reaching for random here is an instant red flag.`,
+    keyPoints: [
+      "secrets (not random) for tokens, keys, reset codes.",
+      "compare_digest for constant-time equality — never == on secrets.",
+      "Passwords: slow salted KDF (bcrypt/argon2/pbkdf2), never plain or SHA-only.",
+    ],
+    references: [{ title: "Python docs — secrets", url: "https://docs.python.org/3/library/secrets.html" }],
+    concept: `<pre>token = secrets.token_hex(16)
+ok = secrets.compare_digest(given, expected)</pre>`,
+    task: `Set <code>token</code> to a fresh 16-byte hex token from <code>secrets</code> (32 hex chars), and <code>is_valid</code> to a <b>constant-time</b> comparison of <code>given</code> against <code>expected</code>.`,
+    starter: `import secrets\ngiven = "abc123"\nexpected = "abc123"\n\n# token = ? ; is_valid = ?\n`,
+    check: `
+if 'token' not in globals() or 'is_valid' not in globals():
+    _feedback = "Create token and is_valid."
+elif isinstance(token, str) and len(token) == 32 and all(c in "0123456789abcdef" for c in token) and is_valid is True:
+    _passed = True; _feedback = "🔐 Unpredictable token via secrets, compared in constant time. That resists guessing AND timing attacks."
+else:
+    _feedback = f"Expected a 32-char hex token and is_valid True. Got token={globals().get('token')!r}."
+`,
+    hints: ["secrets.token_hex(16) gives 32 hex characters.", "secrets.compare_digest(given, expected) is the constant-time compare.", "Avoid random and avoid == for the comparison."],
+    solution: `import secrets\ngiven = "abc123"\nexpected = "abc123"\n\ntoken = secrets.token_hex(16)\nis_valid = secrets.compare_digest(given, expected)\nprint(token, is_valid)`,
+  },
+  {
+    id: "s2", world: "w23", title: "Safe Deserialization", xp: 110,
+    story: `Turning bytes from an untrusted source back into objects is where a lot of RCE lives. Choose a data-only format.`,
+    deepDive: `<code>pickle</code>, <code>marshal</code> and <code>yaml.load</code> can <b>execute arbitrary code</b> while "loading" attacker-controlled data — that's remote code execution, not parsing. For untrusted input use a data-only format:
+<pre>import json
+data = json.loads(raw)        # safe: only data comes back
+# NEVER: pickle.loads(untrusted)   -> can run code
+# YAML:  yaml.safe_load(raw)        -> not yaml.load(raw)</pre>
+<p>Rule of thumb: if the loader can reconstruct arbitrary Python objects, it can be weaponised. Keep untrusted data in JSON (or validate a schema).</p>`,
+    why: `"Any risk in pickling data from users?" — yes, deserialization RCE. Knowing json/yaml.safe_load vs pickle/yaml.load is a classic secure-coding checkpoint.`,
+    keyPoints: [
+      "pickle.loads / yaml.load on untrusted data = code execution.",
+      "Use json for untrusted data; yaml.safe_load if you must use YAML.",
+      "Deserialization should return data, never run code.",
+    ],
+    references: [{ title: "Python docs — pickle (security warning)", url: "https://docs.python.org/3/library/pickle.html" }],
+    concept: `<pre>data = json.loads(raw)   # safe, data-only
+# pickle.loads(raw)       # unsafe on untrusted input</pre>`,
+    task: `<code>raw</code> is a JSON string from an untrusted client. Deserialize it <b>safely</b> into a dict called <code>data</code> (the right tool here is json, not pickle).`,
+    starter: `raw = '{"user": "alice", "role": "admin"}'\n\n# data = safely parsed dict\n`,
+    check: `
+if 'data' not in globals():
+    _feedback = "Create data."
+elif data == {"user": "alice", "role": "admin"}:
+    _passed = True; _feedback = "✅ json returns data only — no code path for an attacker. (pickle here would be an RCE waiting to happen.)"
+else:
+    _feedback = f"Expected the parsed dict. Got {globals().get('data')!r}."
+`,
+    hints: ["json.loads(raw) turns the string into a dict.", "Do not use pickle/eval on untrusted input.", "The result should equal the JSON object."],
+    solution: `import json\nraw = '{"user": "alice", "role": "admin"}'\n\ndata = json.loads(raw)\nprint(data)`,
+  },
+  {
+    id: "s3", world: "w23", title: "literal_eval, not eval", xp: 120,
+    story: `Sometimes you must parse a Python-ish literal from text. <code>eval</code> will run anything; <code>ast.literal_eval</code> only reads data.`,
+    deepDive: `<code>eval(s)</code> / <code>exec(s)</code> on untrusted <code>s</code> is arbitrary code execution. When you genuinely need to parse a literal (list, dict, number, string, tuple, bool, None), use <code>ast.literal_eval</code>, which parses ONLY those and raises on anything else:
+<pre>import ast
+ast.literal_eval("[1, 2, {'ok': True}]")   # -> the list
+ast.literal_eval("__import__('os').system('rm -rf /')")  # -> raises, never runs</pre>`,
+    why: `If you ever see eval() on input in a review, that's a finding. Showing ast.literal_eval as the safe alternative is exactly the instinct interviewers check.`,
+    keyPoints: [
+      "eval/exec on untrusted input = RCE.",
+      "ast.literal_eval parses only literals and raises on code.",
+      "If you don't need even literals, prefer json.",
+    ],
+    references: [{ title: "Python docs — ast.literal_eval", url: "https://docs.python.org/3/library/ast.html#ast.literal_eval" }],
+    concept: `<pre>parsed = ast.literal_eval("[1, 2, 3]")   # safe
+# eval("[1,2,3]")  works too, but also runs any code -> never on untrusted input</pre>`,
+    task: `Parse <code>raw</code> (a literal) into <code>parsed</code> with <code>ast.literal_eval</code>. Then confirm the dangerous string <code>evil</code> is <b>rejected</b>: set <code>evil_blocked</code> True if parsing it raises.`,
+    starter: `import ast\nraw = "[1, 2, {'ok': True}]"\nevil = "__import__('os').getcwd()"\n\n# parsed = ? ; evil_blocked = ?\n`,
+    check: `
+if 'parsed' not in globals() or 'evil_blocked' not in globals():
+    _feedback = "Create parsed and evil_blocked."
+elif parsed == [1, 2, {"ok": True}] and evil_blocked is True:
+    _passed = True; _feedback = "🧱 literal_eval read the data and refused the code. That's the safe parser."
+else:
+    _feedback = f"Expected parsed [1, 2, {{'ok': True}}] and evil_blocked True. Got parsed={globals().get('parsed')!r}, evil_blocked={globals().get('evil_blocked')!r}."
+`,
+    hints: ["parsed = ast.literal_eval(raw).", "Wrap ast.literal_eval(evil) in try/except; set evil_blocked True in the except.", "Never use eval() here — that would actually run evil."],
+    solution: `import ast\nraw = "[1, 2, {'ok': True}]"\nevil = "__import__('os').getcwd()"\n\nparsed = ast.literal_eval(raw)\ntry:\n    ast.literal_eval(evil)\n    evil_blocked = False\nexcept Exception:\n    evil_blocked = True\nprint(parsed, evil_blocked)`,
+  },
+  {
+    id: "s4", world: "w23", title: "Parameterize Your SQL", xp: 120,
+    story: `String-building SQL is how injection happens. Keep the query and the data strictly separate.`,
+    deepDive: `Never interpolate user input into SQL: <code>f"... WHERE name = '{name}'"</code> lets <code>name</code> change the query's meaning. Use <b>parameter placeholders</b> so the driver sends data separately and the DB never parses it as SQL:
+<pre>cur.execute("SELECT * FROM users WHERE name = ?", (name,))   # sqlite
+cur.execute("... WHERE name = %s", (name,))                  # psycopg
+</pre>
+<p>The value <code>x'; DROP TABLE users;--</code> stays a harmless string. ORMs parameterize for you — the anti-pattern is manual string formatting.</p>`,
+    why: `SQL injection is still everywhere. "How do you prevent it?" → parameterized queries (not escaping by hand, not f-strings). This is table-stakes secure coding.`,
+    keyPoints: [
+      "Placeholders (?, %s) keep data out of the SQL text.",
+      "Never f-string/format user input into a query.",
+      "ORMs/query builders parameterize under the hood.",
+    ],
+    references: [{ title: "Python docs — sqlite3 placeholders", url: "https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" }],
+    concept: `Return the query and its parameters separately: <code>("SELECT ... WHERE name = ?", (name,))</code> — the value never touches the SQL string.`,
+    task: `Write <code>build_query(name)</code> returning a <code>(sql, params)</code> tuple that looks up a user by name using a <code>?</code> placeholder — the raw name must NOT appear in <code>sql</code>. Call it with the malicious <code>evil</code> value and capture <code>sql, params</code>.`,
+    starter: `evil = "x'; DROP TABLE users;--"\n\n# def build_query(name): return (sql_with_placeholder, params_tuple)\n# sql, params = build_query(evil)\n`,
+    check: `
+if 'sql' not in globals() or 'params' not in globals():
+    _feedback = "Create sql and params via build_query."
+elif "?" in sql and "DROP TABLE" not in sql.upper() and "SELECT" in sql.upper() and params == (evil,):
+    _passed = True; _feedback = "🛡️ The injection payload stayed in params as plain data — the query's meaning is fixed. That's parameterization."
+else:
+    _feedback = f"sql must use a ? placeholder (no raw value) and params must be (name,). Got sql={globals().get('sql')!r}, params={globals().get('params')!r}."
+`,
+    hints: ["Return the SQL with a ? where the value goes.", "Put the actual name in the params tuple: (name,).", "The raw name must never be concatenated into the SQL string."],
+    solution: `evil = "x'; DROP TABLE users;--"\n\ndef build_query(name):\n    return ("SELECT * FROM users WHERE name = ?", (name,))\n\nsql, params = build_query(evil)\nprint(sql, params)`,
+  },
+  {
+    id: "s5", world: "w23", title: "Don't Shell-Inject", xp: 120,
+    story: `Running external commands is fine — building them from user input with a shell is not.`,
+    deepDive: `<code>subprocess.run(cmd, shell=True)</code> with interpolated input lets <code>;</code>, <code>|</code>, <code>&&</code> and backticks run extra commands. The fix: pass an <b>argument list</b> and let <code>shell</code> stay False (the default), so the OS executes exactly one program with those literal args:
+<pre>import subprocess
+subprocess.run(["nmap", "-sV", target])     # safe: target is one argument
+# subprocess.run(f"nmap -sV {target}", shell=True)   # injectable</pre>
+<p>With a list, <code>example.com; rm -rf /</code> is a single (nonsensical) hostname argument — the shell never sees the metacharacters.</p>`,
+    why: `"How do you safely shell out?" → argument list, shell=False. Seeing shell=True with f-strings in a review is a classic command-injection finding.`,
+    keyPoints: [
+      "Pass a list of args; leave shell=False (default).",
+      "shell=True + interpolated input = command injection.",
+      "Validate/allowlist inputs on top for defense in depth.",
+    ],
+    references: [{ title: "Python docs — subprocess security", url: "https://docs.python.org/3/library/subprocess.html#security-considerations" }],
+    concept: `Build the command as a list: <code>["nmap", "-sV", target]</code> — never one shell string.`,
+    task: `Write <code>scan_cmd(target)</code> that returns the argument <b>list</b> to run <code>nmap -sV &lt;target&gt;</code>. Call it with the malicious <code>evil</code> value; the result must be a 3-element list with <code>evil</code> as a single argument.`,
+    starter: `evil = "example.com; rm -rf /"\n\n# def scan_cmd(target): return [...]  (a list, never a shell string)\n# args = scan_cmd(evil)\n`,
+    check: `
+if 'args' not in globals():
+    _feedback = "Create args via scan_cmd."
+elif isinstance(args, list) and args == ["nmap", "-sV", evil] and len(args) == 3:
+    _passed = True; _feedback = "💣→🧯 The injection payload is one inert argument, not shell syntax. shell=False by construction."
+else:
+    _feedback = f"Expected ['nmap', '-sV', target] as a list. Got {globals().get('args')!r}."
+`,
+    hints: ["Return [\"nmap\", \"-sV\", target] — a list.", "Do not build one big string, and never use shell=True.", "The malicious value should sit as a single list element."],
+    solution: `evil = "example.com; rm -rf /"\n\ndef scan_cmd(target):\n    return ["nmap", "-sV", target]\n\nargs = scan_cmd(evil)\nprint(args)`,
+  },
+  {
+    id: "s6", world: "w23", title: "Stop Path Traversal", xp: 130,
+    story: `A user-supplied filename like <code>../../etc/passwd</code> must never let them read outside your directory.`,
+    deepDive: `Join the user name to your base, <b>normalise</b>, then confirm the result is still inside the base before using it:
+<pre>import os
+base = os.path.normpath(base)
+full = os.path.normpath(os.path.join(base, name))
+if full == base or full.startswith(base + os.sep):
+    return full          # safe
+return None              # traversal attempt</pre>
+<p>Normalising collapses the <code>..</code> segments so you can test containment. Reject anything that escapes.</p>`,
+    why: `Path traversal / directory escape is a common finding in file-serving and upload code. The normalise-then-contain check is the expected fix.`,
+    keyPoints: [
+      "Normalise the joined path, then verify it stays under the base.",
+      "Reject results that resolve outside the base (../ escapes).",
+      "Don't trust the filename — contain it.",
+    ],
+    references: [{ title: "OWASP — Path Traversal", url: "https://owasp.org/www-community/attacks/Path_Traversal" }],
+    concept: `<pre>full = os.path.normpath(os.path.join(base, name))
+inside = full == base or full.startswith(base + os.sep)</pre>`,
+    task: `Write <code>safe_join(base, name)</code> that returns the normalised path if it stays inside <code>base</code>, else <code>None</code>. Set <code>ok</code> = <code>safe_join("/srv/data", "report.txt")</code> and <code>escape</code> = <code>safe_join("/srv/data", "../../etc/passwd")</code>.`,
+    starter: `import os\n\n# def safe_join(base, name): ...  return path if inside base else None\n# ok = ? ; escape = ?\n`,
+    check: `
+if 'ok' not in globals() or 'escape' not in globals():
+    _feedback = "Create ok and escape via safe_join."
+elif ok == "/srv/data/report.txt" and escape is None:
+    _passed = True; _feedback = "🛡️ Normalised and contained — the ../ escape resolved to /etc/passwd and was rejected."
+else:
+    _feedback = f"Expected ok '/srv/data/report.txt' and escape None. Got ok={globals().get('ok')!r}, escape={globals().get('escape')!r}."
+`,
+    hints: ["normpath(join(base, name)) collapses the .. segments.", "Keep it only if it equals base or starts with base + os.sep.", "Return None when it escapes."],
+    solution: `import os\n\ndef safe_join(base, name):\n    base = os.path.normpath(base)\n    full = os.path.normpath(os.path.join(base, name))\n    if full == base or full.startswith(base + os.sep):\n        return full\n    return None\n\nok = safe_join("/srv/data", "report.txt")\nescape = safe_join("/srv/data", "../../etc/passwd")\nprint(ok, escape)`,
+  },
+  {
+    id: "s7", world: "w23", title: "Capstone: Secure Ingest", xp: 200,
+    story: `No hints. Build the intake for an untrusted job request, applying every secure-coding habit from this world at once.`,
+    deepDive: `A realistic secure pipeline: parse untrusted input safely, validate it, contain any path, and mint an unguessable id. Reject anything that doesn't pass.`,
+    why: `Chaining safe-parse + validation + traversal containment + secure randomness into one correct intake is exactly the secure-by-default design a reviewer wants to see.`,
+    keyPoints: [
+      "Parse untrusted input with json (never pickle/eval).",
+      "Validate presence/types before trusting fields.",
+      "Contain the path and mint ids with secrets.",
+    ],
+    references: [{ title: "OWASP — Secure Coding Practices", url: "https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/" }],
+    concept: `Parse <code>raw</code> (JSON) safely, require string <code>user</code> and <code>path</code>, safe-join <code>path</code> under <code>/srv/jobs</code>, and generate a <code>secrets</code> job id.`,
+    task: `Parse <code>raw</code> safely. If it has string <code>user</code> and <code>path</code> AND the path stays under <code>/srv/jobs</code>, set <code>accepted=True</code>, <code>stored_path</code>=the contained path, and <code>job_id</code>=a 8-byte hex <code>secrets</code> token. Otherwise <code>accepted=False</code>.`,
+    starter: `import json, os, secrets\nraw = '{"user": "alice", "path": "reports/nov.json"}'\n\n# Build accepted (bool), stored_path (str or None), job_id (hex str) securely.\n`,
+    check: `
+if 'accepted' not in globals() or 'stored_path' not in globals() or 'job_id' not in globals():
+    _feedback = "Create accepted, stored_path and job_id."
+elif accepted is True and stored_path == "/srv/jobs/reports/nov.json" and isinstance(job_id, str) and len(job_id) == 16 and all(c in "0123456789abcdef" for c in job_id):
+    _passed = True; _feedback = "🏆 Secure intake: safe parse, validated, path contained, and an unguessable job id. Secure by default."
+else:
+    _feedback = f"Expected accepted True, stored_path '/srv/jobs/reports/nov.json', a 16-hex job_id. Got accepted={globals().get('accepted')!r}, stored_path={globals().get('stored_path')!r}."
+`,
+    hints: [],
+    solution: `import json, os, secrets\nraw = '{"user": "alice", "path": "reports/nov.json"}'\n\ndef safe_join(base, name):\n    base = os.path.normpath(base)\n    full = os.path.normpath(os.path.join(base, name))\n    return full if (full == base or full.startswith(base + os.sep)) else None\n\naccepted = False\nstored_path = None\njob_id = ""\ntry:\n    data = json.loads(raw)\n    if isinstance(data.get("user"), str) and isinstance(data.get("path"), str):\n        sp = safe_join("/srv/jobs", data["path"])\n        if sp is not None:\n            stored_path = sp\n            job_id = secrets.token_hex(8)\n            accepted = True\nexcept Exception:\n    accepted = False\nprint(accepted, stored_path, job_id)`,
+  },
+
+  /* ================= WORLD 24: CODE QUALITY & TESTING ================= */
+  {
+    id: "t1", world: "w24", title: "Mock the Network", xp: 120,
+    story: `You can't hit a real API in a unit test — it's slow, flaky, and may not exist yet. You <b>mock</b> it and test your logic in isolation.`,
+    deepDive: `<code>unittest.mock</code> replaces a dependency with a stand-in you control:
+<pre>from unittest.mock import Mock
+client = Mock()
+client.get.return_value.json.return_value = {"status": "up"}
+# now client.get(anything).json() == {"status": "up"}
+client.get.assert_called()        # verify it was used</pre>
+<p>Use <code>Mock</code>/<code>MagicMock</code> for objects, <code>patch</code> to swap a name during a test, and <code>side_effect</code> to raise or return a sequence. The point: test <i>your</i> code, not the network.</p>`,
+    why: `"How do you test a function that calls an external service?" → mock/patch the client. It's asked constantly and it's how real test suites stay fast and deterministic.`,
+    keyPoints: [
+      "Mock() stands in for a dependency; set return_value (chained for .get().json()).",
+      "patch() swaps a name for the duration of a test; side_effect raises/sequences.",
+      "assert_called_with verifies how the dependency was used.",
+    ],
+    references: [{ title: "Python docs — unittest.mock", url: "https://docs.python.org/3/library/unittest.mock.html" }],
+    concept: `<pre>client = Mock()
+client.get.return_value.json.return_value = {"status": "up"}</pre>`,
+    task: `<code>get_status(client, host)</code> (provided) calls <code>client.get(url).json()["status"]</code>. Build a <code>Mock</code> client so that <code>result = get_status(client, "h1")</code> equals <code>"up"</code> — with no real network.`,
+    starter: `from unittest.mock import Mock\n\ndef get_status(client, host):\n    resp = client.get(f"https://api/{host}")\n    return resp.json()["status"]\n\n# build a Mock client, then: result = get_status(client, "h1")\n`,
+    check: `
+if 'result' not in globals():
+    _feedback = "Create result by calling get_status with a Mock client."
+elif result == "up":
+    _passed = True; _feedback = "🧪 Tested in isolation — the mock stood in for the API, so the test is fast and deterministic."
+else:
+    _feedback = f"Expected result 'up'. Got {globals().get('result')!r}. Set client.get.return_value.json.return_value = {{'status': 'up'}}."
+`,
+    hints: ["client = Mock().", "client.get.return_value.json.return_value = {'status': 'up'}.", "Then result = get_status(client, 'h1')."],
+    solution: `from unittest.mock import Mock\n\ndef get_status(client, host):\n    resp = client.get(f"https://api/{host}")\n    return resp.json()["status"]\n\nclient = Mock()\nclient.get.return_value.json.return_value = {"status": "up"}\nresult = get_status(client, "h1")\nprint(result)`,
+  },
+  {
+    id: "t2", world: "w24", title: "Table-Driven Tests", xp: 110,
+    story: `Good tests cover many cases without copy-paste. You drive one function with a table of (input, expected) rows.`,
+    deepDive: `Instead of a test per case, loop a list of cases — the idea behind <code>pytest.mark.parametrize</code>:
+<pre>cases = [("short1", False), ("longenough1!", True)]
+for pw, expected in cases:
+    assert is_strong(pw) is expected</pre>
+<p>Table-driven tests make edge cases explicit and easy to extend. (In real projects, <code>@pytest.mark.parametrize("pw,expected", cases)</code> runs each row as its own reported test.)</p>`,
+    why: `Covering boundaries (just under/over a limit, empty, malformed) with a compact table is what separates a real test suite from one happy-path check.`,
+    keyPoints: [
+      "One function, many (input, expected) rows.",
+      "pytest.mark.parametrize is the idiomatic form.",
+      "Pick boundary and malformed cases deliberately.",
+    ],
+    references: [{ title: "pytest — parametrize", url: "https://docs.pytest.org/en/stable/how-to/parametrize.html" }],
+    concept: `<pre>results = [(pw, exp, is_strong(pw)) for pw, exp in cases]
+all_pass = all(exp == act for _, exp, act in results)</pre>`,
+    task: `Write <code>is_strong(pw)</code> = True when <code>pw</code> is at least 12 chars AND contains a digit. Run it over <code>cases</code> to build <code>results</code> = list of <code>(pw, expected, actual)</code>, and set <code>all_pass</code> True iff every actual matches expected.`,
+    starter: `cases = [("short1", False), ("longenough1!", True), ("nodigitshere!!!", False), ("abcdefghijkl9", True)]\n\n# def is_strong(pw): len >= 12 and has a digit\n# results = ... ; all_pass = ...\n`,
+    check: `
+if 'all_pass' not in globals() or 'results' not in globals():
+    _feedback = "Create results and all_pass."
+elif all_pass is True and len(results) == 4:
+    _passed = True; _feedback = "✅ One function, four cases, all green — table-driven coverage, not a single happy path."
+else:
+    _feedback = f"Expected all_pass True over 4 cases. Check is_strong (len>=12 AND a digit). Got all_pass={globals().get('all_pass')!r}."
+`,
+    hints: ["is_strong: len(pw) >= 12 and any(c.isdigit() for c in pw).", "results = [(pw, exp, is_strong(pw)) for pw, exp in cases].", "all_pass = all(exp == act for _, exp, act in results)."],
+    solution: `cases = [("short1", False), ("longenough1!", True), ("nodigitshere!!!", False), ("abcdefghijkl9", True)]\n\ndef is_strong(pw):\n    return len(pw) >= 12 and any(c.isdigit() for c in pw)\n\nresults = [(pw, exp, is_strong(pw)) for pw, exp in cases]\nall_pass = all(exp == act for _, exp, act in results)\nprint(all_pass, results)`,
+  },
+  {
+    id: "t3", world: "w24", title: "Type Hints that Help", xp: 110,
+    story: `Type hints make intent explicit and let tools catch bugs before runtime — without changing behaviour.`,
+    deepDive: `Annotations document the shapes your code expects and power <code>mypy</code>/<code>pyright</code> static checks:
+<pre>def risk_score(findings: list[dict]) -> int: ...
+name: str | None = None          # Optional
+counts: dict[str, int] = {}
+</pre>
+<p>Hints are ignored at runtime (no speed cost) but a type checker will flag, e.g., passing a <code>str</code> where an <code>int</code> is expected. For structured dicts, <code>TypedDict</code>/<code>dataclass</code> or a <code>Protocol</code> sharpen the contract.</p>`,
+    why: `Type hints are expected in modern, reviewable Python. "How would you make this safer to refactor?" — annotate it and run mypy in CI.`,
+    keyPoints: [
+      "Annotations: params and -> return; ignored at runtime.",
+      "Optional is 'X | None'; containers like list[str], dict[str, int].",
+      "mypy/pyright turn hints into real bug-catching.",
+    ],
+    references: [{ title: "Python docs — typing", url: "https://docs.python.org/3/library/typing.html" }],
+    concept: `<pre>def risk_score(findings: list[dict]) -> int:
+    ...</pre>`,
+    task: `Write <code>risk_score(findings)</code> <b>with type hints</b> (<code>list[dict]</code> in, <code>int</code> out) that sums severity weights (low=1, med=3, high=5). Set <code>score</code> = the result for the given <code>findings</code> and <code>hints</code> = <code>risk_score.__annotations__</code>.`,
+    starter: `findings = [{"severity": "high"}, {"severity": "low"}, {"severity": "med"}]\n\n# def risk_score(findings: list[dict]) -> int: sum low1/med3/high5\n# score = ? ; hints = risk_score.__annotations__\n`,
+    check: `
+if 'score' not in globals() or 'hints' not in globals():
+    _feedback = "Create score and hints."
+elif score == 9 and "return" in hints and "findings" in hints:
+    _passed = True; _feedback = "🏷️ Correct result AND annotated — readable now, mypy-checkable in CI."
+else:
+    _feedback = f"Expected score 9 and annotations for 'findings' and 'return'. Got score={globals().get('score')!r}, hints={globals().get('hints')!r}."
+`,
+    hints: ["Annotate: def risk_score(findings: list[dict]) -> int:", "weights = {'low':1,'med':3,'high':5}; sum weights.get(f['severity'], 0).", "hints = risk_score.__annotations__ exposes the annotations dict."],
+    solution: `findings = [{"severity": "high"}, {"severity": "low"}, {"severity": "med"}]\n\ndef risk_score(findings: list[dict]) -> int:\n    weights = {"low": 1, "med": 3, "high": 5}\n    return sum(weights.get(f["severity"], 0) for f in findings)\n\nscore = risk_score(findings)\nhints = risk_score.__annotations__\nprint(score, hints)`,
+  },
+  {
+    id: "t4", world: "w24", title: "Read Config (tomllib)", xp: 100,
+    story: `Tools read config, not hardcode it. TOML is the modern Python config format (it's what <code>pyproject.toml</code> uses).`,
+    deepDive: `<code>tomllib</code> (standard library, read-only) parses TOML into plain dicts:
+<pre>import tomllib
+cfg = tomllib.loads(text)        # from a string
+# cfg = tomllib.load(open("c.toml","rb"))   # from a file (binary mode)
+cfg["server"]["port"]</pre>
+<p>Config should be <b>parsed</b>, never executed — same principle as JSON vs pickle. TOML gives typed values (ints, booleans, dates) out of the box.</p>`,
+    why: `Config handling shows up in every tool. Knowing tomllib (and that it's parse-only, typed) rounds out json/yaml/toml literacy.`,
+    keyPoints: [
+      "tomllib.loads(str) / tomllib.load(binary file) -> dict.",
+      "Typed values: ints and booleans come back as real types.",
+      "Parse config; never exec it.",
+    ],
+    references: [{ title: "Python docs — tomllib", url: "https://docs.python.org/3/library/tomllib.html" }],
+    concept: `<pre>cfg = tomllib.loads("[server]\\nport = 8443\\ntls = true")
+cfg["server"]["port"]   # 8443 (an int)</pre>`,
+    task: `Parse the TOML string <code>raw</code> into <code>cfg</code>, then set <code>port</code> = <code>cfg["server"]["port"]</code> and <code>tls</code> = <code>cfg["server"]["tls"]</code>.`,
+    starter: `import tomllib\nraw = "[server]\\nport = 8443\\ntls = true\\n"\n\n# cfg = ? ; port = ? ; tls = ?\n`,
+    check: `
+if 'port' not in globals() or 'tls' not in globals():
+    _feedback = "Create port and tls from the parsed config."
+elif port == 8443 and tls is True and isinstance(port, int):
+    _passed = True; _feedback = "🧩 Parsed TOML into typed values — port is a real int, tls a real bool."
+else:
+    _feedback = f"Expected port 8443 (int) and tls True. Got port={globals().get('port')!r}, tls={globals().get('tls')!r}."
+`,
+    hints: ["cfg = tomllib.loads(raw).", "port = cfg['server']['port'] (already an int).", "tls = cfg['server']['tls'] (already a bool)."],
+    solution: `import tomllib\nraw = "[server]\\nport = 8443\\ntls = true\\n"\n\ncfg = tomllib.loads(raw)\nport = cfg["server"]["port"]\ntls = cfg["server"]["tls"]\nprint(port, tls)`,
+  },
+  {
+    id: "t5", world: "w24", title: "Capstone: Typed & Tested Validator", xp: 200,
+    story: `No hints. Ship a small validator the way a pro would: type-hinted, and proven with a table of tests.`,
+    deepDive: `Combine the world: a clean annotated function plus a table-driven test that proves it on good and bad inputs.`,
+    why: `A typed function backed by parametrized tests is the artifact a reviewer trusts and an interviewer wants to see you produce unprompted.`,
+    keyPoints: [
+      "Annotate the function signature.",
+      "Prove it with a table of (input, expected) cases.",
+      "Cover invalid inputs, not just valid ones.",
+    ],
+    references: [{ title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" }],
+    concept: `Write a type-hinted <code>valid_ip</code> and a table test over <code>cases</code>.`,
+    task: `Write <code>valid_ip(s: str) -> bool</code> that is True only for a valid IPv4 address (use <code>ipaddress</code>). Run it over <code>cases</code> and set <code>all_pass</code> True iff every result matches, and <code>annotated</code> = whether the function has a <code>return</code> annotation.`,
+    starter: `import ipaddress\ncases = [("10.0.0.1", True), ("999.1.1.1", False), ("not-an-ip", False), ("192.168.1.255", True)]\n\n# def valid_ip(s: str) -> bool: ...\n# all_pass = ? ; annotated = "return" in valid_ip.__annotations__\n`,
+    check: `
+if 'all_pass' not in globals() or 'annotated' not in globals():
+    _feedback = "Create all_pass and annotated."
+elif all_pass is True and annotated is True:
+    _passed = True; _feedback = "🏆 Typed and proven — a validator with a return annotation and a passing test table. Ship it."
+else:
+    _feedback = f"Expected all_pass True and annotated True. Got all_pass={globals().get('all_pass')!r}, annotated={globals().get('annotated')!r}."
+`,
+    hints: [],
+    solution: `import ipaddress\ncases = [("10.0.0.1", True), ("999.1.1.1", False), ("not-an-ip", False), ("192.168.1.255", True)]\n\ndef valid_ip(s: str) -> bool:\n    try:\n        ipaddress.IPv4Address(s)\n        return True\n    except Exception:\n        return False\n\nall_pass = all(valid_ip(inp) == exp for inp, exp in cases)\nannotated = "return" in valid_ip.__annotations__\nprint(all_pass, annotated)`,
   },
 
   /* ================= WORLD 5: INTUNE SIMULATOR ================= */
