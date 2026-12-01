@@ -113,3 +113,21 @@ jobs:
           cd net-labs/arp
           cp solutions/detect.py detect.py
           python grade.py
+
+      - name: Email-auth room — prove SPF/DKIM/DMARC (4/4)
+        run: |
+          cd net-labs/email-auth
+          cp solutions/auth.py auth.py
+          python grade.py
+
+      - name: DNS-spoofing room — prove detection (2/2)
+        run: |
+          cd net-labs/dns
+          cp solutions/analyze.py analyze.py
+          python grade.py
+
+      - name: BGP/RPKI room — prove origin validation (2/2)
+        run: |
+          cd net-labs/bgp
+          cp solutions/bgp.py bgp.py
+          python grade.py
