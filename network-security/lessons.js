@@ -1338,10 +1338,19 @@ allow tcp internal internet 443`,
   /* ================= W21: LAYER 2 & ACCESS CONTROL ================= */
   {
     id: "la1", world: "w21", title: "VLAN Hopping", xp: 90, kind: "quiz",
-    deepDive: `VLANs segment a switch at Layer 2, but attackers escape them two ways: <b>switch spoofing</b> (abusing DTP auto-trunking to form a trunk) and <b>double-tagging</b> (two 802.1Q tags — the switch strips the outer, forwards the inner into another VLAN). Both exploit trunk/native-VLAN defaults.`,
+    deepDive: `VLANs split one physical switch into isolated Layer-2 broadcast domains — but two attacks escape them, both abusing <b>trunk</b> defaults:
+<ul>
+<li><b>Switch spoofing:</b> Cisco's Dynamic Trunking Protocol (DTP) lets a port auto-negotiate a trunk. If an access port is left at DTP auto/desirable, the attacker sends DTP frames, forms a trunk, and then receives traffic for <i>every</i> VLAN.</li>
+<li><b>Double-tagging:</b> the attacker stacks <b>two</b> 802.1Q tags. The first switch strips the outer tag (it matches the trunk's <b>native</b> VLAN, which is sent untagged) and forwards the still-inner-tagged frame across the trunk into the victim VLAN. It's one-way (no return path) but ideal for injection.</li>
+</ul>
+<p><b>Defense:</b> hard-set access ports (<code>switchport mode access</code> + <code>switchport nonegotiate</code> to kill DTP), shut unused ports into an unused VLAN, and apply native-VLAN hygiene (never carry data on the native VLAN; tag it / move it to an unused ID). The escape happens below L3, which is why "add an ACL" doesn't help.</p>`,
     why: `"How does an attacker break out of a VLAN, and how do you stop it?" is a staple L2 question — the answer is DTP and native-VLAN hygiene, not an ACL.`,
     keyPoints: ["VLAN hopping = switch spoofing (DTP) or double-tagging.", "Set access ports static, disable DTP (nonegotiate).", "Don't carry data on the native VLAN; tag it."],
-    references: [{ title: "Cisco — VLAN security", url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/vlan/" }],
+    references: [
+      { title: "Wikipedia — VLAN hopping", url: "https://en.wikipedia.org/wiki/VLAN_hopping" },
+      { title: "📺 PowerCert — VLANs, trunking & native VLAN (video)", url: "https://www.youtube.com/watch?v=MNZa-S4E-To" },
+      { title: "Cisco — VLAN security", url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/vlan/" },
+    ],
     concept: `VLANs isolate L2 domains; attackers escape via DTP auto-trunking or stacked 802.1Q tags.`,
     task: `Access ports were left at their default (DTP = auto). From one access port, an attacker gets their port to auto-negotiate a <b>trunk</b> and suddenly sees every VLAN. Which single change best stops THIS attack?`,
     options: [
@@ -1357,10 +1366,15 @@ allow tcp internal internet 443`,
   },
   {
     id: "la2", world: "w21", title: "ARP Poisoning", xp: 90, kind: "quiz",
-    deepDive: `ARP has no authentication, so an attacker on the LAN can answer ARP requests claiming to be the gateway (or another host), silently becoming a man-in-the-middle. The switch-side defense is <b>Dynamic ARP Inspection (DAI)</b>, which validates ARP packets against the trusted <b>DHCP snooping</b> binding table and drops forgeries.`,
+    deepDive: `ARP maps an IP to a MAC on the local segment and is <b>completely unauthenticated</b>: any host can send an unsolicited "ARP reply" (gratuitous ARP) claiming <code>gateway-IP is-at my-MAC</code>. Victims cache it and send the gateway's traffic to the attacker — a silent on-path (MITM) position enabling sniffing, session hijacking and TLS-strip/downgrade attempts.
+<p><b>Detection:</b> one IP suddenly mapped to two different MACs, or a burst of unsolicited replies for the gateway — exactly the signal you code against in the ARP lab. <b>Defense (switch-side, scalable):</b> <b>DHCP snooping</b> builds a trusted IP↔MAC↔port binding table from real DHCP exchanges, and <b>Dynamic ARP Inspection (DAI)</b> drops any ARP on an untrusted port that doesn't match it. Order matters — DAI relies on the snooping bindings, so enable snooping first. Static ARP entries also work but don't scale.</p>`,
     why: `ARP spoofing underpins on-path LAN attacks; knowing DAI + DHCP snooping (not host static entries) is the expected answer.`,
     keyPoints: ["ARP is unauthenticated → trivial MITM on a flat LAN.", "DAI validates ARP against DHCP-snooping bindings.", "DAI depends on DHCP snooping being enabled first."],
-    references: [{ title: "Cloudflare — ARP poisoning", url: "https://www.cloudflare.com/learning/ddos/glossary/arp-spoofing/" }],
+    references: [
+      { title: "Wikipedia — ARP spoofing", url: "https://en.wikipedia.org/wiki/ARP_spoofing" },
+      { title: "📺 PowerCert Animated Videos (networking, YouTube)", url: "https://www.youtube.com/@powercertanimatedvideos" },
+      { title: "Cloudflare — ARP poisoning", url: "https://www.cloudflare.com/learning/ddos/glossary/arp-spoofing/" },
+    ],
     concept: `Unauthenticated ARP lets an attacker impersonate the gateway for MITM; DAI + DHCP snooping stop it.`,
     task: `On a flat LAN an attacker floods ARP replies claiming to be the default gateway, intercepting everyone's traffic. Best switch-side defense?`,
     options: [
@@ -1376,10 +1390,14 @@ allow tcp internal internet 443`,
   },
   {
     id: "la3", world: "w21", title: "CAM Overflow & Port Security", xp: 100, kind: "quiz",
-    deepDive: `A switch learns MAC→port mappings in its <b>CAM table</b>. Flood it with thousands of bogus source MACs and it fills up, then <b>fails open</b> — flooding frames out every port like a hub, letting the attacker sniff. <b>Port-security</b> caps the number of MACs per port and acts (restrict/shutdown) on violation.`,
+    deepDive: `A switch forwards by learning <b>source</b> MAC→port mappings into its <b>CAM</b> (content-addressable memory) table, which is finite. A tool like <code>macof</code> floods thousands of frames with random source MACs, exhausting the CAM; the switch can no longer look up destinations and <b>fails open</b>, flooding every frame out all ports — effectively a hub, so the attacker sniffs everyone's traffic.
+<p><b>Defense:</b> <b>port-security</b> caps how many MACs a port may learn and reacts on violation (<code>protect</code> / <code>restrict</code> / <code>shutdown</code>), optionally pinning a "sticky" MAC — bounding the blast radius to a single port. Pair it with 802.1X for real identity: port-security <i>counts</i> MACs, it doesn't <i>authenticate</i> them.</p>`,
     why: `MAC flooding → fail-open sniffing is a classic L2 attack; port-security is the direct control.`,
     keyPoints: ["CAM overflow forces fail-open flooding (hub behavior).", "Port-security limits MACs per port and reacts to violations.", "Combine with 802.1X for identity, not just MAC counts."],
-    references: [{ title: "Cisco — Port Security", url: "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst/" }],
+    references: [
+      { title: "Wikipedia — MAC flooding", url: "https://en.wikipedia.org/wiki/MAC_flooding" },
+      { title: "Cisco — Port Security", url: "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst/" },
+    ],
     concept: `Flooding bogus MACs overflows the CAM table and makes the switch flood everywhere; port-security caps MACs per port.`,
     task: `A tool floods a switch with thousands of random source MACs; it starts flooding all frames out every port and the attacker sniffs traffic. What happened, and the fix?`,
     options: [
@@ -1395,10 +1413,15 @@ allow tcp internal internet 443`,
   },
   {
     id: "la4", world: "w21", title: "802.1X & NAC", xp: 110, kind: "quiz",
-    deepDive: `<b>802.1X</b> is port-based network access control: the <b>supplicant</b> (device) authenticates through the <b>authenticator</b> (switch/AP) to a <b>RADIUS</b> server before the port opens. <b>NAC</b> adds posture checks (patch level, AV). MAC-based gating is spoofable; 802.1X ties access to real credentials.`,
+    deepDive: `<b>802.1X</b> is port-based network access control (PNAC) with three roles: the <b>supplicant</b> (the device's 802.1X client) authenticates using <b>EAP</b> over LAN (EAPOL) to the <b>authenticator</b> (switch/AP), which relays credentials to a <b>RADIUS</b> server (the authentication server). Until authentication succeeds the port carries <i>only</i> EAPOL — no data gets through. <b>NAC</b> builds on this with posture/health checks (patch level, AV, a valid device certificate) and can drop a failing device into a quarantine/remediation VLAN.
+<p>Why not just MACs? MAC allow-lists and port-security only count/limit MAC addresses, which are trivially spoofed; 802.1X ties access to real credentials or device certificates. The common enterprise design is <b>EAP-TLS</b> (certificate-based 802.1X) with a guest/quarantine VLAN fallback.</p>`,
     why: `"Only authenticated, compliant devices on the wire" → 802.1X/NAC with the supplicant/authenticator/RADIUS roles is the model answer.`,
     keyPoints: ["802.1X: supplicant ↔ authenticator ↔ RADIUS; port blocked until auth.", "NAC adds device posture/compliance checks.", "MAC allow-lists are spoofable; 802.1X uses credentials."],
-    references: [{ title: "Wikipedia — IEEE 802.1X", url: "https://en.wikipedia.org/wiki/IEEE_802.1X" }],
+    references: [
+      { title: "Wikipedia — IEEE 802.1X", url: "https://en.wikipedia.org/wiki/IEEE_802.1X" },
+      { title: "Wikipedia — Network Access Control (NAC)", url: "https://en.wikipedia.org/wiki/Network_Access_Control" },
+      { title: "Wikipedia — RADIUS", url: "https://en.wikipedia.org/wiki/RADIUS" },
+    ],
     concept: `802.1X authenticates the device at the port via RADIUS before granting access; NAC adds posture.`,
     task: `You must ensure only authenticated, compliant devices get network access at the switch port. Which control, with which roles?`,
     options: [
@@ -1415,10 +1438,22 @@ allow tcp internal internet 443`,
   {
     id: "la5", world: "w21", title: "Capstone: Harden the Switch", xp: 180, kind: "quiz",
     story: `🏆 A switch is wide open at Layer 2. Choose the bundle that closes every attack from this world at once.`,
-    deepDive: `A hardened access layer combines: disable DTP + native-VLAN hygiene (VLAN hopping), port-security (MAC flooding), DHCP snooping (rogue DHCP), Dynamic ARP Inspection (ARP poisoning), and 802.1X/NAC (rogue/untrusted devices). Each counters a specific L2 attack.`,
+    deepDive: `A hardened access layer maps <b>one control to each L2 attack</b>:
+<ul>
+<li><b>VLAN hopping</b> → disable DTP (<code>nonegotiate</code> + access mode) and native-VLAN hygiene</li>
+<li><b>MAC flooding / CAM overflow</b> → port-security (cap MACs + violation action)</li>
+<li><b>Rogue DHCP</b> → DHCP snooping (trust only the real server's port)</li>
+<li><b>ARP poisoning</b> → Dynamic ARP Inspection (validates ARP against the snooping bindings)</li>
+<li><b>Rogue/untrusted devices</b> → 802.1X/NAC (authenticate + posture before the port opens)</li>
+</ul>
+<p>Dependencies matter: DAI needs DHCP snooping enabled first, and 802.1X needs a RADIUS server. Add <b>BPDU Guard</b> on access ports so a rogue switch can't hijack spanning-tree. No single feature covers them all — defense in depth, each control with a specific job.</p>`,
     why: `Designing layered L2 defense — not one control — is what a network engineer owns for the access layer.`,
     keyPoints: ["Map each control to the attack it stops.", "DAI depends on DHCP snooping; enable both.", "802.1X adds identity on top of the switch-feature defenses."],
-    references: [{ title: "Cisco — Layer 2 security best practices", url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/" }],
+    references: [
+      { title: "Wikipedia — DHCP snooping", url: "https://en.wikipedia.org/wiki/DHCP_snooping" },
+      { title: "📺 PowerCert Animated Videos (networking, YouTube)", url: "https://www.youtube.com/@powercertanimatedvideos" },
+      { title: "Cisco — Layer 2 security best practices", url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/" },
+    ],
     concept: `Combine DTP/native-VLAN hygiene, port-security, DHCP snooping, DAI and 802.1X/NAC.`,
     task: `A switch has: access ports with DTP auto, no port-security, no DHCP snooping, no DAI, no 802.1X. Which bundle hardens it against VLAN hopping, MAC flooding, rogue DHCP, ARP poisoning and rogue devices?`,
     options: [
