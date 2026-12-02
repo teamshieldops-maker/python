@@ -1471,10 +1471,15 @@ allow tcp internal internet 443`,
   /* ================= W22: CRYPTOGRAPHY & PKI ================= */
   {
     id: "pk1", world: "w22", title: "Symmetric vs Asymmetric", xp: 90, kind: "quiz",
-    deepDive: `<b>Symmetric</b> crypto (AES) is fast but needs a shared key. <b>Asymmetric</b> (RSA/ECC) uses a key pair and solves key distribution + authentication, but is slow. Real protocols are <b>hybrid</b>: asymmetric to exchange/agree a key, then symmetric for the bulk data.`,
+    deepDive: `<b>Symmetric</b> crypto (AES, ChaCha20) uses ONE shared key to encrypt and decrypt — very fast (often hardware-accelerated, GB/s) but you must first share that key safely. <b>Asymmetric</b> / public-key crypto (RSA, ECC) uses a <b>key pair</b>: the public key encrypts/verifies, the private key decrypts/signs. It solves key distribution and authentication, but is orders of magnitude slower and can only encrypt data smaller than the key.
+<p>So real protocols are <b>hybrid</b>: use asymmetric crypto to authenticate and agree a fresh symmetric key, then switch to symmetric for the bulk data. TLS, SSH, PGP and Signal all work this way. (Hashing is a third, keyless tool — one-way, for integrity, not confidentiality.)</p>`,
     why: `"Why does TLS use both kinds of crypto?" — hybrid design — is a fundamental you must articulate.`,
     keyPoints: ["Symmetric (AES) = fast bulk encryption, shared key.", "Asymmetric (RSA/ECC) = key exchange + authentication, slow.", "TLS is hybrid: asymmetric to set up, symmetric to transfer."],
-    references: [{ title: "Cloudflare — Encryption", url: "https://www.cloudflare.com/learning/ssl/what-is-encryption/" }],
+    references: [
+      { title: "Cloudflare — What is encryption?", url: "https://www.cloudflare.com/learning/ssl/what-is-encryption/" },
+      { title: "Wikipedia — Public-key cryptography", url: "https://en.wikipedia.org/wiki/Public-key_cryptography" },
+      { title: "📺 Computerphile (crypto & security explainers, YouTube)", url: "https://www.youtube.com/@Computerphile" },
+    ],
     concept: `Asymmetric solves key distribution/auth; symmetric does fast bulk encryption; protocols combine them.`,
     task: `A teammate proposes encrypting ALL of a high-throughput API's traffic with RSA (asymmetric) "because public-key is strongest." What's the flaw, and the correct design?`,
     options: [
@@ -1490,10 +1495,15 @@ allow tcp internal internet 443`,
   },
   {
     id: "pk2", world: "w22", title: "The TLS Handshake", xp: 110, kind: "quiz",
-    deepDive: `Modern TLS (1.2+/1.3) derives session keys with <b>ephemeral Diffie-Hellman (ECDHE)</b> — fresh per session — giving <b>forward secrecy</b>: capturing traffic and later stealing the server key still can't decrypt it. The certificate only <i>authenticates</i> the server; it isn't used to derive the keys. Legacy RSA key transport lacked this.`,
+    deepDive: `Modern TLS (1.2 with ECDHE, and 1.3 by default) derives session keys with <b>ephemeral Diffie-Hellman (ECDHE)</b> — a fresh key agreement per session — giving <b>forward secrecy</b>: an attacker who records traffic today and steals the server's private key tomorrow still can't decrypt it. The certificate is used only to <i>authenticate</i> the server (and sign the key exchange), never to derive the session keys.
+<p>TLS 1.3 streamlines the handshake to one round-trip (1-RTT, with 0-RTT resumption), and removes RSA key transport and legacy CBC/RC4 suites entirely, mandating AEAD ciphers (AES-GCM / ChaCha20-Poly1305). Legacy "RSA key transport" encrypted the session key to the server's long-term public key — so stealing that key later decrypts all past traffic — which is exactly why it's deprecated.</p>`,
     why: `Forward secrecy and what the certificate actually does are classic deep-dive questions.`,
     keyPoints: ["ECDHE = per-session ephemeral keys → forward secrecy.", "The cert authenticates identity; it doesn't derive the keys.", "RSA key transport (no PFS) is deprecated."],
-    references: [{ title: "Cloudflare — TLS handshake", url: "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/" }],
+    references: [
+      { title: "Cloudflare — What happens in a TLS handshake?", url: "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/" },
+      { title: "RFC 8446 — TLS 1.3 (spec)", url: "https://www.rfc-editor.org/rfc/rfc8446" },
+      { title: "Wikipedia — Forward secrecy", url: "https://en.wikipedia.org/wiki/Forward_secrecy" },
+    ],
     concept: `ECDHE gives fresh per-session keys (forward secrecy); the certificate authenticates, it doesn't derive keys.`,
     task: `In a modern TLS handshake, how are session keys established so a server private key stolen <i>later</i> can't decrypt past captured traffic?`,
     options: [
@@ -1509,10 +1519,15 @@ allow tcp internal internet 443`,
   },
   {
     id: "pk3", world: "w22", title: "Certificate Chains & Trust", xp: 100, kind: "quiz",
-    deepDive: `Trust is a <b>chain</b>: a leaf certificate is signed by an <b>intermediate</b> CA, which chains up to a <b>root</b> CA in the client's trust store. The client validates each signature, the validity dates, the hostname, and constraints up to a trusted root. A missing intermediate breaks the chain.`,
+    deepDive: `Trust is a <b>chain</b>: the server's <b>leaf</b> certificate is signed by an <b>intermediate</b> CA, which is signed (directly or via more intermediates) by a <b>root</b> CA whose certificate ships in the client's trust store. To trust the leaf, the client verifies for each link up to a trusted root: the signature, the validity dates, basic constraints (is this allowed to act as a CA?), key usage, and — for the leaf — that the hostname matches a <b>Subject Alternative Name</b> (SAN; modern clients ignore the legacy CN).
+<p>A <b>missing intermediate</b> is the most common real breakage: the leaf is valid but the client can't build a path to a root, so it fails — which is why servers must send leaf + all intermediates. Certificate Transparency logs add public auditability on top. You implement exactly this validation (signature + dates + hostname) in the TLS &amp; PKI lab.</p>`,
     why: `"How does your browser decide to trust a cert?" — chain-of-trust validation — is foundational PKI.`,
     keyPoints: ["Leaf ← intermediate(s) ← root (in the trust store).", "Validate signatures, dates, hostname and constraints up the chain.", "Servers must send the full chain (leaf + intermediates)."],
-    references: [{ title: "Let's Encrypt — Chain of trust", url: "https://letsencrypt.org/certificates/" }],
+    references: [
+      { title: "Let's Encrypt — Chain of trust", url: "https://letsencrypt.org/certificates/" },
+      { title: "Wikipedia — Public key infrastructure", url: "https://en.wikipedia.org/wiki/Public_key_infrastructure" },
+      { title: "Internet Society — TLS basics", url: "https://www.internetsociety.org/deploy360/tls/basics/" },
+    ],
     concept: `A cert is trusted because it chains through intermediates to a trusted root, with each link verified.`,
     task: `A browser trusts a site's certificate. How is that trust actually established?`,
     options: [
@@ -1528,10 +1543,14 @@ allow tcp internal internet 443`,
   },
   {
     id: "pk4", world: "w22", title: "Revocation: CRL vs OCSP", xp: 100, kind: "quiz",
-    deepDive: `A key compromised before its cert expires must be <b>revoked</b>. Clients learn this via a <b>CRL</b> (a periodically published revocation list) or <b>OCSP</b> (a real-time status query). <b>OCSP stapling</b> lets the server attach a recent signed status, avoiding the client's latency and privacy hit.`,
+    deepDive: `A key compromised <i>before</i> its cert expires must be <b>revoked</b>, or whoever stole it keeps impersonating the site until expiry. Clients learn of revocation two ways: a <b>CRL</b> (a CA-signed list of revoked serial numbers, published periodically — large, cached) or <b>OCSP</b> (a real-time query to the CA for one cert's status). Both have issues: CRLs grow huge; OCSP adds latency and leaks which sites you visit to the CA, and browsers often <b>soft-fail</b> (treat "no answer" as "good"), which an on-path attacker can exploit.
+<p><b>OCSP stapling</b> fixes this: the server fetches a recent CA-signed status and attaches ("staples") it to the handshake — fresh revocation info with no extra round-trip and no privacy leak. <b>OCSP Must-Staple</b> (a cert flag) hard-fails if the staple is missing, closing the soft-fail gap. The modern trend is short-lived certificates (≤ 90 days, trending shorter) that simply shrink the revocation window.</p>`,
     why: `Revocation is the part of PKI people forget; CRL vs OCSP (and stapling) shows real depth.`,
     keyPoints: ["Revocation handles compromise before expiry.", "CRL = list; OCSP = live query.", "OCSP stapling = server presents a fresh signed status."],
-    references: [{ title: "Cloudflare — OCSP stapling", url: "https://www.cloudflare.com/learning/ssl/what-is-ocsp-stapling/" }],
+    references: [
+      { title: "Cloudflare — OCSP stapling", url: "https://www.cloudflare.com/learning/ssl/what-is-ocsp-stapling/" },
+      { title: "Wikipedia — OCSP", url: "https://en.wikipedia.org/wiki/Online_Certificate_Status_Protocol" },
+    ],
     concept: `Revoked certs are flagged via CRLs or OCSP; stapling delivers a fresh signed status efficiently.`,
     task: `A certificate's key is compromised and it's revoked before expiry. How does a client efficiently learn it's no longer valid?`,
     options: [
@@ -1551,7 +1570,11 @@ allow tcp internal internet 443`,
     deepDive: `Symptoms: the server sends only the leaf (missing intermediate → broken chain), negotiates an RSA-key-transport CBC suite (no forward secrecy), and OCSP is unreachable. Fixes: serve the full chain, prefer ECDHE+AEAD suites (TLS 1.2+/1.3) for forward secrecy, and enable OCSP stapling.`,
     why: `Reading a TLS config and naming the precise remediations is exactly the architect-level diagnosis asked in interviews.`,
     keyPoints: ["Missing intermediate → serve the full chain.", "RSA/CBC suite → move to ECDHE + AEAD for forward secrecy.", "OCSP unreachable → enable stapling."],
-    references: [{ title: "Mozilla — Server Side TLS", url: "https://wiki.mozilla.org/Security/Server_Side_TLS" }],
+    references: [
+      { title: "Mozilla — Server Side TLS guidance", url: "https://wiki.mozilla.org/Security/Server_Side_TLS" },
+      { title: "Mozilla — SSL config generator (tool)", url: "https://ssl-config.mozilla.org/" },
+      { title: "Qualys SSL Labs — test any site's TLS", url: "https://www.ssllabs.com/ssltest/" },
+    ],
     concept: `Combine chain completeness, forward-secret cipher suites and OCSP stapling.`,
     task: `Clients get warnings on a site whose cert is valid. Analysis: the server sends only the leaf cert (no intermediate), negotiates TLS_RSA_WITH_AES_128_CBC_SHA (RSA key transport), and OCSP is unreachable. Which fixes apply?`,
     options: [
