@@ -3172,6 +3172,39 @@ else:
     solution: `from cryptography.fernet import Fernet, InvalidToken\n\nkey = Fernet.generate_key()\nf = Fernet(key)\ntoken = f.encrypt(b"api-key-12345")\ndecrypted = f.decrypt(token).decode()\n\ntamper_blocked = False\ntry:\n    Fernet(Fernet.generate_key()).decrypt(token)\nexcept InvalidToken:\n    tamper_blocked = True\nprint(decrypted, tamper_blocked)`,
   },
   {
+    id: "s13", world: "w23", title: "Server-Side Template Injection", xp: 140,
+    story: `Build a page by dropping user input into a template string and the engine will EVALUATE that input: <code>{{7*7}}</code> becomes 49, and from there an attacker reaches server code execution. It's the bug behind the web-exploit lab's SSTI flag.`,
+    deepDive: `Rendering a template from a string that <i>contains</i> user input lets the user inject template syntax, which runs on the server:
+<pre>from flask import render_template_string
+# VULNERABLE: user data becomes part of the template program
+render_template_string("Hello " + name)        # name="{{7*7}}"   -> "Hello 49"
+                                                 # name="{{config}}" -> dumps secrets -> RCE
+
+# SAFE: the template is a constant; user data is passed as a VALUE (auto-escaped)
+render_template_string("Hello {{ name }}", name=name)   # name shown literally</pre>
+<p>Same root cause as SQL/command injection: never let untrusted input become <i>code</i>. Keep the template constant and pass user data as context variables, or don't server-render user input at all.</p>`,
+    why: `"How is SSTI different from XSS?" — SSTI executes on the SERVER (template engine) and escalates to RCE; XSS runs in the victim's browser. Spotting a string-concatenated template is the tell.`,
+    keyPoints: [
+      "SSTI = user input rendered AS a template -> server-side code execution.",
+      "{{7*7}} -> 49 is the classic confirmation probe.",
+      "Fix: constant template + data as context vars; never concatenate input into the template.",
+    ],
+    references: [{ title: "PortSwigger — Server-side template injection", url: "https://portswigger.net/web-security/server-side-template-injection" }],
+    concept: `One render call concatenates user input into the template (injectable); the other passes it as a variable (safe).`,
+    task: `Given <code>A = render_template_string("Hi " + name)</code> and <code>B = render_template_string("Hi {{ name }}", name=name)</code>: set <code>injectable</code> to the letter of the VULNERABLE one, and set <code>probe</code> to the input that confirms SSTI by evaluating to 49.`,
+    starter: `# injectable = ?   # "A" or "B"\n# probe = ?         # the input that comes back as 49\n`,
+    check: `
+if 'injectable' not in globals() or 'probe' not in globals():
+    _feedback = "Set injectable ('A' or 'B') and probe."
+elif str(injectable).upper() == "A" and "7*7" in str(probe).replace(" ", "") and "{{" in str(probe):
+    _passed = True; _feedback = "✅ Right — concatenating input into the template (A) is injectable; {{7*7}}->49 proves it; the fix is passing data as a context variable (B). Exploit it for real in labs/web-exploit."
+else:
+    _feedback = f"Expected injectable 'A' and a probe containing {{7*7}}. Got injectable={globals().get('injectable')!r}, probe={globals().get('probe')!r}."
+`,
+    hints: ["The call using string concatenation (+) lets input become template code.", "The probe is a template expression that multiplies 7 by 7."],
+    solution: `injectable = "A"\nprobe = "{{7*7}}"\nprint(injectable, probe)`,
+  },
+  {
     id: "s11", world: "w23", title: "XOR & the Two-Time Pad", xp: 140,
     story: `A stream cipher XORs your data with a secret keystream. Reuse the same keystream for two messages and the secrecy collapses — XOR the two ciphertexts and the key cancels out. This is a real break (WEP, the Venona cables, reused nonces).`,
     deepDive: `XOR is its own inverse: <code>a ^ b ^ b == a</code>. Encrypt by XORing plaintext with a keystream: <code>c = m ^ ks</code>. Decrypt with the same key: <code>m = c ^ ks</code>.
