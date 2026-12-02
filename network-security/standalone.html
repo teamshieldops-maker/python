@@ -2394,7 +2394,8 @@ allow tcp internal internet 443`,
   /* ================= W23: ROUTING & DEVICE HARDENING ================= */
   {
     id: "rt1", world: "w23", title: "BGP Hijacking & RPKI", xp: 120, kind: "quiz",
-    deepDive: `BGP trusts what neighbors announce. Another AS announcing your prefix (accidentally or maliciously) diverts global traffic — a <b>prefix hijack</b> or route leak. <b>RPKI</b> with signed <b>ROAs</b> lets networks validate which AS may originate a prefix (Route Origin Validation), backed by prefix filtering and max-prefix limits.`,
+    deepDive: `BGP is the Internet's routing protocol and it runs on <b>trust</b>: a router believes whatever prefixes its neighbors announce. So if another AS announces <i>your</i> prefix — by accident (a fat-fingered config, a leaked internal route) or maliciously — traffic to you is diverted globally. Two shapes: a <b>prefix hijack</b> (a wrong AS originates your prefix, often a more-specific /24 to win best-path) and a <b>route leak</b> (a prefix re-advertised in a direction policy forbids). Real incidents have rerouted crypto exchanges, banks and national traffic.
+<p><b>RPKI</b> (Resource Public Key Infrastructure) fixes origin trust: the prefix holder publishes a signed <b>ROA</b> (Route Origin Authorization) — "AS X may originate this prefix, up to length Y." Routers doing <b>Route Origin Validation (ROV)</b> mark each announcement <code>valid</code> / <code>invalid</code> / <code>unknown</code> and drop invalids. Layer it with <b>prefix filtering</b>, <b>max-prefix limits</b> and IRR data. RPKI validates only the <i>origin</i>; full path validation (BGPsec) is the harder, barely-deployed next step. You implement the valid/invalid/unknown ROV logic in the BGP lab.</p>`,
     why: `BGP hijacks are headline incidents; RPKI/ROV is the modern control every network architect should name.`,
     keyPoints: ["BGP has no built-in origin authentication.", "RPKI ROAs + ROV validate the originating AS.", "Add prefix filtering and max-prefix limits."],
     references: [
@@ -2415,7 +2416,8 @@ allow tcp internal internet 443`,
   },
   {
     id: "rt2", world: "w23", title: "AAA: TACACS+ vs RADIUS", xp: 110, kind: "quiz",
-    deepDive: `Centralized <b>AAA</b> (authentication, authorization, accounting) avoids local device accounts. <b>TACACS+</b> (TCP, encrypts the full payload, separates A/A/A) gives granular <b>per-command authorization</b> and audit — ideal for device administration. <b>RADIUS</b> (UDP, encrypts only the password, combines authN/authZ) fits network access (802.1X, VPN).`,
+    deepDive: `Local accounts on every router and switch don't scale and can't be centrally audited. <b>AAA</b> — Authentication (who are you), Authorization (what may you do), Accounting (what did you do) — moves all three to a central server.
+<p><b>TACACS+</b> (Cisco, TCP/49, encrypts the <i>entire</i> payload, and keeps the three A's separate) supports granular <b>per-command authorization</b> and full command accounting — ideal for <b>device administration</b> (logging who typed <code>conf t</code>). <b>RADIUS</b> (IETF, UDP, encrypts only the password, merges authN+authZ) is the standard for <b>network access</b> — 802.1X, VPN, Wi-Fi. Rule of thumb: <b>TACACS+ to log into the devices, RADIUS to get onto the network.</b> Either way, don't fall back to shared local enable passwords, and reach the AAA server over a protected/out-of-band path.</p>`,
     why: `"TACACS+ or RADIUS, and why?" is a direct network-admin question — match the protocol to device-admin vs network-access.`,
     keyPoints: ["TACACS+: full-payload encryption, per-command authZ → device admin.", "RADIUS: password-only encryption, combined authN/authZ → network access.", "Centralized AAA beats local accounts for audit + revocation."],
     references: [
@@ -2436,7 +2438,8 @@ allow tcp internal internet 443`,
   },
   {
     id: "rt3", world: "w23", title: "Management-Plane Hardening", xp: 110, kind: "quiz",
-    deepDive: `Network devices are juicy targets. Harden the management plane: <b>SSH not Telnet</b>, <b>SNMPv3 (authPriv) not v1/v2c</b>, restrict management to an ACL or out-of-band network, disable unused services, centralize logging + AAA, and use control-plane policing. Cleartext Telnet/SNMPv2c leak credentials and data.`,
+    deepDive: `A router/switch has three planes — <b>data</b> (forwarding traffic), <b>control</b> (routing protocols, ARP, STP) and <b>management</b> (how you administer it). The management plane is a prime target: own the device, own all the traffic through it.
+<p>Harden it: <b>SSH, never Telnet</b> (Telnet is cleartext); <b>SNMPv3 authPriv</b>, never v1/v2c (the community string is a cleartext password); restrict admin reach with a <b>VTY ACL</b> or a dedicated <b>out-of-band</b> management network; disable unused services (embedded HTTP server, CDP/LLDP where not needed); centralize <b>logging + NTP + AAA</b>; and apply <b>Control-Plane Policing (CoPP)</b> so a flood of control/management packets can't CPU-starve the box. In practice: <code>transport input ssh</code> on the VTY lines, an ACL restricting who may connect, and <code>snmp-server group ... v3 priv</code>.</p>`,
     why: `"This switch has Telnet and SNMPv2c public — fix it" is a bread-and-butter hardening task.`,
     keyPoints: ["SSH over Telnet; SNMPv3 (authPriv) over v1/v2c.", "Restrict mgmt to ACL/out-of-band; disable unused services.", "Centralize logging + AAA; consider CoPP."],
     references: [
@@ -2457,7 +2460,8 @@ allow tcp internal internet 443`,
   },
   {
     id: "rt4", world: "w23", title: "IPv6 Security", xp: 110, kind: "quiz",
-    deepDive: `Dual-stack adds a whole second protocol that's easy to overlook. Key pitfall: <b>rogue Router Advertisements</b> can hijack hosts' default gateway (like rogue DHCP) — enable <b>RA Guard</b> (and DHCPv6 Guard). And remember <b>no NAT ≠ no firewall</b>: you must apply explicit IPv6 firewall policy, not assume addresses are hidden.`,
+    deepDive: `Dual-stack quietly runs a <b>second</b> protocol beside IPv4, and controls built only for v4 leave it wide open. The classic gotcha is <b>rogue Router Advertisements</b>: IPv6 hosts auto-configure their default gateway from RAs (SLAAC), so a malicious RA hijacks the gateway exactly like rogue DHCP — enable <b>RA Guard</b> and <b>DHCPv6 Guard</b> on access ports.
+<p>More pitfalls: <b>"no NAT" ≠ "no firewall"</b> — every host has a globally routable address, so you must write explicit IPv6 firewall policy rather than assume anything is hidden; filter <b>ICMPv6</b> carefully (block abuse, but not the parts IPv6 needs to work — NDP, PMTUD); and watch for <b>tunnelling</b> (6to4/Teredo/ISATAP) smuggling IPv6 past v4-only inspection. Treat IPv6 as a first-class citizen in every ACL, log source and detection rule.</p>`,
     why: `"We're going dual-stack — what breaks security-wise?" tests whether you treat IPv6 as a first-class attack surface.`,
     keyPoints: ["Rogue RAs hijack the gateway → RA Guard / DHCPv6 Guard.", "No NAT boundary → firewall IPv6 explicitly.", "Huge address space changes scanning, not safety."],
     references: [
@@ -2479,7 +2483,13 @@ allow tcp internal internet 443`,
   {
     id: "rt5", world: "w23", title: "Capstone: Lock Down the Control Plane", xp: 190, kind: "quiz",
     story: `🏆 An edge router is exposed on every front. Choose the remediation bundle that secures routing, management and IPv6 together.`,
-    deepDive: `Findings: Telnet on, SNMPv2c public, no routing-protocol authentication, no RPKI/prefix filtering, IPv6 up with no RA Guard. Fix all planes: SSH + SNMPv3 + mgmt ACL/AAA (management), authenticated routing adjacencies + prefix filtering + RPKI ROV (routing/control), and RA Guard + IPv6 firewalling (IPv6).`,
+    deepDive: `Audit findings on this device: Telnet enabled, SNMP v2c with community "public", no authentication on routing adjacencies, no RPKI/prefix filtering, and IPv6 up with no RA Guard. Fix <b>every plane</b>:
+<ul>
+<li><b>Management:</b> replace Telnet with SSH, SNMPv2c with SNMPv3 authPriv, add a VTY/management ACL + AAA, and disable unused services.</li>
+<li><b>Control / routing:</b> authenticate routing-protocol adjacencies (OSPF/BGP auth), apply prefix filters + max-prefix limits, and enable RPKI ROV to drop invalid origins.</li>
+<li><b>IPv6:</b> enable RA Guard + DHCPv6 Guard and apply an explicit IPv6 firewall policy.</li>
+</ul>
+<p>No single fix is enough — each plane has its own attack surface, so a senior engineer hardens all three together and verifies with a config audit.</p>`,
     why: `Securing a router means the management AND control planes AND IPv6 — a holistic bundle is the architect answer.`,
     keyPoints: ["Management: SSH, SNMPv3, mgmt ACL, AAA.", "Control: routing auth + prefix filtering + RPKI ROV.", "IPv6: RA Guard + explicit firewall policy."],
     references: [
@@ -2502,7 +2512,8 @@ allow tcp internal internet 443`,
   /* ================= W24: PERIMETER & MODERN ARCHITECTURE ================= */
   {
     id: "pm1", world: "w24", title: "Wireless Security", xp: 100, kind: "quiz",
-    deepDive: `Enterprise Wi-Fi should authenticate <b>each user</b> (not a shared PSK) via <b>WPA2/WPA3-Enterprise with 802.1X/EAP</b> to RADIUS, enable <b>Protected Management Frames (PMF)</b> to resist deauth/evil-twin, and run a <b>WIPS</b> to detect rogue APs. PSK is shared and crackable; a hidden SSID is not security.`,
+    deepDive: `Wi-Fi is an open broadcast medium — anyone in range hears the RF — so authentication and frame protection matter even more than on wire. <b>WPA2/WPA3-Personal (PSK)</b> shares one passphrase: fine for home, but on an enterprise it can't identify users, can't be revoked per person, and is crackable offline from a single captured handshake.
+<p>Enterprises use <b>WPA2/WPA3-Enterprise with 802.1X/EAP</b> so each user authenticates to <b>RADIUS</b> (ideally EAP-TLS with certificates). Also enable <b>Protected Management Frames (PMF / 802.11w)</b> to blunt deauth floods and evil-twin/KARMA attacks, and run a <b>WIPS</b> to spot rogue and spoofed APs. Know what is <i>not</i> security: a <b>hidden SSID</b> and <b>MAC filtering</b> are both trivially bypassed. WPA3 adds SAE ("dragonfly"), which resists the offline PSK cracking that broke WPA2-Personal.</p>`,
     why: `Per-user wireless auth and rogue/evil-twin defense is a standard enterprise design question.`,
     keyPoints: ["WPA2/3-Enterprise 802.1X/EAP → per-user auth via RADIUS.", "WPA3 + PMF resist deauth and evil-twin.", "WIPS detects rogue APs; hidden SSID ≠ security."],
     references: [
@@ -2523,7 +2534,13 @@ allow tcp internal internet 443`,
   },
   {
     id: "pm2", world: "w24", title: "Email: SPF, DKIM & DMARC", xp: 100, kind: "quiz",
-    deepDive: `Three records stop domain spoofing: <b>SPF</b> lists authorized sending IPs, <b>DKIM</b> cryptographically signs mail, and <b>DMARC</b> publishes a policy (none/quarantine/reject) plus reporting and requires SPF/DKIM to <b>align</b> with the visible From domain. SPF or DKIM alone leaves gaps; DMARC ties them to the header the user sees.`,
+    deepDive: `Email's From header is unauthenticated by default, so three DNS-published records layer on sender authentication:
+<ul>
+<li><b>SPF</b> — a TXT record listing which IPs may send for your domain (checks the envelope sender's IP).</li>
+<li><b>DKIM</b> — the sender signs selected headers + body with a private key; receivers verify with the public key in DNS, proving the mail wasn't forged or altered in transit.</li>
+<li><b>DMARC</b> — publishes a policy (<code>none</code> / <code>quarantine</code> / <code>reject</code>) plus reporting, and crucially requires SPF or DKIM to <b>align</b> with the visible <i>From</i> domain.</li>
+</ul>
+<p>Why all three? SPF breaks on forwarding and only checks the envelope; DKIM survives forwarding but says nothing about the visible From; <b>DMARC alignment</b> ties authentication to the header the user actually sees and tells receivers what to do on failure. Roll out at <code>p=none</code> with reporting, read the aggregate reports, then ratchet to <code>reject</code> — the exact pipeline you build in the email-auth lab.</p>`,
     why: `Anti-spoofing email is core perimeter hygiene; the SPF+DKIM+DMARC trio and 'alignment' is the expected answer.`,
     keyPoints: ["SPF = authorized senders; DKIM = signature; DMARC = policy + alignment + reports.", "DMARC aligns SPF/DKIM with the visible From domain.", "Move DMARC to p=reject once reports are clean."],
     references: [
@@ -2544,7 +2561,8 @@ allow tcp internal internet 443`,
   },
   {
     id: "pm3", world: "w24", title: "Forward Proxy & Secure Web Gateway", xp: 110, kind: "quiz",
-    deepDive: `To control and inspect user <b>egress</b> to the web, you deploy a <b>forward proxy / Secure Web Gateway (SWG)</b> — URL/category filtering, malware scanning, and optional <b>TLS inspection</b> — delivered via <b>PAC/WPAD</b> or an endpoint agent. A WAF/reverse proxy, by contrast, protects <i>inbound</i> traffic to your apps. TLS inspection needs an internal CA and breaks certificate pinning.`,
+    deepDive: `To control and inspect users' <b>egress</b> to the web you put a <b>forward proxy / Secure Web Gateway (SWG)</b> in the path: URL and category filtering, malware scanning, DLP, and optional <b>TLS inspection</b> (decrypt → inspect → re-encrypt). Clients are pointed at it via <b>PAC/WPAD</b> or a cloud endpoint agent.
+<p>Don't confuse direction: a <b>forward proxy</b> sits in front of your <i>users</i> going out; a <b>WAF / reverse proxy</b> sits in front of your <i>servers</i> taking traffic in. Caveats for TLS inspection — it needs an internally-trusted <b>CA</b> pushed to every client, and it <b>breaks certificate pinning</b> and some privacy-sensitive flows, so you keep bypass lists for banking/health and pinned apps. This is the egress counterpart to the firewall: the firewall decides <i>who</i> may connect, the SWG decides <i>what</i> content is allowed.</p>`,
     why: `Forward vs reverse proxy, and SWG egress control (with the TLS-inspection gotcha), is exactly your proxy/PAC domain.`,
     keyPoints: ["SWG/forward proxy controls outbound web; WAF/reverse proxy protects inbound.", "Delivered via PAC/WPAD or an agent.", "TLS inspection needs an internal CA and breaks pinning."],
     references: [
@@ -2565,7 +2583,8 @@ allow tcp internal internet 443`,
   },
   {
     id: "pm4", world: "w24", title: "SASE / SSE & ZTNA", xp: 120, kind: "quiz",
-    deepDive: `Legacy remote access VPNs backhaul all traffic and grant broad <b>network-level</b> access. <b>SASE/SSE</b> converges security at the cloud edge — <b>SWG + CASB + ZTNA + FWaaS</b> — and <b>ZTNA</b> replaces VPN with per-application, identity-aware, least-privilege access, so a user reaches only the specific app, not the whole network.`,
+    deepDive: `Legacy remote-access VPNs <b>backhaul</b> all traffic to a concentrator and, once connected, grant broad <b>network-level</b> access — a flat, over-trusted tunnel an attacker can pivot from. <b>SASE</b> (Secure Access Service Edge) converges networking + security at the cloud edge; its security half, <b>SSE</b>, bundles <b>SWG + CASB + ZTNA + FWaaS</b>.
+<p><b>ZTNA</b> (Zero Trust Network Access) replaces the VPN model: access is brokered <b>per application</b>, continuously checks <b>identity + device posture</b>, and grants <b>least privilege</b> — so a user reaches only the one app they're authorized for, never "the whole network," and the apps stay hidden behind the broker with no inbound exposure. It's zero trust made practical: never trust the network location, always verify the request. (CASB adds visibility/control over SaaS; FWaaS is the firewall delivered from the cloud edge.)</p>`,
     why: `"Modernize our VPN" is a current architecture question; ZTNA-over-VPN and the SASE/SSE bundle is the answer.`,
     keyPoints: ["SASE/SSE = cloud-edge SWG + CASB + ZTNA + FWaaS.", "ZTNA = per-app least-privilege access, not network access.", "Kills backhaul and VPN lateral exposure."],
     references: [
@@ -2587,7 +2606,14 @@ allow tcp internal internet 443`,
   {
     id: "pm5", world: "w24", title: "Capstone: Design the Modern Edge", xp: 190, kind: "quiz",
     story: `🏆 A legacy perimeter needs a full redesign. Choose the modern edge that fixes remote access, Wi-Fi, email and egress together.`,
-    deepDive: `Legacy: full-tunnel VPN for all remote users, shared-PSK Wi-Fi, SPF-only email, unfiltered web egress. Modern redesign: ZTNA (per-app access) over broad VPN, WPA3-Enterprise 802.1X for Wi-Fi, full SPF + DKIM + DMARC (reject) for email, and SWG/SASE for filtered, inspected egress.`,
+    deepDive: `Legacy posture: full-tunnel VPN for every remote user (broad network access), shared-PSK Wi-Fi, SPF-only email, and unfiltered web egress. Redesign each pillar:
+<ul>
+<li><b>Remote access:</b> ZTNA (per-app, identity + device posture, least privilege) instead of a broad VPN tunnel.</li>
+<li><b>Wi-Fi:</b> WPA3-Enterprise with 802.1X/EAP-TLS (per-user) instead of a shared PSK, plus PMF and WIPS.</li>
+<li><b>Email:</b> SPF <b>and</b> DKIM <b>and</b> DMARC at <code>p=reject</code> with alignment, not SPF alone.</li>
+<li><b>Egress:</b> an SWG/SASE edge for category filtering, malware scanning and selective TLS inspection.</li>
+</ul>
+<p>The through-line is zero trust: authenticate the user and device, grant least privilege per resource, and inspect at a converged cloud edge instead of trusting a network perimeter.</p>`,
     why: `Tying together ZTNA, enterprise Wi-Fi, email auth and SWG/SASE is the holistic perimeter-architecture answer.`,
     keyPoints: ["ZTNA replaces broad VPN with per-app access.", "WPA3-Enterprise 802.1X for Wi-Fi; SPF+DKIM+DMARC(reject) for email.", "SWG/SASE for inspected, policy-controlled egress."],
     references: [
