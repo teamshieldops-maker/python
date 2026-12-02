@@ -922,6 +922,8 @@ function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
 function openLabs() { document.getElementById("labs-modal").classList.add("show"); }
 function closeLabs() { document.getElementById("labs-modal").classList.remove("show"); }
+function openRes() { document.getElementById("res-modal").classList.add("show"); }
+function closeRes() { document.getElementById("res-modal").classList.remove("show"); }
 function renderRoadmap() {
   const body = document.getElementById("roadmap-body");
   body.innerHTML = "";
@@ -988,6 +990,9 @@ window.addEventListener("DOMContentLoaded", () => {
   // labs
   wire("labs-btn", openLabs);
   wire("labs-close", closeLabs);
+  // learn more / resources
+  wire("res-btn", openRes);
+  wire("res-close", closeRes);
   // REPL terminal
   wire("repl-btn", openRepl);
   wire("repl-close", closeRepl);

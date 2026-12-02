@@ -351,6 +351,12 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
 .lab-assoc-name { font-size: 0.78rem; }
 .lab-assoc-row code { font-size: 0.72rem; opacity: 0.85; word-break: break-all; }
 
+/* Learn More resource library */
+.res-lib h3 { margin: 14px 0 4px; font-size: 0.95rem; }
+.res-lib ul { margin: 0 0 6px; padding-left: 20px; }
+.res-lib li { margin: 4px 0; font-size: 0.86rem; }
+.res-lib a { color: var(--accent, #6aa3ff); }
+
 </style>
   <!-- Pyodide: runs real Python in your browser -->
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
@@ -382,6 +388,7 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
       </div>
       <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
       <button id="labs-btn" class="mini-btn" title="Hands-on labs in GitHub Codespaces">🧪 Labs</button>
+      <button id="res-btn" class="mini-btn" title="Curated docs & videos to go deeper">📚 Learn More</button>
       <button id="drill-btn" class="mini-btn" title="Timed, hint-free interview drill">🎯 Drill</button>
       <button id="repl-btn" class="mini-btn" title="Interactive Python REPL / terminal">💻 REPL</button>
       <button id="play-btn" class="mini-btn" title="Open the free Python playground">🧪 Playground</button>
@@ -482,6 +489,34 @@ code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; backgrou
       <div class="modal-title">🗺️ Your Learning Path <button id="roadmap-close" class="mini-btn play-x">✕ close</button></div>
       <p class="modal-text">A deliberate order from Python basics to architect-level security automation — tailored to endpoint/Intune work. Finish a tier before the next; each world lists what you'll be able to do and what to complete first.</p>
       <div id="roadmap-body" class="roadmap-body"></div>
+    </div>
+  </div>
+
+  <div id="res-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">📚 Learn More — curated docs &amp; videos <button id="res-close" class="mini-btn play-x">✕ close</button></div>
+      <div class="modal-text res-lib">
+        <p>Each lesson links its own sources. This is a curated library of authoritative docs and videos to go deeper on every area of the Python track.</p>
+        <h3>🐍 Python core</h3>
+        <ul>
+          <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener noreferrer">Python official docs</a> — the reference for every stdlib module</li>
+          <li><a href="https://realpython.com/" target="_blank" rel="noopener noreferrer">Real Python</a> — in-depth written tutorials</li>
+          <li><a href="https://www.youtube.com/@coreyms" target="_blank" rel="noopener noreferrer">Corey Schafer (YouTube)</a> — clear Python video tutorials</li>
+          <li><a href="https://docs.python.org/3/library/concurrent.futures.html" target="_blank" rel="noopener noreferrer">concurrent.futures</a> &amp; <a href="https://docs.python.org/3/library/multiprocessing.html" target="_blank" rel="noopener noreferrer">multiprocessing</a> — threads vs processes</li>
+        </ul>
+        <h3>🔐 Secure coding</h3>
+        <ul>
+          <li><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a> — the canonical web-risk list</li>
+          <li><a href="https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/" target="_blank" rel="noopener noreferrer">OWASP Secure Coding Practices</a></li>
+          <li><a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">PortSwigger Web Security Academy</a> — free labs: SQLi, SSTI, SSRF, deserialization</li>
+        </ul>
+        <h3>🔑 Cryptography</h3>
+        <ul>
+          <li><a href="https://cryptography.io/en/latest/" target="_blank" rel="noopener noreferrer">pyca/cryptography docs</a> — hashing, PBKDF2, Fernet, AES, x509</li>
+          <li><a href="https://www.youtube.com/@Computerphile" target="_blank" rel="noopener noreferrer">Computerphile (YouTube)</a> — crypto &amp; security explainers (AES, hashing, TLS)</li>
+        </ul>
+        <p class="muted">Networking topics (TLS, DNS, BGP, email auth, firewalls) have their own library in the Network Security Quest's 📚 Learn More.</p>
+      </div>
     </div>
   </div>
 
@@ -8300,6 +8335,8 @@ function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
 function openLabs() { document.getElementById("labs-modal").classList.add("show"); }
 function closeLabs() { document.getElementById("labs-modal").classList.remove("show"); }
+function openRes() { document.getElementById("res-modal").classList.add("show"); }
+function closeRes() { document.getElementById("res-modal").classList.remove("show"); }
 function renderRoadmap() {
   const body = document.getElementById("roadmap-body");
   body.innerHTML = "";
@@ -8366,6 +8403,9 @@ window.addEventListener("DOMContentLoaded", () => {
   // labs
   wire("labs-btn", openLabs);
   wire("labs-close", closeLabs);
+  // learn more / resources
+  wire("res-btn", openRes);
+  wire("res-close", closeRes);
   // REPL terminal
   wire("repl-btn", openRepl);
   wire("repl-close", closeRepl);

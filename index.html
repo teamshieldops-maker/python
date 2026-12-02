@@ -35,6 +35,7 @@
       </div>
       <button id="roadmap-btn" class="mini-btn" title="See the full learning path">🗺️ Roadmap</button>
       <button id="labs-btn" class="mini-btn" title="Hands-on labs in GitHub Codespaces">🧪 Labs</button>
+      <button id="res-btn" class="mini-btn" title="Curated docs & videos to go deeper">📚 Learn More</button>
       <button id="drill-btn" class="mini-btn" title="Timed, hint-free interview drill">🎯 Drill</button>
       <button id="repl-btn" class="mini-btn" title="Interactive Python REPL / terminal">💻 REPL</button>
       <button id="play-btn" class="mini-btn" title="Open the free Python playground">🧪 Playground</button>
@@ -135,6 +136,34 @@
       <div class="modal-title">🗺️ Your Learning Path <button id="roadmap-close" class="mini-btn play-x">✕ close</button></div>
       <p class="modal-text">A deliberate order from Python basics to architect-level security automation — tailored to endpoint/Intune work. Finish a tier before the next; each world lists what you'll be able to do and what to complete first.</p>
       <div id="roadmap-body" class="roadmap-body"></div>
+    </div>
+  </div>
+
+  <div id="res-modal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-title">📚 Learn More — curated docs &amp; videos <button id="res-close" class="mini-btn play-x">✕ close</button></div>
+      <div class="modal-text res-lib">
+        <p>Each lesson links its own sources. This is a curated library of authoritative docs and videos to go deeper on every area of the Python track.</p>
+        <h3>🐍 Python core</h3>
+        <ul>
+          <li><a href="https://docs.python.org/3/" target="_blank" rel="noopener noreferrer">Python official docs</a> — the reference for every stdlib module</li>
+          <li><a href="https://realpython.com/" target="_blank" rel="noopener noreferrer">Real Python</a> — in-depth written tutorials</li>
+          <li><a href="https://www.youtube.com/@coreyms" target="_blank" rel="noopener noreferrer">Corey Schafer (YouTube)</a> — clear Python video tutorials</li>
+          <li><a href="https://docs.python.org/3/library/concurrent.futures.html" target="_blank" rel="noopener noreferrer">concurrent.futures</a> &amp; <a href="https://docs.python.org/3/library/multiprocessing.html" target="_blank" rel="noopener noreferrer">multiprocessing</a> — threads vs processes</li>
+        </ul>
+        <h3>🔐 Secure coding</h3>
+        <ul>
+          <li><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a> — the canonical web-risk list</li>
+          <li><a href="https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/" target="_blank" rel="noopener noreferrer">OWASP Secure Coding Practices</a></li>
+          <li><a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">PortSwigger Web Security Academy</a> — free labs: SQLi, SSTI, SSRF, deserialization</li>
+        </ul>
+        <h3>🔑 Cryptography</h3>
+        <ul>
+          <li><a href="https://cryptography.io/en/latest/" target="_blank" rel="noopener noreferrer">pyca/cryptography docs</a> — hashing, PBKDF2, Fernet, AES, x509</li>
+          <li><a href="https://www.youtube.com/@Computerphile" target="_blank" rel="noopener noreferrer">Computerphile (YouTube)</a> — crypto &amp; security explainers (AES, hashing, TLS)</li>
+        </ul>
+        <p class="muted">Networking topics (TLS, DNS, BGP, email auth, firewalls) have their own library in the Network Security Quest's 📚 Learn More.</p>
+      </div>
     </div>
   </div>
 

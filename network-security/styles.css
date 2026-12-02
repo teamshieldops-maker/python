@@ -282,3 +282,9 @@ code { font-family: "JetBrains Mono", Consolas, monospace; background: #081020; 
 .lab-assoc-row { display: flex; flex-direction: column; gap: 2px; margin: 3px 0; }
 .lab-assoc-name { font-size: 0.78rem; }
 .lab-assoc-row code { font-size: 0.72rem; opacity: 0.85; word-break: break-all; }
+
+/* Learn More resource library */
+.res-lib h3 { margin: 14px 0 4px; font-size: 0.95rem; }
+.res-lib ul { margin: 0 0 6px; padding-left: 20px; }
+.res-lib li { margin: 4px 0; font-size: 0.86rem; }
+.res-lib a { color: var(--accent, #6aa3ff); }

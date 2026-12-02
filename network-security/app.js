@@ -827,6 +827,8 @@ function openRoadmap() { renderRoadmap(); document.getElementById("roadmap-modal
 function closeRoadmap() { document.getElementById("roadmap-modal").classList.remove("show"); }
 function openCodelabs() { document.getElementById("codelabs-modal").classList.add("show"); }
 function closeCodelabs() { document.getElementById("codelabs-modal").classList.remove("show"); }
+function openRes() { document.getElementById("res-modal").classList.add("show"); }
+function closeRes() { document.getElementById("res-modal").classList.remove("show"); }
 function renderRoadmap() {
   const body = document.getElementById("roadmap-body");
   body.innerHTML = "";
@@ -881,6 +883,8 @@ window.addEventListener("DOMContentLoaded", () => {
   wire("roadmap-close", closeRoadmap);
   wire("codelabs-btn", openCodelabs);
   wire("codelabs-close", closeCodelabs);
+  wire("res-btn", openRes);
+  wire("res-close", closeRes);
   wire("drill-btn", openDrill);
   wire("drill-close", closeDrill);
   wire("drill-new", pickDrill);
