@@ -256,6 +256,16 @@ s = socket.create_connection((host, port)); print(s.recv(256))</pre>
 <p>Run many ports concurrently with a thread pool and you have a scanner — exactly what <code>nmap</code> automates. A browser can't open sockets, so you build this in a <b>Codespace lab</b> (open the 🖥 Labs button for the one-click link):</p>
 <pre>cd net-labs &amp;&amp; python check.py          # real-OS: sockets, scapy, protocol framing
 cd net-labs/recon &amp;&amp; python grade.py    # scan + banner-grab + fingerprint a host</pre>`,
+    examples: [
+      `<b>What you'll build (net-labs/recon):</b> a TCP connect() to each port — success = open, refused/timeout = closed/filtered — run concurrently on a thread pool. That's exactly nmap's <code>-sT</code> connect scan.`,
+      `<b>Banner grab:</b> after connecting, <code>recv()</code> the first bytes — <code>SSH-2.0-OpenSSH_8.9</code> or an HTTP <code>Server:</code> header fingerprints the service and version, which maps to known CVEs.`,
+      `<b>Start:</b> 🖥 Labs button → Codespace → <code>cd net-labs/recon &amp;&amp; python grade.py</code>; also <code>cd net-labs &amp;&amp; python check.py</code> for the raw sockets/scapy/protocol set.`,
+    ],
+    pitfalls: [
+      `Timeout too aggressive on a slow path → open ports look "closed". Raise it and add a retry.`,
+      `No concurrency limit → thousands of half-open sockets exhaust file descriptors; bound it with a pool/semaphore.`,
+      `Only scan hosts you own or are explicitly authorized to test — port scanning third parties can be illegal.`,
+    ],
     why: `Interviewers ask "how does a port scanner actually work?" The answer is a TCP connect() per port plus a banner read — and being able to write it in ~10 lines of sockets is the credibility signal.`,
     keyPoints: [
       "A successful TCP connect() means the port is open (service listening).",
@@ -1297,6 +1307,16 @@ for p in caps:
 <pre>cd net-labs/pcap  &amp;&amp; python grade.py   # analyse a real .pcap
 cd net-labs/arp   &amp;&amp; python grade.py   # craft + detect ARP spoofing (Layer 2)
 cd net-labs/dns   &amp;&amp; python grade.py   # catch DNS cache poisoning</pre>`,
+    examples: [
+      `<b>Craft (net-labs/arp):</b> <code>IP(dst="10.0.0.1")/TCP(dport=443, flags="S")</code> is a SYN probe; <code>bytes(pkt)</code> serialises it to the wire and <code>IP(raw)</code> parses it back.`,
+      `<b>Dissect (net-labs/pcap):</b> <code>rdpcap("x.pcap")</code> then <code>p[DNSQR].qname</code> / <code>p[Raw].load</code> extracts fields — that's how you find leaked creds, a C2 beacon, or DNS exfiltration.`,
+      `<b>Start:</b> 🖥 Labs button → Codespace → <code>cd net-labs/pcap &amp;&amp; python grade.py</code> (analysis), <code>net-labs/arp</code> (spoof + detect), <code>net-labs/dns</code> (cache poisoning).`,
+    ],
+    pitfalls: [
+      `<code>rdpcap()</code> loads the WHOLE capture into RAM — stream big ones with <code>PcapReader()</code>.`,
+      `Sending crafted packets on a real network needs privilege and authorization; craft/parse in memory for learning.`,
+      `Confusing a DNS query (<code>qr=0</code>) with a response (<code>qr=1</code>) when you tally beacons or answers.`,
+    ],
     why: `"How would you pull credentials out of a packet capture?" — read it with scapy/tshark, walk the layers, extract the fields. Being able to craft and dissect packets is core to detection engineering and red-team tooling alike.`,
     keyPoints: [
       "scapy stacks layers with '/': IP()/TCP()/… and parses raw bytes back.",
