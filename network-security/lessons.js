@@ -73,6 +73,7 @@ L1 Physical     — cables, radio, bits</pre>
     references: [
       { title: "Cloudflare — What is the OSI model?", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" },
       { title: "Wikipedia — OSI model", url: "https://en.wikipedia.org/wiki/OSI_model" },
+      { title: "📺 PowerCert Animated Videos (networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     concept: `The <b>OSI model</b> has 7 layers. Key ones for security:
 <ul><li>L2 Data Link — MAC addresses, switches</li>
@@ -110,6 +111,8 @@ L1 Physical     — cables, radio, bits</pre>
     references: [
       { title: "Cloudflare — TCP/IP", url: "https://www.cloudflare.com/learning/ddos/glossary/tcp-ip/" },
       { title: "Cloudflare — UDP", url: "https://www.cloudflare.com/learning/ddos/glossary/user-datagram-protocol-udp/" },
+      { title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" },
+      { title: "📺 PowerCert Animated Videos (networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     concept: `<b>TCP</b> is connection-oriented (3-way handshake SYN/SYN-ACK/ACK, reliable, ordered). <b>UDP</b> is connectionless (fast, no handshake) — used by DNS, DHCP, VoIP.`,
     task: `Two flows cross your firewall at once: a <b>live VoIP call</b> that needs low latency but can tolerate a few lost packets, and a <b>bank login</b> that must not lose or reorder a single byte. Which transport does each most likely use?`,
@@ -151,6 +154,8 @@ L1 Physical     — cables, radio, bits</pre>
     references: [
       { title: "IANA — Service Name and Port Number Registry", url: "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" },
       { title: "Wikipedia — List of TCP and UDP port numbers", url: "https://en.wikipedia.org/wiki/List_of_TCP_and_UDP_port_numbers" },
+      { title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" },
+      { title: "📺 PowerCert Animated Videos (networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     concept: `Common ports: HTTP <b>80</b>, HTTPS <b>443</b>, SSH <b>22</b>, DNS <b>53</b>, RDP <b>3389</b>, SMTP <b>25</b>, MySQL <b>3306</b>.`,
     task: `Fill in the default port numbers.`,
@@ -189,6 +194,8 @@ L1 Physical     — cables, radio, bits</pre>
     references: [
       { title: "Wikipedia — CIDR", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" },
       { title: "RFC 1918 — Private address space", url: "https://datatracker.ietf.org/doc/html/rfc1918" },
+      { title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" },
+      { title: "📺 PowerCert Animated Videos (networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     concept: `A <code>/24</code> means the first 24 bits are the network. That's 3 full octets of 1s:
 <pre>/24  = 11111111.11111111.11111111.00000000 = 255.255.255.0</pre>`,
@@ -221,6 +228,8 @@ L1 Physical     — cables, radio, bits</pre>
     references: [
       { title: "RFC 3021 — Using /31 on point-to-point links", url: "https://datatracker.ietf.org/doc/html/rfc3021" },
       { title: "Wikipedia — Subnetwork", url: "https://en.wikipedia.org/wiki/Subnetwork" },
+      { title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" },
+      { title: "📺 PowerCert Animated Videos (networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     concept: `Usable hosts = 2^(32−prefix) − 2 (subtract network + broadcast).
 <pre>/27 -> 2^(32-27) - 2 = 32 - 2 = 30</pre>`,
@@ -264,7 +273,11 @@ cd net-labs/recon &amp;&amp; python grade.py    # scan + banner-grab + fingerpri
     answer: 0,
     explanation: "A dropped or late SYN-ACK inside an aggressive timeout looks exactly like 'closed'. On slow links you raise the timeout and retry (and bound concurrency so you don't exhaust sockets). It's a tuning problem, not a protocol one — tune yours in net-labs/recon.",
     solutionText: "Raise the timeout and add a retry — 0.1s is too short for a slow path, so late SYN-ACKs get missed and look 'closed'",
-    references: [{ title: "nmap — port scanning techniques", url: "https://nmap.org/book/man-port-scanning-techniques.html" }],
+    references: [
+      { title: "nmap — port scanning techniques", url: "https://nmap.org/book/man-port-scanning-techniques.html" },
+      { title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" },
+      { title: "📺 PowerCert Animated Videos (networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
+    ],
   },
   {
     id: "cap1", world: "w1", title: "Capstone: Read the 5-Tuple", xp: 150, kind: "fill",
@@ -272,7 +285,10 @@ cd net-labs/recon &amp;&amp; python grade.py    # scan + banner-grab + fingerpri
     deepDive: `Every control you design keys off the 5-tuple and the OSI layer a protocol lives at: routing is <b>L3</b> (IP), ports are <b>L4</b>, a DNS query normally rides <b>UDP/53</b>, and HTTPS is <b>TCP/443</b>.`,
     why: `Interviewers open with "where does X live?" — mapping routing, transport and ports correctly is the vocabulary everything else is built on.`,
     keyPoints: ["IP routing = Layer 3; ports = Layer 4.", "DNS query = UDP/53; HTTPS = TCP/443.", "The 5-tuple (src/dst IP+port, proto) identifies a flow."],
-    references: [{ title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" }],
+    references: [
+      { title: "Cloudflare — OSI model", url: "https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/" },
+      { title: "📺 PowerCert Animated Videos (networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
+    ],
     concept: `Fill the OSI layer number for IP routing, the transport for a standard DNS lookup, and the HTTPS destination port.`,
     task: `Complete the three facts for the browse-to-HTTPS exchange.`,
     fields: [
@@ -314,6 +330,7 @@ cd net-labs/recon &amp;&amp; python grade.py    # scan + banner-grab + fingerpri
     references: [
       { title: "Wikipedia — CIDR (network/broadcast)", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" },
       { title: "Cloudflare — What is a subnet?", url: "https://www.cloudflare.com/learning/network-layer/what-is-a-subnet/" },
+      { title: "📺 PowerCert Animated Videos (subnetting)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     concept: `A <code>/27</code> has a block size of 32 in the last octet (networks at .0, .32, .64, .96 …). The host's network is the block it falls into.
 <pre>192.168.10.37 /27  -> .37 falls in .32–.63  -> network .32</pre>`,
@@ -348,6 +365,8 @@ cd net-labs/recon &amp;&amp; python grade.py    # scan + banner-grab + fingerpri
     references: [
       { title: "Cloudflare — What is a subnet?", url: "https://www.cloudflare.com/learning/network-layer/what-is-a-subnet/" },
       { title: "Wikipedia — Broadcast address", url: "https://en.wikipedia.org/wiki/Broadcast_address" },
+      { title: "Wikipedia — CIDR / subnetting", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" },
+      { title: "📺 PowerCert Animated Videos (subnetting)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `The broadcast address ends a subnet — and a /22 spills across octets.`,
     concept: `A <code>/22</code> borrows into the 3rd octet with a block size of 4 (0–3, 4–7 …).
@@ -381,6 +400,8 @@ last host  = broadcast − 1</pre>
     references: [
       { title: "Wikipedia — Subnetwork", url: "https://en.wikipedia.org/wiki/Subnetwork" },
       { title: "RFC 3021 — /31 point-to-point", url: "https://datatracker.ietf.org/doc/html/rfc3021" },
+      { title: "Wikipedia — CIDR / subnetting", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" },
+      { title: "📺 PowerCert Animated Videos (subnetting)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `Assigning gateways and ranges means knowing the usable host boundaries.`,
     concept: `In <code>172.16.5.0/28</code> (block size 16): network .0, broadcast .15, so usable hosts are .1 … .14.`,
@@ -416,6 +437,8 @@ need 50 -> /26 gives 62 (fits), /27 gives 30 (too small)</pre>
     references: [
       { title: "Wikipedia — VLSM", url: "https://en.wikipedia.org/wiki/Variable-length_subnet_masking" },
       { title: "Cloudflare — What is a subnet?", url: "https://www.cloudflare.com/learning/network-layer/what-is-a-subnet/" },
+      { title: "Wikipedia — CIDR / subnetting", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" },
+      { title: "📺 PowerCert Animated Videos (subnetting)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `Least privilege applies to subnets too — don't hand out a /16 for 50 hosts.`,
     concept: `Pick the <b>smallest</b> subnet that still fits the hosts:
@@ -450,6 +473,7 @@ need 50 -> /26 gives 62 (fits), /27 gives 30 (too small)</pre>
     references: [
       { title: "Wikipedia — CIDR", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" },
       { title: "RFC 4632 — CIDR", url: "https://datatracker.ietf.org/doc/html/rfc4632" },
+      { title: "📺 PowerCert Animated Videos (subnetting)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `ACL troubleshooting is constant "does this IP fall in that block?" work.`,
     concept: `A <code>/26</code> has block size 64 (.0–.63, .64–.127, .128–.191, .192–.255).`,
@@ -467,7 +491,10 @@ need 50 -> /26 gives 62 (fits), /27 gives 30 (too small)</pre>
     deepDive: `A <code>/26</code> has block size 64, so the ranges step .0, .64, .128, .192. For <code>10.20.30.0/26</code>: network <code>.0</code>, broadcast <code>.63</code>, usable hosts <code>62</code> (2^6 − 2), first host <code>.1</code>, last host <code>.62</code>.`,
     why: `"Here's a CIDR — give me the network, broadcast, and host range" is the classic subnetting drill. Doing it fast and correctly is table stakes for a network role.`,
     keyPoints: ["/26 → block size 64; usable = 2^6 − 2 = 62.", "Network = first address; broadcast = last.", "First/last host sit just inside the boundaries."],
-    references: [{ title: "Wikipedia — CIDR", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" }],
+    references: [
+      { title: "Wikipedia — CIDR", url: "https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing" },
+      { title: "📺 PowerCert Animated Videos (subnetting)", url: "https://www.youtube.com/@powercertanimatedvideos" },
+    ],
     concept: `For <code>10.20.30.0/26</code> compute network, broadcast, usable host count, first and last host.`,
     task: `Fill in the five values for <code>10.20.30.0/26</code>.`,
     fields: [
@@ -506,6 +533,8 @@ need 50 -> /26 gives 62 (fits), /27 gives 30 (too small)</pre>
     references: [
       { title: "AWS — Security groups", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html" },
       { title: "NIST SP 800-41r1 — Firewalls", url: "https://csrc.nist.gov/pubs/sp/800/41/r1/final" },
+      { title: "Cloudflare — What is a firewall?", url: "https://www.cloudflare.com/learning/security/what-is-a-firewall/" },
+      { title: "Wikipedia — Firewall (computing)", url: "https://en.wikipedia.org/wiki/Firewall_(computing)" },
     ],
     story: `🧱 The simulator is live. Write firewall rules below; every run evaluates them against real traffic flows and shows pass/drop in the topology.`,
     concept: `Rule syntax — one per line:
@@ -550,6 +579,8 @@ allow tcp internet dmz 443
     references: [
       { title: "NIST — Zero Trust Architecture (SP 800-207)", url: "https://csrc.nist.gov/pubs/sp/800/207/final" },
       { title: "OWASP — Positive security model", url: "https://owasp.org/www-community/Positive_security_model" },
+      { title: "Cloudflare — What is a firewall?", url: "https://www.cloudflare.com/learning/security/what-is-a-firewall/" },
+      { title: "Wikipedia — Firewall (computing)", url: "https://en.wikipedia.org/wiki/Firewall_(computing)" },
     ],
     story: `A hardened firewall allows only what's needed and drops the rest. Open just web.`,
     concept: `List each permitted flow explicitly; the implicit default-deny blocks the rest. Don't add broad allows.`,
@@ -593,6 +624,8 @@ allow tcp internal internet any</pre>`,
     references: [
       { title: "Cisco — ACL order of operations", url: "https://www.cisco.com/c/en/us/support/docs/security/ios-firewall/23602-confaccesslists.html" },
       { title: "NIST SP 800-41r1 — Firewall policy", url: "https://csrc.nist.gov/pubs/sp/800/41/r1/final" },
+      { title: "Cloudflare — What is a firewall?", url: "https://www.cloudflare.com/learning/security/what-is-a-firewall/" },
+      { title: "Wikipedia — Firewall (computing)", url: "https://en.wikipedia.org/wiki/Firewall_(computing)" },
     ],
     story: `First match wins. A specific deny placed AFTER a broad allow never fires — a classic real-world bug. Fix the order.`,
     concept: `These rules are in the wrong order. Because the broad <code>allow</code> is first, the Telnet <code>deny</code> below it is dead. Reorder so Telnet (23) is blocked while other outbound web still works.`,
@@ -631,6 +664,8 @@ allow tcp internal internet any</pre>`,
     references: [
       { title: "Cloudflare — Stateful vs stateless firewall", url: "https://www.cloudflare.com/learning/security/what-is-stateful-inspection/" },
       { title: "AWS — Security groups (stateful) vs NACLs (stateless)", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html" },
+      { title: "Cloudflare — What is a firewall?", url: "https://www.cloudflare.com/learning/security/what-is-a-firewall/" },
+      { title: "Wikipedia — Firewall (computing)", url: "https://en.wikipedia.org/wiki/Firewall_(computing)" },
     ],
     story: `On a <b>stateful</b> firewall, allowing an outbound connection automatically allows its return traffic — but it does NOT let the internet start a new inbound connection.`,
     concept: `You only need to permit the connection's <i>initiating</i> direction. Return packets for established sessions are allowed automatically. Unsolicited inbound stays blocked by default.`,
@@ -669,6 +704,8 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "SANS — Egress filtering", url: "https://www.sans.org/white-papers/1059/" },
       { title: "MITRE ATT&CK — Exfiltration", url: "https://attack.mitre.org/tactics/TA0010/" },
+      { title: "Cloudflare — What is a firewall?", url: "https://www.cloudflare.com/learning/security/what-is-a-firewall/" },
+      { title: "Wikipedia — Firewall (computing)", url: "https://en.wikipedia.org/wiki/Firewall_(computing)" },
     ],
     story: `Attackers exfiltrate and call home over odd ports. Lock down what internal hosts may send OUT.`,
     concept: `Egress (outbound) filtering limits internal → internet to only sanctioned services, choking malware C2 and data theft.`,
@@ -691,7 +728,11 @@ allow udp internal internet 53    # DNS
     deepDive: `Default-deny plus one allow per required adjacency: <code>internet→dmz:443</code>, <code>dmz→app:8080</code>, <code>app→db:5432</code>. Everything else (internet straight to app or db, web straight to db) is denied by the default.`,
     why: `The three-tier lockdown is the canonical firewall exercise — least-privilege, tier-by-tier, with default-deny doing the heavy lifting.`,
     keyPoints: ["One allow per required adjacency; default-deny the rest.", "No tier-skipping (internet→db, web→db stay blocked).", "Be specific — avoid broad 'any' destinations."],
-    references: [{ title: "NIST SP 800-41r1 — Firewall policy", url: "https://csrc.nist.gov/pubs/sp/800/41/r1/final" }],
+    references: [
+      { title: "NIST SP 800-41r1 — Firewall policy", url: "https://csrc.nist.gov/pubs/sp/800/41/r1/final" },
+      { title: "Cloudflare — What is a firewall?", url: "https://www.cloudflare.com/learning/security/what-is-a-firewall/" },
+      { title: "Wikipedia — Firewall (computing)", url: "https://en.wikipedia.org/wiki/Firewall_(computing)" },
+    ],
     concept: `Allow only: internet→dmz:443, dmz→app:8080, app→db:5432. Default-deny blocks the dangerous flows.`,
     task: `Write rules so all six flows below match their expected verdict.`,
     starter: `# action proto src dst port — default-deny blocks the rest\n`,
@@ -732,6 +773,7 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "NIST — Zero Trust Architecture (SP 800-207)", url: "https://csrc.nist.gov/pubs/sp/800/207/final" },
       { title: "AWS — Multi-tier VPC design", url: "https://docs.aws.amazon.com/whitepapers/latest/web-application-hosting-best-practices/network-segmentation.html" },
+      { title: "Wikipedia — Network segmentation", url: "https://en.wikipedia.org/wiki/Network_segmentation" },
     ],
     story: `🔀 Classic web→app→db architecture. Each tier talks ONLY to its neighbour. The database must never be reachable from the internet or directly from web.`,
     concept: `Zones: <code>internet</code> → <code>dmz</code> (web) → <code>internal</code> (app) → <code>db</code> (database). Permit only the adjacent, required flows.`,
@@ -771,6 +813,7 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "NIST — Zero Trust Architecture (SP 800-207)", url: "https://csrc.nist.gov/pubs/sp/800/207/final" },
       { title: "Kubernetes — Network Policies", url: "https://kubernetes.io/docs/concepts/services-networking/network-policies/" },
+      { title: "Wikipedia — Network segmentation", url: "https://en.wikipedia.org/wiki/Network_segmentation" },
     ],
     story: `Zero-trust networking pushes controls down to the workload.`,
     concept: `<b>Microsegmentation</b> enforces per-workload policy (often host/identity based), limiting <b>east-west</b> (lateral) movement inside a segment — not just at the perimeter.`,
@@ -808,6 +851,8 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "Illumio — East-West vs North-South traffic", url: "https://www.illumio.com/cybersecurity-101/east-west-traffic" },
       { title: "MITRE ATT&CK — Lateral Movement", url: "https://attack.mitre.org/tactics/TA0008/" },
+      { title: "Wikipedia — Network segmentation", url: "https://en.wikipedia.org/wiki/Network_segmentation" },
+      { title: "NIST SP 800-207 — Zero Trust Architecture", url: "https://csrc.nist.gov/pubs/sp/800/207/final" },
     ],
     story: `Design conversations constantly use these two directions.`,
     concept: `<b>North-south</b> = traffic in/out of the data center (client ↔ server across the perimeter). <b>East-west</b> = traffic between internal systems (server ↔ server).`,
@@ -842,6 +887,8 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "AWS — Linux bastion hosts", url: "https://aws.amazon.com/solutions/implementations/linux-bastion/" },
       { title: "AWS — Systems Manager Session Manager", url: "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html" },
+      { title: "Wikipedia — Network segmentation", url: "https://en.wikipedia.org/wiki/Network_segmentation" },
+      { title: "NIST SP 800-207 — Zero Trust Architecture", url: "https://csrc.nist.gov/pubs/sp/800/207/final" },
     ],
     story: `Admin access should come from a hardened management zone (jump box) — never straight from the internet or the DMZ.`,
     concept: `Restrict SSH (22) to internal servers so it's permitted ONLY from the <code>mgmt</code> zone.`,
@@ -863,7 +910,10 @@ allow udp internal internet 53    # DNS
     deepDive: `Zones: internet, dmz, internal (app), db, mgmt. Allow the required flows — user→web, web→app, app→db, jump-box→app SSH, and app→internet for updates — and let default-deny stop internet→app, web→db, and internet→mgmt.`,
     why: `Segmentation + a bastion (jump box) + egress control is exactly how you contain blast radius; designing the ruleset is a staple architecture question.`,
     keyPoints: ["Funnel admin (SSH) only from the mgmt jump box.", "Allow deliberate egress; deny internet→mgmt and tier-skips.", "Default-deny contains lateral movement."],
-    references: [{ title: "NIST — Zero Trust Architecture (SP 800-207)", url: "https://csrc.nist.gov/pubs/sp/800/207/final" }],
+    references: [
+      { title: "NIST — Zero Trust Architecture (SP 800-207)", url: "https://csrc.nist.gov/pubs/sp/800/207/final" },
+      { title: "Wikipedia — Network segmentation", url: "https://en.wikipedia.org/wiki/Network_segmentation" },
+    ],
     concept: `Allow: internet→dmz:443, dmz→internal:8080, internal→db:3306, mgmt→internal:22, internal→internet:443. Deny the rest by default.`,
     task: `Write rules so all seven flows below match their expected verdict.`,
     starter: `# segmented policy — admin via mgmt only, default-deny the rest\n`,
@@ -904,6 +954,8 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "Cloudflare — What is TLS?", url: "https://www.cloudflare.com/learning/ssl/transport-layer-security-tls/" },
       { title: "OWASP — TLS Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html" },
+      { title: "Cloudflare — What is TLS?", url: "https://www.cloudflare.com/learning/ssl/what-is-tls/" },
+      { title: "Wikipedia — IPsec", url: "https://en.wikipedia.org/wiki/IPsec" },
     ],
     story: `Protecting data on the wire is table stakes.`,
     concept: `<b>TLS</b> (used by HTTPS) provides confidentiality, integrity, and server authentication for data in transit. Plain HTTP provides none of these.`,
@@ -941,6 +993,8 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "Cloudflare — What is IPsec?", url: "https://www.cloudflare.com/learning/network-layer/what-is-ipsec/" },
       { title: "Cloudflare — IPsec vs SSL VPN", url: "https://www.cloudflare.com/learning/network-layer/ipsec-vs-ssl-vpn/" },
+      { title: "Cloudflare — What is TLS?", url: "https://www.cloudflare.com/learning/ssl/what-is-tls/" },
+      { title: "Wikipedia — IPsec", url: "https://en.wikipedia.org/wiki/IPsec" },
     ],
     story: `VPNs secure site-to-site and remote access — but they operate at different layers.`,
     concept: `<b>IPSec</b> secures traffic at the <b>Network layer (L3)</b>, protecting all IP traffic in the tunnel. <b>SSL/TLS VPNs</b> work higher up (around the application/transport).`,
@@ -981,6 +1035,8 @@ allow udp internal internet 53    # DNS
     references: [
       { title: "Cloudflare — DNSSEC", url: "https://www.cloudflare.com/learning/dns/dns-security/" },
       { title: "Cloudflare — DNS over HTTPS (DoH)", url: "https://www.cloudflare.com/learning/dns/dns-over-tls/" },
+      { title: "Cloudflare — What is TLS?", url: "https://www.cloudflare.com/learning/ssl/what-is-tls/" },
+      { title: "Wikipedia — IPsec", url: "https://en.wikipedia.org/wiki/IPsec" },
     ],
     story: `DNS is a favourite attack surface. Two defenses solve different problems.`,
     concept: `<b>DNSSEC</b> signs DNS records to guarantee <b>authenticity/integrity</b> (anti-spoofing) — it does NOT encrypt. <b>DoH/DoT</b> encrypts DNS queries for <b>confidentiality/privacy</b>.`,
@@ -1021,6 +1077,8 @@ OpenVPN     UDP 1194  ·  WireGuard  UDP 51820  ·  HTTPS/SSL-VPN 443</pre>`,
     references: [
       { title: "IANA — Port registry", url: "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml" },
       { title: "CISA — Securing RDP", url: "https://www.cisa.gov/news-events/alerts/2012/03/07/microsoft-releases-remote-desktop-protocol-security-advisory" },
+      { title: "Cloudflare — What is TLS?", url: "https://www.cloudflare.com/learning/ssl/what-is-tls/" },
+      { title: "Wikipedia — IPsec", url: "https://en.wikipedia.org/wiki/IPsec" },
     ],
     story: `More ports to keep in muscle memory — the secure-access ones.`,
     concept: `IPSec IKE uses UDP <b>500</b> (and 4500 for NAT-T). SSH is <b>22</b>. RDP is <b>3389</b>.`,
@@ -1040,7 +1098,11 @@ OpenVPN     UDP 1194  ·  WireGuard  UDP 51820  ·  HTTPS/SSL-VPN 443</pre>`,
     deepDive: `Match the protection to the need: encrypted authenticated admin access (SSH or a VPN), confidentiality + integrity for web (TLS/HTTPS), and origin authentication for DNS (DNSSEC). Cleartext protocols (Telnet, FTP, HTTP, plain DNS) fail all three.`,
     why: `"Secure these three things" is a standard design question; choosing SSH/VPN + TLS + DNSSEC (and rejecting Telnet/FTP/HTTP and internet-exposed RDP) shows you map protections to needs.`,
     keyPoints: ["Remote admin: SSH or VPN (encrypted + authenticated).", "Web: TLS/HTTPS for confidentiality + integrity.", "DNS integrity/anti-spoofing: DNSSEC."],
-    references: [{ title: "Cloudflare — DNSSEC", url: "https://www.cloudflare.com/dns/dnssec/how-dnssec-works/" }],
+    references: [
+      { title: "Cloudflare — DNSSEC", url: "https://www.cloudflare.com/dns/dnssec/how-dnssec-works/" },
+      { title: "Cloudflare — What is TLS?", url: "https://www.cloudflare.com/learning/ssl/what-is-tls/" },
+      { title: "Wikipedia — IPsec", url: "https://en.wikipedia.org/wiki/IPsec" },
+    ],
     concept: `You must secure remote admin access, public web traffic, and DNS against spoofing.`,
     task: `You must (a) give remote admins encrypted access to internal servers, (b) protect public web traffic, and (c) stop DNS spoofing. Which set fits best?`,
     options: [
@@ -1079,6 +1141,8 @@ Vertical scan: many ports on one host · Horizontal: one port across many hosts<
     references: [
       { title: "Nmap — Port scanning techniques", url: "https://nmap.org/book/man-port-scanning-techniques.html" },
       { title: "MITRE ATT&CK — Network Service Discovery", url: "https://attack.mitre.org/techniques/T1046/" },
+      { title: "Wikipedia — Intrusion detection system", url: "https://en.wikipedia.org/wiki/Intrusion_detection_system" },
+      { title: "📺 PowerCert Animated Videos (IDS/IPS, networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `🛰️ Recon shows up in traffic patterns before the real attack.`,
     concept: `A <b>port scan</b> looks like one source hammering many destination ports (often half-open SYNs) in a short window.`,
@@ -1120,6 +1184,8 @@ Vertical scan: many ports on one host · Horizontal: one port across many hosts<
     references: [
       { title: "Cloudflare — IDS vs IPS", url: "https://www.cloudflare.com/learning/security/what-is-an-intrusion-detection-system/" },
       { title: "Suricata — IDS/IPS engine", url: "https://suricata.io/" },
+      { title: "Wikipedia — Intrusion detection system", url: "https://en.wikipedia.org/wiki/Intrusion_detection_system" },
+      { title: "📺 PowerCert Animated Videos (IDS/IPS, networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `Both inspect traffic, but one can stop it.`,
     concept: `An <b>IDS</b> is passive — it monitors (often on a span/tap) and <b>alerts</b>. An <b>IPS</b> sits <b>inline</b> and can <b>block/drop</b> malicious traffic in real time.`,
@@ -1158,6 +1224,8 @@ Vertical scan: many ports on one host · Horizontal: one port across many hosts<
     references: [
       { title: "MITRE ATT&CK — Exfiltration (TA0010)", url: "https://attack.mitre.org/tactics/TA0010/" },
       { title: "MITRE ATT&CK — Exfiltration Over C2 Channel", url: "https://attack.mitre.org/techniques/T1041/" },
+      { title: "Wikipedia — Intrusion detection system", url: "https://en.wikipedia.org/wiki/Intrusion_detection_system" },
+      { title: "📺 PowerCert Animated Videos (IDS/IPS, networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `Data theft hides in the flow logs. Pick it out.`,
     concept: `Exfiltration often = a large <b>outbound</b> transfer from an internal host to an <b>unusual destination/port</b>, off-hours, far bigger than normal.`,
@@ -1197,6 +1265,8 @@ allow tcp any dmz 443         # then the general service rule</pre>
     references: [
       { title: "Cloudflare — IP access rules", url: "https://developers.cloudflare.com/waf/tools/ip-access-rules/" },
       { title: "MITRE ATT&CK — Mitigations", url: "https://attack.mitre.org/mitigations/enterprise/" },
+      { title: "Wikipedia — Intrusion detection system", url: "https://en.wikipedia.org/wiki/Intrusion_detection_system" },
+      { title: "📺 PowerCert Animated Videos (IDS/IPS, networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
     ],
     story: `You've identified a hostile source zone. Block it at the top while keeping the web service open to everyone else — order is everything.`,
     concept: `A <b>deny must come before</b> a broad allow, or the allow will let the attacker through first.`,
@@ -1244,7 +1314,11 @@ cd net-labs/dns   &amp;&amp; python grade.py   # catch DNS cache poisoning</pre>
     answer: 0,
     explanation: "rdpcap() reads the ENTIRE file into memory — fine for small captures, fatal for 2 GB. PcapReader() yields one packet at a time so you can count DNSQR.qname per source and spot the beacon. Practice on a small real capture in net-labs/pcap.",
     solutionText: "Stream with scapy's PcapReader() and tally DNS query names per source — rdpcap() would try to load all 2 GB into RAM",
-    references: [{ title: "scapy documentation", url: "https://scapy.readthedocs.io/" }],
+    references: [
+      { title: "scapy documentation", url: "https://scapy.readthedocs.io/" },
+      { title: "Wikipedia — Intrusion detection system", url: "https://en.wikipedia.org/wiki/Intrusion_detection_system" },
+      { title: "📺 PowerCert Animated Videos (IDS/IPS, networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
+    ],
   },
   {
     id: "cap6", world: "w6", title: "Capstone: Read the Alert Stream", xp: 180, kind: "quiz",
@@ -1252,7 +1326,11 @@ cd net-labs/dns   &amp;&amp; python grade.py   # catch DNS cache poisoning</pre>
     deepDive: `Large off-hours outbound transfers to an unusual external IP on a high/odd port are classic exfiltration or C2. Response order: contain first (isolate the host, block the destination) while preserving evidence, then investigate. Routine internal backups and a couple of failed logins are low signal by comparison.`,
     why: `Triage under noise — separating true exfiltration from benign backup traffic and picking a contain-first response — is the core detection-and-response skill.`,
     keyPoints: ["Exfil signature: big off-hours outbound to an odd external IP/port.", "Contain first (isolate + block), preserve evidence, then investigate.", "Internal backups and sparse failed logins are usually low signal."],
-    references: [{ title: "MITRE ATT&CK — Exfiltration", url: "https://attack.mitre.org/tactics/TA0010/" }],
+    references: [
+      { title: "MITRE ATT&CK — Exfiltration", url: "https://attack.mitre.org/tactics/TA0010/" },
+      { title: "Wikipedia — Intrusion detection system", url: "https://en.wikipedia.org/wiki/Intrusion_detection_system" },
+      { title: "📺 PowerCert Animated Videos (IDS/IPS, networking)", url: "https://www.youtube.com/@powercertanimatedvideos" },
+    ],
     concept: `Classify three events and choose the right first action.`,
     task: `Overnight you see: (1) two failed logins then a success for one user; (2) an internal host pushing 10 GB outbound to 185.x.x.x:4444 at 3am; (3) the nightly backup copying to internal storage. Which is most likely exfiltration, and what do you do first?`,
     options: [
@@ -1595,7 +1673,9 @@ allow tcp internal internet 443`,
     deepDive: `BGP trusts what neighbors announce. Another AS announcing your prefix (accidentally or maliciously) diverts global traffic — a <b>prefix hijack</b> or route leak. <b>RPKI</b> with signed <b>ROAs</b> lets networks validate which AS may originate a prefix (Route Origin Validation), backed by prefix filtering and max-prefix limits.`,
     why: `BGP hijacks are headline incidents; RPKI/ROV is the modern control every network architect should name.`,
     keyPoints: ["BGP has no built-in origin authentication.", "RPKI ROAs + ROV validate the originating AS.", "Add prefix filtering and max-prefix limits."],
-    references: [{ title: "Cloudflare — BGP & RPKI", url: "https://www.cloudflare.com/learning/security/glossary/what-is-bgp/" }],
+    references: [
+      { title: "Cloudflare — BGP & RPKI", url: "https://www.cloudflare.com/learning/security/glossary/what-is-bgp/" },
+    ],
     concept: `BGP trusts announcements; RPKI/ROAs + prefix filtering validate who may originate a prefix.`,
     task: `Another AS suddenly announces your IP prefix and global traffic is diverted to them. What happened, and the modern control?`,
     options: [
@@ -1614,7 +1694,9 @@ allow tcp internal internet 443`,
     deepDive: `Centralized <b>AAA</b> (authentication, authorization, accounting) avoids local device accounts. <b>TACACS+</b> (TCP, encrypts the full payload, separates A/A/A) gives granular <b>per-command authorization</b> and audit — ideal for device administration. <b>RADIUS</b> (UDP, encrypts only the password, combines authN/authZ) fits network access (802.1X, VPN).`,
     why: `"TACACS+ or RADIUS, and why?" is a direct network-admin question — match the protocol to device-admin vs network-access.`,
     keyPoints: ["TACACS+: full-payload encryption, per-command authZ → device admin.", "RADIUS: password-only encryption, combined authN/authZ → network access.", "Centralized AAA beats local accounts for audit + revocation."],
-    references: [{ title: "Cisco — TACACS+ vs RADIUS", url: "https://www.cisco.com/c/en/us/support/docs/security-vpn/remote-authentication-dial-user-service-radius/13838-10.html" }],
+    references: [
+      { title: "Cisco — TACACS+ vs RADIUS", url: "https://www.cisco.com/c/en/us/support/docs/security-vpn/remote-authentication-dial-user-service-radius/13838-10.html" },
+    ],
     concept: `TACACS+ suits device admin (granular, full encryption); RADIUS suits network access.`,
     task: `You want centralized admin login to switches/routers with per-command authorization and full audit. Which AAA protocol fits best, and why?`,
     options: [
@@ -1633,7 +1715,9 @@ allow tcp internal internet 443`,
     deepDive: `Network devices are juicy targets. Harden the management plane: <b>SSH not Telnet</b>, <b>SNMPv3 (authPriv) not v1/v2c</b>, restrict management to an ACL or out-of-band network, disable unused services, centralize logging + AAA, and use control-plane policing. Cleartext Telnet/SNMPv2c leak credentials and data.`,
     why: `"This switch has Telnet and SNMPv2c public — fix it" is a bread-and-butter hardening task.`,
     keyPoints: ["SSH over Telnet; SNMPv3 (authPriv) over v1/v2c.", "Restrict mgmt to ACL/out-of-band; disable unused services.", "Centralize logging + AAA; consider CoPP."],
-    references: [{ title: "NSA — Network device hardening", url: "https://media.defense.gov/2022/Jun/15/2003018261/-1/-1/0/CTR_NSA_NETWORK_INFRASTRUCTURE_SECURITY_GUIDE_20220615.PDF" }],
+    references: [
+      { title: "NSA — Network device hardening", url: "https://media.defense.gov/2022/Jun/15/2003018261/-1/-1/0/CTR_NSA_NETWORK_INFRASTRUCTURE_SECURITY_GUIDE_20220615.PDF" },
+    ],
     concept: `Replace cleartext mgmt (Telnet, SNMPv2c) with SSH + SNMPv3, restrict and audit management access.`,
     task: `A switch is reachable over Telnet and SNMPv2c with a 'public' community string. Pick the hardening set.`,
     options: [
@@ -1652,7 +1736,9 @@ allow tcp internal internet 443`,
     deepDive: `Dual-stack adds a whole second protocol that's easy to overlook. Key pitfall: <b>rogue Router Advertisements</b> can hijack hosts' default gateway (like rogue DHCP) — enable <b>RA Guard</b> (and DHCPv6 Guard). And remember <b>no NAT ≠ no firewall</b>: you must apply explicit IPv6 firewall policy, not assume addresses are hidden.`,
     why: `"We're going dual-stack — what breaks security-wise?" tests whether you treat IPv6 as a first-class attack surface.`,
     keyPoints: ["Rogue RAs hijack the gateway → RA Guard / DHCPv6 Guard.", "No NAT boundary → firewall IPv6 explicitly.", "Huge address space changes scanning, not safety."],
-    references: [{ title: "NIST SP 800-119 — IPv6 security", url: "https://csrc.nist.gov/pubs/sp/800/119/final" }],
+    references: [
+      { title: "NIST SP 800-119 — IPv6 security", url: "https://csrc.nist.gov/pubs/sp/800/119/final" },
+    ],
     concept: `IPv6 needs its own firewalling and RA/DHCPv6 guards; 'no NAT' does not mean 'no exposure'.`,
     task: `Your network goes dual-stack. Which is a real IPv6 security pitfall and its control?`,
     options: [
@@ -1672,7 +1758,9 @@ allow tcp internal internet 443`,
     deepDive: `Findings: Telnet on, SNMPv2c public, no routing-protocol authentication, no RPKI/prefix filtering, IPv6 up with no RA Guard. Fix all planes: SSH + SNMPv3 + mgmt ACL/AAA (management), authenticated routing adjacencies + prefix filtering + RPKI ROV (routing/control), and RA Guard + IPv6 firewalling (IPv6).`,
     why: `Securing a router means the management AND control planes AND IPv6 — a holistic bundle is the architect answer.`,
     keyPoints: ["Management: SSH, SNMPv3, mgmt ACL, AAA.", "Control: routing auth + prefix filtering + RPKI ROV.", "IPv6: RA Guard + explicit firewall policy."],
-    references: [{ title: "NSA — Network infrastructure security guide", url: "https://media.defense.gov/2022/Jun/15/2003018261/-1/-1/0/CTR_NSA_NETWORK_INFRASTRUCTURE_SECURITY_GUIDE_20220615.PDF" }],
+    references: [
+      { title: "NSA — Network infrastructure security guide", url: "https://media.defense.gov/2022/Jun/15/2003018261/-1/-1/0/CTR_NSA_NETWORK_INFRASTRUCTURE_SECURITY_GUIDE_20220615.PDF" },
+    ],
     concept: `Secure management, control/routing and IPv6 planes together.`,
     task: `An edge router has: Telnet enabled, SNMPv2c public, no routing-protocol auth, no RPKI/prefix filtering, and IPv6 up with no RA Guard. Which remediation bundle?`,
     options: [
@@ -1693,7 +1781,9 @@ allow tcp internal internet 443`,
     deepDive: `Enterprise Wi-Fi should authenticate <b>each user</b> (not a shared PSK) via <b>WPA2/WPA3-Enterprise with 802.1X/EAP</b> to RADIUS, enable <b>Protected Management Frames (PMF)</b> to resist deauth/evil-twin, and run a <b>WIPS</b> to detect rogue APs. PSK is shared and crackable; a hidden SSID is not security.`,
     why: `Per-user wireless auth and rogue/evil-twin defense is a standard enterprise design question.`,
     keyPoints: ["WPA2/3-Enterprise 802.1X/EAP → per-user auth via RADIUS.", "WPA3 + PMF resist deauth and evil-twin.", "WIPS detects rogue APs; hidden SSID ≠ security."],
-    references: [{ title: "Wi-Fi Alliance — WPA3", url: "https://www.wi-fi.org/discover-wi-fi/security" }],
+    references: [
+      { title: "Wi-Fi Alliance — WPA3", url: "https://www.wi-fi.org/discover-wi-fi/security" },
+    ],
     concept: `Enterprise 802.1X/EAP gives per-user Wi-Fi auth; WPA3 + PMF and WIPS counter evil-twin/rogue APs.`,
     task: `An enterprise wants Wi-Fi where each user authenticates individually (not a shared password) and rogue/evil-twin APs are detectable. Which design?`,
     options: [
@@ -1712,7 +1802,9 @@ allow tcp internal internet 443`,
     deepDive: `Three records stop domain spoofing: <b>SPF</b> lists authorized sending IPs, <b>DKIM</b> cryptographically signs mail, and <b>DMARC</b> publishes a policy (none/quarantine/reject) plus reporting and requires SPF/DKIM to <b>align</b> with the visible From domain. SPF or DKIM alone leaves gaps; DMARC ties them to the header the user sees.`,
     why: `Anti-spoofing email is core perimeter hygiene; the SPF+DKIM+DMARC trio and 'alignment' is the expected answer.`,
     keyPoints: ["SPF = authorized senders; DKIM = signature; DMARC = policy + alignment + reports.", "DMARC aligns SPF/DKIM with the visible From domain.", "Move DMARC to p=reject once reports are clean."],
-    references: [{ title: "dmarc.org — Overview", url: "https://dmarc.org/overview/" }],
+    references: [
+      { title: "dmarc.org — Overview", url: "https://dmarc.org/overview/" },
+    ],
     concept: `SPF + DKIM + DMARC together stop From-domain spoofing; DMARC enforces alignment and policy.`,
     task: `Attackers spoof your domain in phishing. Which trio stops it and tells receivers what to do, and what ties it together?`,
     options: [
@@ -1731,7 +1823,9 @@ allow tcp internal internet 443`,
     deepDive: `To control and inspect user <b>egress</b> to the web, you deploy a <b>forward proxy / Secure Web Gateway (SWG)</b> — URL/category filtering, malware scanning, and optional <b>TLS inspection</b> — delivered via <b>PAC/WPAD</b> or an endpoint agent. A WAF/reverse proxy, by contrast, protects <i>inbound</i> traffic to your apps. TLS inspection needs an internal CA and breaks certificate pinning.`,
     why: `Forward vs reverse proxy, and SWG egress control (with the TLS-inspection gotcha), is exactly your proxy/PAC domain.`,
     keyPoints: ["SWG/forward proxy controls outbound web; WAF/reverse proxy protects inbound.", "Delivered via PAC/WPAD or an agent.", "TLS inspection needs an internal CA and breaks pinning."],
-    references: [{ title: "Cloudflare — Secure Web Gateway", url: "https://www.cloudflare.com/learning/access-management/what-is-a-secure-web-gateway/" }],
+    references: [
+      { title: "Cloudflare — Secure Web Gateway", url: "https://www.cloudflare.com/learning/access-management/what-is-a-secure-web-gateway/" },
+    ],
     concept: `A forward proxy/SWG filters and inspects user egress (PAC/WPAD or agent); a reverse proxy/WAF protects inbound.`,
     task: `You must control and inspect users' web egress, block malware and categories, and apply policy regardless of location. Which control, and a common gotcha?`,
     options: [
@@ -1750,7 +1844,9 @@ allow tcp internal internet 443`,
     deepDive: `Legacy remote access VPNs backhaul all traffic and grant broad <b>network-level</b> access. <b>SASE/SSE</b> converges security at the cloud edge — <b>SWG + CASB + ZTNA + FWaaS</b> — and <b>ZTNA</b> replaces VPN with per-application, identity-aware, least-privilege access, so a user reaches only the specific app, not the whole network.`,
     why: `"Modernize our VPN" is a current architecture question; ZTNA-over-VPN and the SASE/SSE bundle is the answer.`,
     keyPoints: ["SASE/SSE = cloud-edge SWG + CASB + ZTNA + FWaaS.", "ZTNA = per-app least-privilege access, not network access.", "Kills backhaul and VPN lateral exposure."],
-    references: [{ title: "Gartner — SASE", url: "https://www.gartner.com/en/information-technology/glossary/secure-access-service-edge-sase" }],
+    references: [
+      { title: "Gartner — SASE", url: "https://www.gartner.com/en/information-technology/glossary/secure-access-service-edge-sase" },
+    ],
     concept: `SASE/SSE delivers security from the cloud edge; ZTNA gives per-app access instead of broad VPN network access.`,
     task: `Remote staff VPN into the datacenter to reach SaaS and internal apps, backhauling all traffic and getting broad network access. What modern architecture fixes both problems?`,
     options: [
@@ -1770,7 +1866,9 @@ allow tcp internal internet 443`,
     deepDive: `Legacy: full-tunnel VPN for all remote users, shared-PSK Wi-Fi, SPF-only email, unfiltered web egress. Modern redesign: ZTNA (per-app access) over broad VPN, WPA3-Enterprise 802.1X for Wi-Fi, full SPF + DKIM + DMARC (reject) for email, and SWG/SASE for filtered, inspected egress.`,
     why: `Tying together ZTNA, enterprise Wi-Fi, email auth and SWG/SASE is the holistic perimeter-architecture answer.`,
     keyPoints: ["ZTNA replaces broad VPN with per-app access.", "WPA3-Enterprise 802.1X for Wi-Fi; SPF+DKIM+DMARC(reject) for email.", "SWG/SASE for inspected, policy-controlled egress."],
-    references: [{ title: "NIST SP 800-207 — Zero Trust Architecture", url: "https://csrc.nist.gov/pubs/sp/800/207/final" }],
+    references: [
+      { title: "NIST SP 800-207 — Zero Trust Architecture", url: "https://csrc.nist.gov/pubs/sp/800/207/final" },
+    ],
     concept: `Combine ZTNA, WPA3-Enterprise, SPF+DKIM+DMARC and SWG/SASE into one modern edge.`,
     task: `Legacy setup: all remote users full-tunnel VPN into HQ; Wi-Fi uses a shared WPA2 passphrase; email has SPF only; web egress is unfiltered. Which redesign?`,
     options: [
@@ -1808,6 +1906,8 @@ allow tcp internal internet 443`,
     references: [
       { title: "Cloudflare — What is a WAF?", url: "https://www.cloudflare.com/learning/ddos/glossary/web-application-firewall-waf/" },
       { title: "OWASP — Web Application Firewall", url: "https://owasp.org/www-community/Web_Application_Firewall" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `🧯 A network firewall sees IPs and ports. A <b>WAF</b> reads the HTTP request itself.`,
     concept: `A <b>Web Application Firewall</b> inspects Layer-7 HTTP (method, path, query, headers, body) and blocks application attacks — the <b>OWASP Top 10</b> like SQL injection, XSS, and path traversal. It complements, not replaces, the L3/L4 firewall.`,
@@ -1846,6 +1946,8 @@ allow tcp internal internet 443`,
     references: [
       { title: "OWASP — Path Traversal", url: "https://owasp.org/www-community/attacks/Path_Traversal" },
       { title: "PortSwigger — Directory traversal", url: "https://portswigger.net/web-security/file-path-traversal" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `The WAF simulator is live. Write rules; each HTTP request is evaluated and shown allowed/blocked. Here, WAF runs in <b>negative</b> mode — allow by default, block known-bad.`,
     concept: `L7 rule syntax:
@@ -1891,6 +1993,8 @@ block when query contains or 1=1</pre>
     references: [
       { title: "OWASP — SQL Injection Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html" },
       { title: "OWASP — Injection (Top 10)", url: "https://owasp.org/Top10/A03_2021-Injection/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `SQLi hides in query strings — <code>' OR 1=1--</code> or <code>UNION SELECT</code>. Catch the signatures.`,
     concept: `Match attack patterns in the <code>query</code> field. Use <code>contains</code> for simple substrings (case-insensitive).`,
@@ -1930,6 +2034,8 @@ block when body contains onerror</pre>
     references: [
       { title: "OWASP — XSS Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" },
       { title: "MDN — Content Security Policy (CSP)", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `Cross-site scripting arrives in the request body — <code>&lt;script&gt;</code> tags and <code>onerror=</code> handlers.`,
     concept: `Inspect the <code>body</code> for script injection markers. Real comments shouldn't contain them.`,
@@ -1971,6 +2077,8 @@ block when body contains onerror</pre>
     references: [
       { title: "OWASP — Positive security model", url: "https://owasp.org/www-community/Positive_security_model" },
       { title: "OWASP ModSecurity Core Rule Set", url: "https://coreruleset.org/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `How a WAF decides is a design choice with real trade-offs.`,
     concept: `<b>Negative model</b> (blocklist): allow by default, block known-bad signatures — easy to deploy but can be bypassed by novel/obfuscated payloads. <b>Positive model</b> (allowlist): deny by default, permit only known-good input — far stronger but higher effort and more false positives.`,
@@ -1993,7 +2101,11 @@ block when body contains onerror</pre>
     deepDive: `Negative-model WAF: allow by default, block the known-bad signatures. Path traversal shows <code>..</code> in the path; SQLi smuggles a <code>'</code> into the query; reflected XSS carries <code>&lt;script&gt;</code>.`,
     why: `"Write WAF rules to block the OWASP big three" is a core AppSec exercise — and knowing it's a compensating control, not a code fix, shows maturity.`,
     keyPoints: ["Block path contains .. (traversal).", "Block query contains ' (SQLi) and <script (XSS).", "WAF complements secure code; normalize encodings in practice."],
-    references: [{ title: "OWASP — Web Application Firewall", url: "https://owasp.org/www-community/Web_Application_Firewall" }],
+    references: [
+      { title: "OWASP — Web Application Firewall", url: "https://owasp.org/www-community/Web_Application_Firewall" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
+    ],
     concept: `L7 syntax: <code>action when field op value</code>. Block the traversal, SQLi and XSS signatures; default-allow the rest.`,
     task: `Write rules so every request below gets its expected verdict.`,
     starter: `# negative model: allow by default, block known-bad\n`,
@@ -2034,6 +2146,8 @@ GET /api/orders/124   (not yours) -> should be DENIED, but isn't</pre>
     references: [
       { title: "OWASP API1 — Broken Object Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/" },
       { title: "OWASP — Authorization Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
+      { title: "PortSwigger — API testing", url: "https://portswigger.net/web-security/api-testing" },
     ],
     story: `🔑 The #1 API risk isn't exotic — it's missing authorization checks on objects.`,
     concept: `<b>BOLA</b> (Broken Object Level Authorization) = the API authenticates you but doesn't verify you own the object you requested, so changing an ID (<code>/orders/123</code> → <code>/orders/124</code>) leaks someone else's data.`,
@@ -2072,6 +2186,8 @@ GET /api/orders/124   (not yours) -> should be DENIED, but isn't</pre>
     references: [
       { title: "OWASP API2 — Broken Authentication", url: "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/" },
       { title: "OWASP — API Security Top 10", url: "https://owasp.org/API-Security/editions/2023/en/0x11-t10/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
+      { title: "PortSwigger — API testing", url: "https://portswigger.net/web-security/api-testing" },
     ],
     story: `This is an API gateway in <b>positive</b> mode — <b>deny by default</b>, allow only what you authorize. First: no token, no entry.`,
     concept: `Default action is <b>block</b>. You must explicitly allow legitimate traffic. The <code>token</code> field holds the bearer token (empty/absent = unauthenticated).`,
@@ -2110,6 +2226,8 @@ allow when path contains /api/profile  # 3) any authed user's profile</pre>`,
     references: [
       { title: "OWASP API5 — Broken Function Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/" },
       { title: "NIST — RBAC", url: "https://csrc.nist.gov/projects/role-based-access-control" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
+      { title: "PortSwigger — API testing", url: "https://portswigger.net/web-security/api-testing" },
     ],
     story: `Authentication isn't authorization. Admin APIs need an admin role; users get their own profile; nobody unauthenticated gets in. Order your rules carefully.`,
     concept: `Still deny-by-default. Build it up: reject unauthenticated first, then grant admins, then allow the user profile path. First match wins.`,
@@ -2152,6 +2270,8 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     references: [
       { title: "Auth0 — JWT best practices", url: "https://auth0.com/docs/secure/tokens/json-web-tokens/json-web-token-best-practices" },
       { title: "RFC 8725 — JWT Best Current Practices", url: "https://datatracker.ietf.org/doc/html/rfc8725" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
+      { title: "PortSwigger — API testing", url: "https://portswigger.net/web-security/api-testing" },
     ],
     story: `A very common, very dangerous API mistake.`,
     concept: `A JWT's payload is just base64 — anyone can read AND forge it. You must cryptographically <b>verify the signature</b> with the issuer's key, and check <b>exp</b> (expiry), <b>aud</b> (audience), and <b>iss</b> (issuer). Trusting a decoded-but-unverified token lets attackers mint their own.`,
@@ -2189,6 +2309,8 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     references: [
       { title: "OWASP API4 — Unrestricted Resource Consumption", url: "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/" },
       { title: "Cloudflare — What is rate limiting?", url: "https://www.cloudflare.com/learning/bots/what-is-rate-limiting/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
+      { title: "PortSwigger — API testing", url: "https://portswigger.net/web-security/api-testing" },
     ],
     story: `APIs get hammered — credential stuffing, scraping, brute force.`,
     concept: `<b>Rate limiting / throttling</b> (per API key, user, or IP) caps request volume, blunting brute-force, credential stuffing, and scraping, and protecting backends from overload.`,
@@ -2211,7 +2333,11 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     deepDive: `Order matters (first match wins): block missing tokens first, then let admins through, then block the admin path for everyone else, and default-allow ordinary authenticated calls.`,
     why: `AuthN then AuthZ, enforced at the edge, is the OWASP API Top-10 heart — and rule ordering is exactly what trips people up.`,
     keyPoints: ["Block when token missing (authentication).", "Allow role eq admin before blocking the /admin path (authorization).", "First-match ordering is load-bearing."],
-    references: [{ title: "OWASP — API Security Top 10", url: "https://owasp.org/API-Security/editions/2023/en/0x11-t10/" }],
+    references: [
+      { title: "OWASP — API Security Top 10", url: "https://owasp.org/API-Security/editions/2023/en/0x11-t10/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
+      { title: "PortSwigger — API testing", url: "https://portswigger.net/web-security/api-testing" },
+    ],
     concept: `Rules evaluate top-down, first match wins; unmatched requests hit the default (allow).`,
     task: `Write rules so every request below gets its expected verdict.`,
     starter: `# authN then authZ — order matters (first match wins)\n`,
@@ -2249,6 +2375,8 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     references: [
       { title: "GitHub — OIDC in Actions", url: "https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect" },
       { title: "OWASP — CI/CD Security Top 10", url: "https://owasp.org/www-project-top-10-ci-cd-security-risks/" },
+      { title: "SLSA — supply-chain integrity framework", url: "https://slsa.dev/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `⚙️ A leaked pipeline credential is a breach waiting to happen.`,
     concept: `Pipeline secrets belong in a <b>secrets manager</b> or the CI's masked secret store, injected at runtime and scoped/short-lived (ideally OIDC federation for cloud). Never commit them to the repo, YAML, or build logs.`,
@@ -2291,6 +2419,8 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     references: [
       { title: "OWASP — Source Code Analysis (SAST)", url: "https://owasp.org/www-community/Source_Code_Analysis_Tools" },
       { title: "OWASP — Vulnerability scanning (DAST)", url: "https://owasp.org/www-community/Vulnerability_Scanning_Tools" },
+      { title: "SLSA — supply-chain integrity framework", url: "https://slsa.dev/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Different scanners catch different bugs. Know which is which.`,
     concept: `<b>SAST</b> = static analysis of your source for insecure code. <b>DAST</b> = dynamic testing of the running app from outside. <b>SCA</b> = scanning third-party dependencies for known CVEs.`,
@@ -2332,6 +2462,7 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     references: [
       { title: "SLSA — Supply-chain levels", url: "https://slsa.dev/" },
       { title: "CISA — Software supply chain security", url: "https://www.cisa.gov/resources-tools/resources/securing-software-supply-chain-series" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `SolarWinds and typosquats made supply-chain defense mandatory.`,
     concept: `Defenses: <b>pin</b> exact versions and commit a <b>lockfile with integrity hashes</b>, verify <b>signatures/provenance</b> of dependencies and base images, and limit who can publish. This resists tampered or typosquatted packages.`,
@@ -2374,6 +2505,8 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     references: [
       { title: "OWASP — CI/CD Security Top 10", url: "https://owasp.org/www-project-top-10-ci-cd-security-risks/" },
       { title: "GitHub — Security hardening for Actions", url: "https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions" },
+      { title: "SLSA — supply-chain integrity framework", url: "https://slsa.dev/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `The CI/CD system itself is a high-value target — it can push to prod.`,
     concept: `Harden pipelines: least-privilege, short-lived (OIDC) credentials; protected branches + required reviews; don't run untrusted PR code with secrets; never expose long-lived admin keys to every job.`,
@@ -2415,6 +2548,8 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     references: [
       { title: "Sigstore — Signing & verification", url: "https://www.sigstore.dev/" },
       { title: "SLSA — Provenance", url: "https://slsa.dev/spec/v1.0/provenance" },
+      { title: "SLSA — supply-chain integrity framework", url: "https://slsa.dev/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Consumers need to trust that an artifact really came from your pipeline, untampered.`,
     concept: `<b>Artifact signing</b> (e.g., Sigstore/cosign) plus <b>provenance</b> (SLSA attestations) let consumers cryptographically verify <i>what</i> was built, <i>from which source</i>, and <i>by which pipeline</i> — detecting tampering after the build.`,
@@ -2437,7 +2572,10 @@ verify  -> you know the claims are genuine (needs the key)</pre>`,
     deepDive: `The pipeline's worst sins: long-lived cloud <b>admin</b> keys as plaintext env vars in every job, unpinned <code>:latest</code> images, and no scanning. The high-impact fix bundles supply-chain hygiene: pin dependencies with a lockfile + integrity hashes, swap long-lived keys for short-lived scoped credentials (OIDC), pin image digests, and add SCA + secret scanning.`,
     why: `Pipelines are prime supply-chain targets. Knowing the bundle of controls — ephemeral least-privilege creds, pinned/verified dependencies, scanning — is the expected senior answer.`,
     keyPoints: ["Replace long-lived admin keys with short-lived scoped creds (OIDC).", "Pin dependencies (lockfile + hashes) and image digests.", "Add SCA + secret scanning to the pipeline."],
-    references: [{ title: "SLSA — Supply-chain levels", url: "https://slsa.dev/" }],
+    references: [
+      { title: "SLSA — Supply-chain levels", url: "https://slsa.dev/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+    ],
     concept: `Choose the single change that most reduces the pipeline's risk.`,
     task: `A build pipeline stores cloud admin keys as plaintext env vars in every job, pulls <code>:latest</code> base images, and runs no scans. Which change reduces risk the most?`,
     options: [
@@ -2476,6 +2614,8 @@ mTLS: client verifies server cert AND server verifies client cert</pre>`,
     references: [
       { title: "Cloudflare — What is mTLS?", url: "https://www.cloudflare.com/learning/access-management/what-is-mutual-tls/" },
       { title: "SPIFFE — Workload identity", url: "https://spiffe.io/docs/latest/spiffe-about/overview/" },
+      { title: "Cloudflare — What is a DDoS attack?", url: "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/" },
+      { title: "Cloudflare — What is DNS?", url: "https://www.cloudflare.com/learning/dns/what-is-dns/" },
     ],
     story: `🛰️ Zero-trust service meshes lean heavily on mTLS.`,
     concept: `Standard TLS authenticates the <b>server</b> to the client. <b>mTLS</b> adds a <b>client certificate</b> so both ends authenticate each other — common for service-to-service and zero-trust architectures.`,
@@ -2517,6 +2657,7 @@ mTLS: client verifies server cert AND server verifies client cert</pre>`,
     references: [
       { title: "Cloudflare — What is a DDoS attack?", url: "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/" },
       { title: "CISA — Understanding DDoS", url: "https://www.cisa.gov/news-events/alerts/2022/01/21/understanding-and-responding-distributed-denial-service-attacks" },
+      { title: "Cloudflare — What is DNS?", url: "https://www.cloudflare.com/learning/dns/what-is-dns/" },
     ],
     story: `A volumetric DDoS can be hundreds of Gbps — no single appliance survives it.`,
     concept: `Volumetric DDoS is mitigated <b>upstream</b>: CDN/anycast to spread load, and cloud <b>scrubbing</b> services that absorb and filter attack traffic before it reaches you. A single on-prem firewall just gets saturated.`,
@@ -2557,6 +2698,8 @@ mTLS: client verifies server cert AND server verifies client cert</pre>`,
     references: [
       { title: "AWS — Security groups vs NACLs", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html" },
       { title: "AWS — Ephemeral ports", url: "https://docs.aws.amazon.com/vpc/latest/userguide/nacl-ephemeral-ports.html" },
+      { title: "Cloudflare — What is a DDoS attack?", url: "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/" },
+      { title: "Cloudflare — What is DNS?", url: "https://www.cloudflare.com/learning/dns/what-is-dns/" },
     ],
     story: `Cloud network controls trip people up because two layers behave differently.`,
     concept: `AWS <b>Security Groups</b> are <b>stateful</b> — allow outbound and the return is automatic. <b>Network ACLs</b> are <b>stateless</b> — you must explicitly allow BOTH directions (including ephemeral return ports).`,
@@ -2595,6 +2738,8 @@ mTLS: client verifies server cert AND server verifies client cert</pre>`,
     references: [
       { title: "MITRE ATT&CK — Exfiltration Over Alternative Protocol / DNS", url: "https://attack.mitre.org/techniques/T1048/" },
       { title: "SANS — Detecting DNS tunneling", url: "https://www.sans.org/white-papers/34152/" },
+      { title: "Cloudflare — What is a DDoS attack?", url: "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/" },
+      { title: "Cloudflare — What is DNS?", url: "https://www.cloudflare.com/learning/dns/what-is-dns/" },
     ],
     story: `Attackers smuggle data out over a protocol you can't simply block: DNS.`,
     concept: `<b>DNS tunneling</b> encodes data/C2 inside DNS queries — typically long, high-entropy subdomains and heavy <b>TXT</b> traffic to a single attacker-controlled domain. Detection: volume/length anomalies and unusual record-type ratios per domain.`,
@@ -2617,7 +2762,11 @@ mTLS: client verifies server cert AND server verifies client cert</pre>`,
     deepDive: `Thousands of lookups for long, high-entropy subdomains of a single external domain, with large TXT responses, is <b>DNS tunneling</b> — smuggling data/C2 over DNS, which egress firewalls often ignore. Mitigate by inspecting/limiting DNS, blocking the domain, and alerting on the pattern.`,
     why: `DNS tunneling slips past port-based controls; recognizing the signature (entropy + volume + TXT to one domain) and the response is a sharp detection skill.`,
     keyPoints: ["Signature: long random subdomains + heavy TXT to one domain.", "It's exfiltration/C2 over DNS, not a bandwidth problem.", "Control: DNS inspection/egress filtering + block + alert."],
-    references: [{ title: "MITRE ATT&CK — Exfiltration over DNS", url: "https://attack.mitre.org/techniques/T1048/" }],
+    references: [
+      { title: "MITRE ATT&CK — Exfiltration over DNS", url: "https://attack.mitre.org/techniques/T1048/" },
+      { title: "Cloudflare — What is a DDoS attack?", url: "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/" },
+      { title: "Cloudflare — What is DNS?", url: "https://www.cloudflare.com/learning/dns/what-is-dns/" },
+    ],
     concept: `Identify the technique and its best control.`,
     task: `A single internal host makes thousands of DNS queries per minute for long, random-looking subdomains of one external domain, with large TXT responses. What is it, and the best control?`,
     options: [
@@ -2656,6 +2805,8 @@ BAD : allow * on *</pre>`,
     references: [
       { title: "AWS — Grant least privilege", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege" },
       { title: "AWS — IAM Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html" },
+      { title: "OWASP — Server-Side Request Forgery (SSRF)", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `☁️ Cloud breaches usually trace back to over-permissive IAM. Grant the minimum.`,
     concept: `<b>Least privilege</b> means a policy grants only the specific actions on the specific resources needed. Wildcards like <code>Action:"*"</code> and <code>Resource:"*"</code> are the opposite — one leaked credential then owns everything.`,
@@ -2694,6 +2845,8 @@ allow when action eq s3:GetObject       # least-privilege grant</pre>`,
     references: [
       { title: "AWS — Policy evaluation logic", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html" },
       { title: "AWS — IAM best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
+      { title: "OWASP — Server-Side Request Forgery (SSRF)", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `The policy simulator now models cloud API calls (<code>action</code> + <code>resource</code>). Deny-by-default: grant an analyst read-only on the reports bucket, and nothing on secrets.`,
     concept: `Rules can match any attribute — here <code>action</code> and <code>resource</code>:
@@ -2737,6 +2890,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — Blocking public access to S3", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" },
       { title: "OWASP — Cloud security", url: "https://owasp.org/www-project-cloud-security/" },
+      { title: "OWASP — Server-Side Request Forgery (SSRF)", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `The classic cloud leak: an object store accidentally opened to the world.`,
     concept: `A bucket policy with <code>Principal: "*"</code> allowing <code>s3:GetObject</code> on <code>arn:aws:s3:::bucket/*</code> means <b>anyone on the internet</b> can read every object — the root cause of countless data leaks.`,
@@ -2774,6 +2929,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — KMS key policies", url: "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html" },
       { title: "AWS — KMS best practices", url: "https://docs.aws.amazon.com/kms/latest/developerguide/best-practices.html" },
+      { title: "OWASP — Server-Side Request Forgery (SSRF)", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Encryption at rest is only as strong as who can use the key.`,
     concept: `Server-side encryption with <b>KMS</b> protects data at rest, but a permissive <b>key policy / IAM</b> (who may call <code>kms:Decrypt</code>) can undo it — if everyone can use the key, the encryption adds little against an insider or stolen role.`,
@@ -2811,6 +2968,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — Use IMDSv2", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html" },
       { title: "OWASP — SSRF", url: "https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/" },
+      { title: "OWASP — Server-Side Request Forgery (SSRF)", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `A server fetching user-supplied URLs is a gift to attackers in the cloud.`,
     concept: `In <b>SSRF</b>, an attacker makes the server request <code>http://169.254.169.254/...</code> (the instance metadata service) to steal role credentials. Mitigations: enforce <b>IMDSv2</b> (token-required), block egress to the metadata IP, and validate/allowlist outbound URLs.`,
@@ -2848,6 +3007,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — What is CloudTrail?", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html" },
       { title: "AWS — CloudTrail security best practices", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/best-practices-security.html" },
+      { title: "OWASP — Server-Side Request Forgery (SSRF)", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Incident response in the cloud lives or dies on your audit trail.`,
     concept: `<b>CloudTrail</b> records a log of API calls (who did what, when, from where) across the account — essential for investigations and detections. (VPC Flow Logs capture network traffic, not API calls.)`,
@@ -2870,7 +3031,10 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     deepDive: `SSRF abuses a server-side fetcher to reach internal targets, classically the metadata IP <code>169.254.169.254</code> (which hands out cloud credentials). Block any request whose URL/query references it, and reject unauthenticated calls.`,
     why: `SSRF-to-metadata is one of the most damaging cloud attacks (it leaks IAM creds). Blocking the metadata address and validating fetch targets is the expected mitigation.`,
     keyPoints: ["Block requests referencing 169.254.169.254 (metadata).", "Require a token; reject unauthenticated requests.", "In real apps also enforce IMDSv2 and an egress allowlist."],
-    references: [{ title: "OWASP — SSRF", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" }],
+    references: [
+      { title: "OWASP — SSRF", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+    ],
     concept: `Block the metadata address and missing tokens; default-allow legitimate fetches.`,
     task: `Write rules so every request below gets its expected verdict.`,
     starter: `# block metadata SSRF + require auth; default-allow the rest\n`,
@@ -2908,6 +3072,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "NIST SP 800-190 — Container security", url: "https://csrc.nist.gov/pubs/sp/800/190/final" },
       { title: "gVisor — Sandboxed containers", url: "https://gvisor.dev/docs/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
     ],
     story: `🐳 The #1 container-security misconception bites teams hard.`,
     concept: `Containers share the host's <b>kernel</b> (isolated by namespaces + cgroups), unlike VMs which each run their own kernel on a hypervisor. So a kernel exploit or a <b>privileged</b>/misconfigured container can escape to the host — weaker isolation than a VM.`,
@@ -2951,6 +3117,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "NIST SP 800-190 — Container security", url: "https://csrc.nist.gov/pubs/sp/800/190/final" },
       { title: "Docker — Build best practices", url: "https://docs.docker.com/build/building/best-practices/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
     ],
     story: `Most container risk is baked into the image before it ever runs.`,
     concept: `Image hygiene: use a <b>minimal</b> base, run as <b>non-root</b>, <b>scan</b> for CVEs, pin to an immutable <b>digest</b> (not <code>:latest</code>), and don't bake secrets in layers.`,
@@ -2990,6 +3158,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "Kubernetes — Network Policies", url: "https://kubernetes.io/docs/concepts/services-networking/network-policies/" },
       { title: "Cilium — Network policy", url: "https://docs.cilium.io/en/stable/security/policy/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
     ],
     story: `By default, every pod in a cluster can talk to every other pod. A <b>NetworkPolicy</b> fixes that with default-deny + explicit allows. The firewall simulator models pod-to-pod flows (zones = tiers).`,
     concept: `Same rule engine: <code>action proto src dst [port]</code>, default-deny. Here zones are app tiers: <code>frontend</code>, <code>backend</code>, <code>database</code>, plus <code>internet</code>.`,
@@ -3028,6 +3198,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "Kubernetes — RBAC", url: "https://kubernetes.io/docs/reference/access-authn-authz/rbac/" },
       { title: "Kubernetes — Service accounts", url: "https://kubernetes.io/docs/concepts/security/service-accounts/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
     ],
     story: `A compromised pod inherits its service account's rights. Least privilege matters here too.`,
     concept: `In Kubernetes RBAC, bind each workload's <b>service account</b> to the narrowest Role possible. Granting <b>cluster-admin</b> (or the default SA broad rights) means one popped pod can take over the whole cluster.`,
@@ -3069,6 +3241,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "Kubernetes — Encrypt secret data at rest", url: "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/" },
       { title: "Kubernetes — Good practices for Secrets", url: "https://kubernetes.io/docs/concepts/security/secrets-good-practices/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
     ],
     story: `Kubernetes Secrets are base64, not encrypted by default — handle with care.`,
     concept: `K8s Secret values are only <b>base64-encoded</b> in etcd unless you enable <b>encryption at rest</b> (or use an external vault/CSI). Don't bake secrets into images or plain env; restrict RBAC on Secrets and enable etcd encryption.`,
@@ -3112,6 +3286,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "Kubernetes — Pod Security Standards", url: "https://kubernetes.io/docs/concepts/security/pod-security-standards/" },
       { title: "Kubernetes — Security context", url: "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
     ],
     story: `The pod spec itself is an attack surface. Tighten the securityContext.`,
     concept: `Harden pods: <code>runAsNonRoot</code>, <code>readOnlyRootFilesystem</code>, <b>drop all capabilities</b>, no <code>privileged</code>, no <code>hostPath</code>/host namespaces. These shrink the blast radius of a compromised container.`,
@@ -3152,6 +3328,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "Kubernetes — Admission controllers", url: "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/" },
       { title: "Kyverno — Policy as code", url: "https://kyverno.io/docs/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
     ],
     story: `The best place to block an insecure pod is before it ever runs.`,
     concept: `<b>Admission controllers</b> (Pod Security Admission, or policy engines like <b>OPA/Gatekeeper</b> and Kyverno) evaluate every create/update request and <b>reject</b> non-compliant pods at deploy time — preventive, not just detective.`,
@@ -3174,7 +3352,11 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     deepDive: `Model pod tiers as zones: ingress→frontend, frontend→backend, backend→database. Everything else (frontend straight to the database, the internet straight to the database) is denied by default — exactly how a deny-by-default NetworkPolicy behaves.`,
     why: `K8s is flat by default (any pod can reach any pod). Designing default-deny NetworkPolicies with explicit allowed paths is the core cluster-segmentation skill.`,
     keyPoints: ["Clusters are flat by default — add default-deny.", "Allow only required pod-to-pod flows.", "Keep the database reachable only from the backend."],
-    references: [{ title: "Kubernetes — Network Policies", url: "https://kubernetes.io/docs/concepts/services-networking/network-policies/" }],
+    references: [
+      { title: "Kubernetes — Network Policies", url: "https://kubernetes.io/docs/concepts/services-networking/network-policies/" },
+      { title: "Kubernetes — Security concepts (docs)", url: "https://kubernetes.io/docs/concepts/security/" },
+      { title: "OWASP Kubernetes Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html" },
+    ],
     concept: `Allow: internet→frontend:443, frontend→backend:8080, backend→database:5432. Default-deny the rest.`,
     task: `Write rules so all five pod flows below match their expected verdict.`,
     starter: `# default-deny cluster — allow only required pod-to-pod paths\n`,
@@ -3213,6 +3395,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "Microsoft — What is a SIEM?", url: "https://www.microsoft.com/en-us/security/business/security-101/what-is-siem" },
       { title: "CrowdStrike — Next-Gen SIEM", url: "https://www.crowdstrike.com/en-us/platform/next-gen-siem/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — generic SIEM detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `🚨 The SOC's central nervous system.`,
     concept: `A <b>SIEM</b> (Security Information and Event Management) <b>aggregates logs</b> from many sources (endpoints, network, cloud, identity), <b>normalizes and correlates</b> them, and raises <b>alerts</b> on detection rules — giving one place to hunt and investigate.`,
@@ -3250,6 +3434,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "NIST — Security & Privacy Controls (SP 800-53)", url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" },
       { title: "Cloudflare — IDS vs IPS", url: "https://www.cloudflare.com/learning/security/what-is-an-intrusion-detection-system/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — generic SIEM detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `Know what a SIEM does and doesn't do on its own.`,
     concept: `A SIEM is primarily <b>detective</b> — it surfaces alerts for humans/automation to act on. It doesn't block traffic itself (that's firewalls/IPS/EDR). Blocking actions come from integrations, often driven by <b>SOAR</b>.`,
@@ -3287,6 +3473,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "MITRE ATT&CK — Enterprise matrix", url: "https://attack.mitre.org/matrices/enterprise/" },
       { title: "MITRE — ATT&CK Navigator (coverage mapping)", url: "https://mitre-attack.github.io/attack-navigator/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — generic SIEM detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `Great detection programs speak a common language of adversary behavior.`,
     concept: `<b>MITRE ATT&CK</b> is a knowledge base of real-world adversary <b>tactics and techniques</b> (TTPs). Mapping detections to ATT&CK shows coverage gaps and standardizes how teams describe threats.`,
@@ -3324,6 +3512,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "MITRE — Alert triage / detection engineering", url: "https://center-for-threat-informed-defense.github.io/summiting-the-pyramid/" },
       { title: "Elastic — Tuning detection rules", url: "https://www.elastic.co/guide/en/security/current/rules-ui-management.html" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — generic SIEM detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `Alert fatigue gets breaches missed. Tuning is half of detection engineering.`,
     concept: `A <b>false positive</b> is a benign event flagged as malicious. Too many cause <b>alert fatigue</b>, so real alerts get ignored. Tuning (better thresholds, allowlists, enrichment) raises signal-to-noise. Beware over-tuning into <b>false negatives</b> (missed real attacks).`,
@@ -3361,6 +3551,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "SigmaHQ — Detection rules", url: "https://github.com/SigmaHQ/sigma" },
       { title: "Sigma — Documentation", url: "https://sigmahq.io/docs/guide/getting-started.html" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
     ],
     story: `Write a detection once, run it on any SIEM.`,
     concept: `<b>Sigma</b> is a vendor-agnostic, YAML-based format for detection rules. You author logic once and convert it to each backend's query language (Splunk SPL, KQL, Elastic, etc.) — avoiding lock-in and enabling sharing.`,
@@ -3402,6 +3593,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "Microsoft — UEBA in Sentinel", url: "https://learn.microsoft.com/en-us/azure/sentinel/identify-threats-with-entity-behavior-analytics" },
       { title: "MITRE ATT&CK — Valid Accounts (T1078)", url: "https://attack.mitre.org/techniques/T1078/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — generic SIEM detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `Some attacks have no signature — but they look abnormal.`,
     concept: `<b>UEBA</b> (User & Entity Behavior Analytics) baselines normal behavior and flags <b>deviations</b> — e.g., <b>impossible travel</b> (logins from two distant countries minutes apart), odd hours, or sudden data access spikes. It catches credential abuse that signatures miss.`,
@@ -3439,6 +3632,8 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "CrowdStrike — What is SOAR?", url: "https://www.crowdstrike.com/en-us/cybersecurity-101/next-gen-siem/security-orchestration-automation-and-response-soar/" },
       { title: "Microsoft — Automation in Sentinel (SOAR)", url: "https://learn.microsoft.com/en-us/azure/sentinel/automation" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — generic SIEM detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `Detection is only half the job — response speed decides the damage.`,
     concept: `<b>SOAR</b> (Security Orchestration, Automation and Response) runs <b>playbooks</b> that automatically enrich alerts and take action (isolate a host, disable an account, block an IP), cutting response time and reducing <b>dwell time</b> — how long an attacker stays undetected.`,
@@ -3461,7 +3656,10 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     deepDive: `800 alerts/day with ~798 benign is alert fatigue — analysts tune it out and true positives slip through. The fix is tuning: add threshold/correlation conditions and context enrichment so it fires on the real pattern, and map it to MITRE ATT&CK for coverage. Deleting it loses the signal; blind auto-block on a noisy rule causes outages.`,
     why: `Detection engineering is as much about precision as coverage. Reducing false positives while preserving true positives (and mapping to ATT&CK) is the mature answer.`,
     keyPoints: ["High FP volume → alert fatigue → missed true positives.", "Tune with thresholds/correlation/enrichment; map to ATT&CK.", "Don't blind-auto-block a noisy rule or just delete it."],
-    references: [{ title: "MITRE ATT&CK", url: "https://attack.mitre.org/" }],
+    references: [
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — generic SIEM detection rules", url: "https://github.com/SigmaHQ/sigma" },
+    ],
     concept: `Choose the best remediation for a noisy, low-precision rule.`,
     task: `A new rule fires 800 times a day, ~798 benign, and analysts now ignore it — the two real hits were missed. Best fix?`,
     options: [
@@ -3499,6 +3697,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "HashiCorp Vault — What is Vault?", url: "https://developer.hashicorp.com/vault/docs/what-is-vault" },
       { title: "AWS — Secrets Manager", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `🔑 Secrets scattered across configs, code, and chat are a breach waiting to happen.`,
     concept: `A <b>secrets manager / vault</b> (HashiCorp Vault, AWS Secrets Manager, etc.) centralizes secrets with <b>access control, auditing, encryption, and rotation</b>, and hands them to apps at runtime — instead of hardcoding them in repos, images, or environment files.`,
@@ -3536,6 +3735,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — Rotate secrets", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html" },
       { title: "NIST SP 800-57 — Key management (lifecycle)", url: "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `Even well-stored secrets should not live forever.`,
     concept: `Regular <b>rotation</b> limits the <b>blast radius</b> of a leaked credential — a stolen secret is only useful until it's rotated. Short-lived / <b>dynamic secrets</b> (generated per-session, auto-expiring) are even stronger than long-lived static ones.`,
@@ -3573,6 +3773,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "HashiCorp Vault — Dynamic secrets", url: "https://developer.hashicorp.com/vault/docs/secrets/databases" },
       { title: "AWS — IAM roles (temporary credentials)", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `The modern pattern: don't hand out standing credentials at all.`,
     concept: `<b>Dynamic secrets</b> are generated on demand, scoped, and <b>auto-expire</b> after a short TTL (e.g., a 15-minute database credential per request). There's no long-lived secret to steal, and access is automatically revoked.`,
@@ -3609,6 +3810,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "GitHub — Remediating a leaked secret", url: "https://docs.github.com/en/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/remediating-a-leaked-secret" },
       { title: "AWS — What to do if you expose an access key", url: "https://repost.aws/knowledge-center/compromised-credentials-iam-user" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `An AWS key appears in a public commit. What's the correct first move?`,
     concept: `Treat any exposed secret as <b>compromised</b>: <b>revoke/disable it immediately</b> (so the old value is dead), then rotate/replace, then review logs for misuse. Deleting the commit alone is useless — it's already in git history, forks, and caches.`,
@@ -3651,6 +3853,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "GitHub — Push protection", url: "https://docs.github.com/en/code-security/secret-scanning/push-protection-for-repositories-and-organizations" },
       { title: "gitleaks", url: "https://github.com/gitleaks/gitleaks" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `The cheapest leak to prevent is the one that never gets committed.`,
     concept: `Prevent secrets entering source control with <b>pre-commit secret scanning</b> (gitleaks, trufflehog), <code>.gitignore</code> for env files, and server-side push protection. Remember: once committed, a secret lives in <b>git history</b> forever unless history is rewritten — and it should be rotated anyway.`,
@@ -3673,7 +3876,10 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     deepDive: `A secret pushed to a public repo is compromised the instant it lands — and git history keeps it even if you delete the file. Revoke/rotate the key immediately, audit its usage for abuse, then purge history and add pre-commit secret scanning + push protection to prevent recurrence.`,
     why: `"A key leaked — what now?" tests whether you treat it as already-compromised and act in the right order: revoke first, investigate, then prevent.`,
     keyPoints: ["Public = compromised now; history persists after a file delete.", "Revoke/rotate first, then audit for misuse.", "Prevent recurrence: secret scanning + push protection."],
-    references: [{ title: "GitHub — Removing sensitive data", url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" }],
+    references: [
+      { title: "GitHub — Removing sensitive data", url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
+    ],
     concept: `Pick the correct, correctly-ordered response to a leaked live key.`,
     task: `A live cloud API key is found committed in a public repo's history. Best response?`,
     options: [
@@ -3789,6 +3995,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "NIST SP 800-86 — Forensics into IR", url: "https://csrc.nist.gov/pubs/sp/800/86/final" },
       { title: "SANS — Digital forensics", url: "https://www.sans.org/cyber-security-courses/advanced-incident-response-threat-hunting/" },
+      { title: "NIST SP 800-61r2 — Incident Handling Guide", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" },
     ],
     story: `Evidence that can't be trusted is useless — especially if it ends up in court.`,
     concept: `<b>Chain of custody</b> documents who collected/handled evidence, when, and how, and proves it wasn't altered — typically by recording cryptographic <b>hashes</b> (e.g., SHA-256) of images at collection and verifying them later. Always work from a <b>copy</b>, never the original.`,
@@ -3828,6 +4035,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "RFC 3227 — Evidence collection & archiving", url: "https://datatracker.ietf.org/doc/html/rfc3227" },
       { title: "NIST SP 800-86 — Forensic techniques", url: "https://csrc.nist.gov/pubs/sp/800/86/final" },
+      { title: "NIST SP 800-61r2 — Incident Handling Guide", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" },
     ],
     story: `Collect the evidence that disappears fastest, first.`,
     concept: `<b>Order of volatility</b>: capture the most ephemeral data first — CPU registers/cache, then <b>RAM</b> (running processes, network connections, keys), then disk, then logs/archives. Pulling the plug or imaging disk first destroys volatile memory evidence forever.`,
@@ -3928,7 +4136,9 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     deepDive: `NIST IR order is Preparation → Detection & Analysis → <b>Containment</b> → Eradication → Recovery → Post-Incident. First move on a live compromise: contain (isolate/segment) to stop spread, while preserving volatile evidence (memory, live connections) for analysis. Wiping or powering off immediately destroys the evidence you need.`,
     why: `"You found an active compromise — go" checks whether you contain-before-eradicate and preserve volatile data rather than panic-wiping.`,
     keyPoints: ["Contain (isolate) before eradicate.", "Preserve volatile evidence: RAM, connections, before shutdown.", "Follow the NIST lifecycle, don't skip to reimage."],
-    references: [{ title: "NIST SP 800-61 — Incident Handling", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" }],
+    references: [
+      { title: "NIST SP 800-61 — Incident Handling", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" },
+    ],
     concept: `Choose the correct first action and what to preserve.`,
     task: `You confirm an actively compromised server beaconing to C2. What do you do FIRST, and what must you preserve?`,
     options: [
@@ -4008,6 +4218,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — Service control policies (SCPs)", url: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html" },
       { title: "AWS — Permissions boundaries", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `Even a correct policy needs a ceiling it can't exceed.`,
     concept: `<b>Permission boundaries</b> (per-principal) and <b>Service Control Policies</b> (org-wide) set the <b>maximum</b> permissions an identity or account can ever have — a guardrail. A granted policy is still capped by them, limiting blast radius even if someone attaches an over-broad policy.`,
@@ -4045,6 +4256,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — Rotating KMS keys", url: "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html" },
       { title: "NIST SP 800-57 — Key management", url: "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `KMS protects data, but keys themselves need lifecycle care.`,
     concept: `Enabling <b>automatic key rotation</b> in KMS periodically generates new cryptographic material while keeping the same key ID (old data still decrypts). It limits how much data is protected by any single key version — defense in depth for your encryption.`,
@@ -4081,6 +4293,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — KMS key policies", url: "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html" },
       { title: "AWS — Determining access to a KMS key", url: "https://docs.aws.amazon.com/kms/latest/developerguide/determining-access.html" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `KMS access is governed by two layers — misread them and you over-share.`,
     concept: `Using a KMS key requires permission in <b>both</b> the key's <b>key policy</b> and the caller's IAM — but a key policy with <code>Principal: "*"</code> (or broad account access) can make a key usable far too widely. Audit key policies, not just IAM.`,
@@ -4122,6 +4335,7 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     references: [
       { title: "AWS — IAM Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html" },
       { title: "AWS — Refine permissions using last-accessed data", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `Least privilege isn't one-and-done — permissions drift and accumulate.`,
     concept: `Tools like <b>IAM Access Analyzer</b> and last-accessed data reveal <b>unused permissions and roles</b> so you can prune them. Right-sizing continuously (remove what's never used) keeps real-world least privilege as the environment changes.`,
@@ -4144,7 +4358,9 @@ Remember: deny-by-default, first match wins, so a <b>block</b> above a broad <b>
     deepDive: `An app that only needs to read one bucket but holds a long-lived <b>admin</b> key is massively over-privileged. The fix: attach an instance role granting only <code>s3:GetObject</code> on that bucket (temporary, auto-rotating credentials), remove the long-lived admin key, and cap the account with an SCP / permission boundary.`,
     why: `Least privilege + temporary role credentials + guardrails (SCP/boundary) is the model IAM answer; rotating an over-broad key doesn't fix the over-privilege.`,
     keyPoints: ["Grant only the specific action on the specific resource.", "Prefer instance-role temporary creds over long-lived keys.", "Cap blast radius with SCP/permission boundaries."],
-    references: [{ title: "AWS — IAM best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" }],
+    references: [
+      { title: "AWS — IAM best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
+    ],
     concept: `Choose the best least-privilege remediation.`,
     task: `An app on a VM only needs to read one S3 bucket but currently uses a long-lived access key with AdministratorAccess. Best remediation?`,
     options: [
@@ -4188,6 +4404,7 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "Microsoft — STRIDE threat model", url: "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats" },
       { title: "OWASP — Threat Modeling Process", url: "https://owasp.org/www-community/Threat_Modeling_Process" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `🧩 A structured way to ask "what can go wrong?" early in design.`,
     concept: `<b>STRIDE</b> enumerates threat classes: <b>S</b>poofing (auth), <b>T</b>ampering (integrity), <b>R</b>epudiation (logging), <b>I</b>nformation disclosure (confidentiality), <b>D</b>enial of service (availability), <b>E</b>levation of privilege (authorization). Each maps to a control.`,
@@ -4262,6 +4479,7 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "CIS Benchmarks (hardening)", url: "https://www.cisecurity.org/cis-benchmarks" },
       { title: "OWASP — Attack Surface Analysis Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `Every exposed feature is a door an attacker can try.`,
     concept: `<b>Attack surface reduction</b>: disable unused services/ports, remove default accounts, minimize exposed endpoints and installed packages, and close unneeded network paths. Less exposed = fewer ways in.`,
@@ -4299,6 +4517,7 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "OWASP — Secure Design Principles", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Product_Design_Cheat_Sheet.html" },
       { title: "Saltzer & Schroeder — Fail-safe defaults", url: "https://www.cs.virginia.edu/~evans/cs551/saltzer/" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `What happens when something breaks decides whether you're safe or wide open.`,
     concept: `<b>Secure by default</b> means the out-of-the-box configuration is the safe one (deny by default, encryption on, least privilege). <b>Fail closed</b> means on error the system denies access rather than allowing it — e.g., if the authz service is down, reject requests.`,
@@ -4336,6 +4555,7 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "NSA/CISA — Defense in depth", url: "https://www.cisa.gov/news-events/news/defense-depth" },
       { title: "NIST SP 800-53 — Control families", url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `No single control is perfect — so don't rely on one.`,
     concept: `<b>Defense in depth</b> layers independent controls (network segmentation + WAF + authn/z + input validation + monitoring) so that if one fails, others still protect you. A single perimeter firewall is a single point of failure.`,
@@ -4373,6 +4593,7 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "NIST — Least privilege (AC-6)", url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" },
       { title: "CISA — Zero trust / least privilege", url: "https://www.cisa.gov/zero-trust-maturity-model" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `The design principle that shows up in every other topic you've learned.`,
     concept: `<b>Least privilege</b> — every user, service, and process gets only the access it needs, for only as long as it needs it. It limits blast radius everywhere: IAM, network ACLs, K8s RBAC, API scopes, secrets access. It's the throughline of secure design.`,
@@ -4395,7 +4616,10 @@ E levation of privilege-> Authorization (least privilege)</pre>
     deepDive: `STRIDE maps threats to controls: impersonating a user is <b>Spoofing</b>, countered by strong authentication (MFA/mTLS). Tampering with a cookie to gain privileges is <b>Tampering</b> + <b>Elevation of Privilege</b>, countered by integrity-protected (signed) sessions and server-side authorization — never trusting client-set roles.`,
     why: `Threat modeling interviews ask you to name the STRIDE category and the matching control; getting both attacks right shows systematic secure-design thinking.`,
     keyPoints: ["Impersonation = Spoofing → strong authentication (MFA).", "Cookie tamper to elevate = Tampering + Elevation → signed sessions + server-side authZ.", "Never trust client-supplied roles/claims without verification."],
-    references: [{ title: "Microsoft — STRIDE", url: "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats" }],
+    references: [
+      { title: "Microsoft — STRIDE", url: "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
+    ],
     concept: `Map each attack to STRIDE categories and the primary control.`,
     task: `In a login + session design, an attacker (a) impersonates a user, and (b) tampers with a cookie to elevate privileges. Which STRIDE categories and primary controls?`,
     options: [
@@ -4437,6 +4661,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "OWASP — CSRF Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" },
       { title: "MDN — SameSite cookies", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `🕷️ The web-exploitation world. First: tricking a logged-in user's browser into acting for the attacker.`,
     concept: `<b>CSRF</b> (Cross-Site Request Forgery) abuses a user's existing session: a malicious page makes the victim's browser submit a state-changing request. Defenses: <b>anti-CSRF tokens</b> and <b>SameSite cookies</b> (plus checking Origin/Referer).`,
@@ -4474,6 +4700,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "OWASP — IDOR", url: "https://owasp.org/www-community/attacks/Insecure_Direct_Object_Reference" },
       { title: "OWASP API1 — Broken Object Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `Change the id in the URL, get someone else's data.`,
     concept: `<b>IDOR</b> (Insecure Direct Object Reference) is a missing <b>authorization</b> check: the app trusts a user-supplied object id without verifying ownership. Fix: enforce per-object access control server-side (don't rely on unguessable ids alone).`,
@@ -4510,6 +4738,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "OWASP — Unvalidated Redirects & Forwards Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html" },
       { title: "CWE-601 — Open Redirect", url: "https://cwe.mitre.org/data/definitions/601.html" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `A trusted link that quietly bounces users to an attacker's site.`,
     concept: `An <b>open redirect</b> happens when a redirect target comes from user input without validation (<code>/login?next=https://evil.com</code>). Defense: allow only <b>relative, same-site</b> paths or an allowlist of destinations — never redirect to arbitrary absolute URLs.`,
@@ -4546,6 +4776,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "OWASP — Clickjacking Defense Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html" },
       { title: "MDN — frame-ancestors", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `Your page, invisibly framed over a trap, hijacks the user's clicks.`,
     concept: `<b>Clickjacking</b> frames your site in a transparent overlay so clicks hit hidden buttons. Defense: <code>X-Frame-Options: DENY/SAMEORIGIN</code> or, better, CSP <code>frame-ancestors</code> to control who may embed your pages.`,
@@ -4587,6 +4819,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "MDN — Content Security Policy", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP" },
       { title: "OWASP — Secure Headers Project", url: "https://owasp.org/www-project-secure-headers/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `A few response headers harden a web app for free.`,
     concept: `<b>CSP</b> (Content-Security-Policy) restricts which scripts/resources load, mitigating XSS. <b>HSTS</b> (Strict-Transport-Security) forces HTTPS. Together with secure cookies and frame-ancestors, they're baseline web hardening.`,
@@ -4629,6 +4863,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "OWASP — Session Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
       { title: "MDN — Set-Cookie", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
     ],
     story: `Session cookies carry the keys to the kingdom — flag them properly.`,
     concept: `Session cookies should be <b>HttpOnly</b> (no JS access → limits XSS theft), <b>Secure</b> (HTTPS only), and <b>SameSite</b> (Lax/Strict → limits CSRF). Missing these is a common, easy-to-exploit gap.`,
@@ -4646,7 +4882,11 @@ E levation of privilege-> Authorization (least privilege)</pre>
     deepDive: `Single-condition L7 rules cover a lot: disable <code>TRACE</code> (cross-site tracing), block queries carrying <code>&lt;script&gt;</code> (reflected XSS), and block access to <code>/.git</code> (leaked source/history).`,
     why: `Dangerous methods, reflected XSS and exposed <code>.git</code> directories are bread-and-butter web findings — writing crisp edge rules for them shows practical hardening.`,
     keyPoints: ["Disable TRACE (method eq TRACE).", "Block <script in the query (reflected XSS).", "Block /.git exposure of source and history."],
-    references: [{ title: "OWASP — Testing for HTTP methods", url: "https://owasp.org/www-project-web-security-testing-guide/" }],
+    references: [
+      { title: "OWASP — Testing for HTTP methods", url: "https://owasp.org/www-project-web-security-testing-guide/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy (free labs)", url: "https://portswigger.net/web-security" },
+    ],
     concept: `Block the dangerous method, the XSS signature, and the source-exposure path; default-allow the rest.`,
     task: `Write rules so every request below gets its expected verdict.`,
     starter: `# harden the edge; default-allow the legit traffic\n`,
@@ -4688,6 +4928,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "AICPA — SOC 2 / Trust Services", url: "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services" },
       { title: "AICPA — Trust Services Criteria", url: "https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `📋 The report customers ask SaaS vendors for.`,
     concept: `<b>SOC 2</b> is an attestation (by a CPA firm) that a service org's controls meet the AICPA <b>Trust Services Criteria</b> — Security (required), plus optionally Availability, Confidentiality, Processing Integrity, Privacy. <b>Type II</b> tests controls over a period, not just a point in time.`,
@@ -4725,6 +4967,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "ISO/IEC 27001", url: "https://www.iso.org/standard/27001" },
       { title: "ISO — Information security management", url: "https://www.iso.org/isoiec-27001-information-security.html" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `The international standard for running security as a system.`,
     concept: `<b>ISO/IEC 27001</b> certifies an <b>ISMS</b> (Information Security Management System) — a risk-based framework of policies, controls, and continual improvement (Annex A controls). It's about <i>managing</i> security systematically, not a one-time checklist.`,
@@ -4761,6 +5005,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "GDPR — Full text / info", url: "https://gdpr-info.eu/" },
       { title: "EU — Data protection rules", url: "https://commission.europa.eu/law/law-topic/data-protection_en" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `Europe's privacy law with global reach and real fines.`,
     concept: `<b>GDPR</b> protects EU residents' <b>personal data</b>: lawful basis for processing, <b>data-subject rights</b> (access, erasure/"right to be forgotten", portability), <b>data minimization</b>, and <b>72-hour breach notification</b> to regulators. Applies to anyone processing EU residents' data.`,
@@ -4798,6 +5044,7 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
       { title: "PCI — Document library (PCI DSS)", url: "https://www.pcisecuritystandards.org/document_library/" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
     ],
     story: `If you touch card numbers, this one's mandatory.`,
     concept: `<b>PCI DSS</b> governs handling of <b>cardholder data</b>. A key strategy is <b>scope reduction</b> — don't store card numbers, tokenize them, and segment the cardholder-data environment so fewer systems are "in scope" for the (demanding) requirements.`,
@@ -4834,6 +5081,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "NIST — Data classification / categorization (FIPS 199)", url: "https://csrc.nist.gov/pubs/fips/199/final" },
       { title: "GDPR — Storage limitation (Art. 5)", url: "https://gdpr-info.eu/art-5-gdpr/" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `You can't protect data consistently if you don't label it.`,
     concept: `<b>Data classification</b> (public / internal / confidential / restricted) drives the controls applied (encryption, access, logging). <b>Retention policies</b> define how long to keep each class and when to securely delete — keeping data past need adds risk and can breach GDPR/retention rules.`,
@@ -4871,6 +5120,8 @@ E levation of privilege-> Authorization (least privilege)</pre>
     references: [
       { title: "NIST — Separation of Duties (AC-5)", url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" },
       { title: "OWASP — Access Control", url: "https://owasp.org/www-community/Access_Control" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `No single person should be able to commit and conceal fraud.`,
     concept: `<b>Separation of duties</b> splits sensitive processes so one person can't both perform and approve a critical action (e.g., the developer who writes code shouldn't solely approve and deploy it to prod). It's a core governance control against fraud and error.`,
@@ -4892,7 +5143,11 @@ E levation of privilege-> Authorization (least privilege)</pre>
     deepDive: `GDPR protects EU data subjects regardless of where your company is based — you must honor the erasure right and notify the supervisory authority within <b>72 hours</b> of a breach. PCI DSS applies wherever you handle card data; the smartest move is to shrink scope by tokenizing the PAN and segmenting the cardholder-data environment. SOC 2 is an attestation, not a substitute for either.`,
     why: `Architects must map a situation to the right frameworks and concrete duties. Knowing GDPR's reach + 72h rule and PCI scope reduction is exactly that governance literacy.`,
     keyPoints: ["GDPR applies to EU data subjects regardless of HQ; 72h breach notice + erasure rights.", "PCI DSS: reduce scope — tokenize PAN, segment the CDE.", "SOC 2 is an independent attestation, not a replacement for GDPR/PCI."],
-    references: [{ title: "GDPR — Breach notification (Art. 33)", url: "https://gdpr-info.eu/art-33-gdpr/" }],
+    references: [
+      { title: "GDPR — Breach notification (Art. 33)", url: "https://gdpr-info.eu/art-33-gdpr/" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
+    ],
     concept: `Identify which obligations apply when EU PII and card data are both in play during a breach + erasure request.`,
     task: `You store EU customer PII and process card payments. A customer requests erasure the same week you detect a breach. Which obligations apply?`,
     options: [

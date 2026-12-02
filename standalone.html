@@ -1045,6 +1045,8 @@ count = "now a string"      # totally legal: rebinding</pre>
     references: [
       { title: "Python Tutorial — An informal introduction", url: "https://docs.python.org/3/tutorial/introduction.html" },
       { title: "PEP 8 — Naming conventions", url: "https://peps.python.org/pep-0008/#naming-conventions" },
+      { title: "Python docs — tutorial", url: "https://docs.python.org/3/tutorial/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `Create a variable with <code>=</code> (means "put right side into left side"). Show it with <code>print()</code>. Text in quotes is a <b>string</b>.
 <pre>hostname = "SERVER-01"
@@ -1090,6 +1092,8 @@ f"{os_name.upper()}"           # expressions work too -> "WINDOWS"</pre>
     references: [
       { title: "Python docs — Formatted string literals", url: "https://docs.python.org/3/reference/lexical_analysis.html#f-strings" },
       { title: "Format Specification Mini-Language", url: "https://docs.python.org/3/library/string.html#format-specification-mini-language" },
+      { title: "Python docs — tutorial", url: "https://docs.python.org/3/tutorial/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `An <b>f-string</b> drops variables into text — put <code>f</code> before the quote and wrap variables in <code>{ }</code>:
 <pre>os_name = "Windows"
@@ -1136,6 +1140,8 @@ not compliant          # flips it</pre>
     references: [
       { title: "Python docs — Truth value testing", url: "https://docs.python.org/3/library/stdtypes.html#truth-value-testing" },
       { title: "Python docs — Boolean operations", url: "https://docs.python.org/3/library/stdtypes.html#boolean-operations-and-or-not" },
+      { title: "Python docs — tutorial", url: "https://docs.python.org/3/tutorial/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `Comparisons produce booleans. <code>=</code> assigns, <code>==</code> compares:
 <pre>10 == 10   # True
@@ -1184,6 +1190,8 @@ round(x, n)        round to n decimals</pre>
     references: [
       { title: "Python Tutorial — Numbers", url: "https://docs.python.org/3/tutorial/introduction.html#numbers" },
       { title: "Floating-Point Arithmetic: Issues and Limitations", url: "https://docs.python.org/3/tutorial/floatingpoint.html" },
+      { title: "Python docs — tutorial", url: "https://docs.python.org/3/tutorial/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `Python does math with <code>+ - * /</code>. <code>round()</code> rounds:
 <pre>rate = 4 / 6        # 0.666...
@@ -1234,6 +1242,8 @@ s[0]  s[-1]  s[1:4]  slicing</pre>
     references: [
       { title: "Python docs — String methods", url: "https://docs.python.org/3/library/stdtypes.html#string-methods" },
       { title: "Python docs — Text sequence type str", url: "https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str" },
+      { title: "Python docs — tutorial", url: "https://docs.python.org/3/tutorial/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `Strings have built-in tools:
 <pre>s = "  pc-1 "
@@ -1263,7 +1273,11 @@ else:
     deepDive: `Compose small pieces into one clean output: build the tag, decide the status, format the summary. Keep each step obvious.`,
     why: `A tiny end-to-end build proves you can chain variables, conditionals and f-strings into a correct result without scaffolding.`,
     keyPoints: ["Lowercase and join to normalize a label.", "Use a conditional expression for status.", "Assemble the final string with an f-string."],
-    references: [{ title: "Python docs — f-strings", url: "https://docs.python.org/3/reference/lexical_analysis.html#f-strings" }],
+    references: [
+      { title: "Python docs — f-strings", url: "https://docs.python.org/3/reference/lexical_analysis.html#f-strings" },
+      { title: "Python docs — tutorial", url: "https://docs.python.org/3/tutorial/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
+    ],
     concept: `From <code>os_name</code>, <code>version</code>, <code>compliant</code>, build a lowercase tag, an ok/review status, and a summary line.`,
     task: `Build <code>tag</code> = <code>f"{os_name}-{version}"</code> lowercased, <code>status</code> = <code>"ok"</code> if <code>compliant</code> else <code>"review"</code>, and <code>summary</code> = <code>f"{name}: {tag} [{status}]"</code>.`,
     starter: `name = "LAPTOP-01"\nos_name = "Windows"\nversion = "11"\ncompliant = False\n\n# tag, status, summary = ?\n`,
@@ -1311,6 +1325,7 @@ devices[1:3]               # slice (items 1,2)</pre>`,
     references: [
       { title: "Python Tutorial — Data structures (lists)", url: "https://docs.python.org/3/tutorial/datastructures.html" },
       { title: "Python docs — Sequence types", url: "https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `<pre>devices = ["PC-1", "PC-2"]
 devices.append("PC-3")  # add
@@ -1360,6 +1375,8 @@ device.keys() / .values() / .items()  # iterate</pre>
     references: [
       { title: "Python Tutorial — Dictionaries", url: "https://docs.python.org/3/tutorial/datastructures.html#dictionaries" },
       { title: "Python docs — Mapping type dict", url: "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict" },
+      { title: "Python docs — data structures", url: "https://docs.python.org/3/tutorial/datastructures.html" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `<pre>device = {"name": "PC-1", "os": "Windows", "compliant": True}
 device["os"]            # "Windows"
@@ -1409,6 +1426,8 @@ device_tags["PC-3"] = []                   # add a new device
     references: [
       { title: "Python Tutorial — Nesting data structures", url: "https://docs.python.org/3/tutorial/datastructures.html#dictionaries" },
       { title: "Python docs — dict.setdefault", url: "https://docs.python.org/3/library/stdtypes.html#dict.setdefault" },
+      { title: "Python docs — data structures", url: "https://docs.python.org/3/tutorial/datastructures.html" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `<pre>device_tags = {"PC-1": ["windows", "corporate"]}
 device_tags["PC-1"].append("compliant")</pre>`,
@@ -1456,6 +1475,8 @@ x in myset               # fast membership</pre>
     references: [
       { title: "Python Tutorial — Sets", url: "https://docs.python.org/3/tutorial/datastructures.html#sets" },
       { title: "Python docs — set type", url: "https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" },
+      { title: "Python docs — data structures", url: "https://docs.python.org/3/tutorial/datastructures.html" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `<pre>set(["a", "a", "b"])   # {"a", "b"}
 sorted(set(...))        # back to a sorted list</pre>`,
@@ -1500,6 +1521,8 @@ len([d for d in devices if not d["compliant"]])  # count via list</pre>
     references: [
       { title: "Python docs — sum()", url: "https://docs.python.org/3/library/functions.html#sum" },
       { title: "Python docs — Generator expressions", url: "https://docs.python.org/3/reference/expressions.html#generator-expressions" },
+      { title: "Python docs — data structures", url: "https://docs.python.org/3/tutorial/datastructures.html" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
     ],
     concept: `<code>sum()</code> over booleans counts the True ones (True==1):
 <pre>sum(1 for d in devices if d["compliant"])</pre>
@@ -1524,7 +1547,10 @@ else:
     deepDive: `Three classic collection moves: a dict tally (counts), a set for unique values, and a filtered+sorted list.`,
     why: `Summarising records into counts, unique sets and filtered lists is the bread and butter of inventory and audit scripts.`,
     keyPoints: ["Tally with a dict and .get(key, 0) + 1.", "Dedupe with a set, then sort.", "Filter + sort for the problem list."],
-    references: [{ title: "Python docs — Data structures", url: "https://docs.python.org/3/tutorial/datastructures.html" }],
+    references: [
+      { title: "Python docs — Data structures", url: "https://docs.python.org/3/tutorial/datastructures.html" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
+    ],
     concept: `From <code>devices</code> (list of dicts) build an OS tally, a sorted owner set, and the sorted non-compliant names.`,
     task: `Build <code>by_os</code> = dict of OS → device count, <code>owners</code> = sorted unique owners, and <code>noncompliant</code> = sorted names where <code>compliant</code> is False.`,
     starter: `devices = [\n    {"name": "PC-1", "os": "Windows", "owner": "alice", "compliant": True},\n    {"name": "PC-2", "os": "Windows", "owner": "bob", "compliant": False},\n    {"name": "MAC-1", "os": "macOS", "owner": "alice", "compliant": True},\n    {"name": "SRV-1", "os": "Windows", "owner": "carol", "compliant": False},\n]\n\n# by_os, owners, noncompliant = ?\n`,
@@ -1570,6 +1596,7 @@ else:
     references: [
       { title: "Python Tutorial — if statements & control flow", url: "https://docs.python.org/3/tutorial/controlflow.html#if-statements" },
       { title: "Python docs — Conditional expressions (ternary)", url: "https://docs.python.org/3/reference/expressions.html#conditional-expressions" },
+      { title: "Python docs — control flow", url: "https://docs.python.org/3/tutorial/controlflow.html" },
     ],
     concept: `<pre>if os_name == "Windows":
     platform = "microsoft"
@@ -1625,6 +1652,7 @@ for a, b in zip(list1, list2):     # parallel lists
     references: [
       { title: "Python Tutorial — for statements", url: "https://docs.python.org/3/tutorial/controlflow.html#for-statements" },
       { title: "Python docs — enumerate()", url: "https://docs.python.org/3/library/functions.html#enumerate" },
+      { title: "Python docs — control flow", url: "https://docs.python.org/3/tutorial/controlflow.html" },
     ],
     concept: `<pre>windows = []
 for d in devices:
@@ -1671,6 +1699,7 @@ else:
     references: [
       { title: "Python Tutorial — List comprehensions", url: "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions" },
       { title: "Python docs — Displays for lists, sets and dicts", url: "https://docs.python.org/3/reference/expressions.html#displays-for-lists-sets-and-dictionaries" },
+      { title: "Python docs — control flow", url: "https://docs.python.org/3/tutorial/controlflow.html" },
     ],
     concept: `<pre>names = [d["name"] for d in devices if not d["compliant"]]</pre>
 Read: give me d["name"], for each d in devices, where not compliant.`,
@@ -1719,6 +1748,7 @@ finally:
     references: [
       { title: "Python Tutorial — Errors and Exceptions", url: "https://docs.python.org/3/tutorial/errors.html" },
       { title: "Python docs — Built-in exceptions", url: "https://docs.python.org/3/library/exceptions.html" },
+      { title: "Python docs — control flow", url: "https://docs.python.org/3/tutorial/controlflow.html" },
     ],
     concept: `<pre>try:
     value = int(raw)
@@ -1771,6 +1801,7 @@ while True:                # loop + explicit exit
     references: [
       { title: "Python Tutorial — while / break / continue", url: "https://docs.python.org/3/tutorial/controlflow.html#break-and-continue-statements-and-else-clauses-on-loops" },
       { title: "Python docs — Compound statements (while)", url: "https://docs.python.org/3/reference/compound_stmts.html#the-while-statement" },
+      { title: "Python docs — control flow", url: "https://docs.python.org/3/tutorial/controlflow.html" },
     ],
     concept: `<pre>while queue:          # runs while the list is non-empty
     item = queue.pop()  # remove the last item
@@ -1795,7 +1826,10 @@ else:
     deepDive: `Real data has holes. Read optional fields with <code>.get(key, default)</code> so a missing <code>last_seen</code> is handled, not an exception. Classify with if/elif so each device lands in exactly one bucket.`,
     why: `Triaging messy records with safe lookups and clear precedence is exactly what audit and remediation scripts do.`,
     keyPoints: ["Use .get(key, default) for optional fields.", "if/elif gives each item exactly one bucket.", "Parse dates with datetime.strptime(...).date()."],
-    references: [{ title: "Python docs — dict.get", url: "https://docs.python.org/3/library/stdtypes.html#dict.get" }],
+    references: [
+      { title: "Python docs — dict.get", url: "https://docs.python.org/3/library/stdtypes.html#dict.get" },
+      { title: "Python docs — control flow", url: "https://docs.python.org/3/tutorial/controlflow.html" },
+    ],
     concept: `Classify each device: stale if last_seen older than <code>threshold</code> days; else non-compliant if not compliant; else ok. Missing fields must not crash.`,
     task: `Build <code>buckets</code> = <code>{"stale": [...], "noncompliant": [...], "ok": [...]}</code> with sorted names. A device with no <code>last_seen</code> is not stale; a device with no <code>compliant</code> field counts as compliant.`,
     starter: `from datetime import date, datetime\ntoday = date(2026, 11, 13)\nthreshold = 30\ndevices = [\n    {"name": "A", "last_seen": "2026-11-10", "compliant": True},\n    {"name": "B", "last_seen": "2026-01-01", "compliant": True},\n    {"name": "C", "compliant": False},\n    {"name": "D", "last_seen": "2026-11-12", "compliant": True},\n]\n\n# buckets = ?\n`,
@@ -1840,6 +1874,7 @@ make_tag("Windows")   # call it -> "windows"</pre>
     references: [
       { title: "Python Tutorial — Defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" },
       { title: "PEP 257 — Docstring conventions", url: "https://peps.python.org/pep-0257/" },
+      { title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" },
     ],
     concept: `<pre>def make_tag(os_name):
     return os_name.lower()
@@ -1885,6 +1920,8 @@ else:
     references: [
       { title: "Python Tutorial — More on defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions" },
       { title: "Python docs — return statement", url: "https://docs.python.org/3/reference/simple_stmts.html#the-return-statement" },
+      { title: "Python docs — defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" },
+      { title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" },
     ],
     concept: `<pre>def get_tags(device):
     tags = [device["os"].lower()]
@@ -1934,6 +1971,8 @@ device["owner"]                   # KeyError if missing!</pre>
     references: [
       { title: "Python docs — dict.get", url: "https://docs.python.org/3/library/stdtypes.html#dict.get" },
       { title: "Python docs — dict.setdefault", url: "https://docs.python.org/3/library/stdtypes.html#dict.setdefault" },
+      { title: "Python docs — defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" },
+      { title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" },
     ],
     concept: `<pre>device.get("owner")               # None if missing
 device.get("owner", "unassigned") # fallback</pre>`,
@@ -1981,6 +2020,8 @@ tag_device(d, prefix="scan")  # keyword (clearest)</pre>
     references: [
       { title: "Python Tutorial — Default argument values", url: "https://docs.python.org/3/tutorial/controlflow.html#default-argument-values" },
       { title: "Python Tutorial — Keyword arguments", url: "https://docs.python.org/3/tutorial/controlflow.html#keyword-arguments" },
+      { title: "Python docs — defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" },
+      { title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" },
     ],
     concept: `<pre>def label(device, prefix="auto"):
     return f"{prefix}:{device['os'].lower()}"
@@ -2038,6 +2079,7 @@ date.today() - timedelta(days=30)               # "30 days ago"</pre>
     references: [
       { title: "Python docs — datetime module", url: "https://docs.python.org/3/library/datetime.html" },
       { title: "strftime/strptime format codes", url: "https://docs.python.org/3/library/datetime.html#strftime-and-strptime-format-codes" },
+      { title: "Python docs — defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" },
     ],
     concept: `<pre>from datetime import date
 last = date(2026, 9, 15)
@@ -2065,7 +2107,10 @@ else:
     deepDive: `Factor the calculation into a small, testable function (<code>days_since</code>) and build the higher-level tool (<code>flag_stale</code>) on top. Small functions compose into real tools.`,
     why: `Interviewers want functions, not one long script. A clean helper plus a function that uses it shows you decompose problems.`,
     keyPoints: ["(today - d).days gives whole days between dates.", "Build flag_stale on top of days_since.", "Return sorted results for stable output."],
-    references: [{ title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" }],
+    references: [
+      { title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" },
+      { title: "Python docs — defining functions", url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions" },
+    ],
     concept: `Write <code>days_since(d, today)</code> and <code>flag_stale(devices, today, threshold)</code>, then call it.`,
     task: `Define <code>days_since(d, today)</code> returning whole days between two dates, and <code>flag_stale(devices, today, threshold)</code> returning the sorted names whose <code>last_seen</code> is more than <code>threshold</code> days before <code>today</code>. Set <code>stale</code> = the result for the given data.`,
     starter: `from datetime import date\ntoday = date(2026, 11, 13)\nthreshold = 60\ndevices = [\n    {"name": "A", "last_seen": date(2026, 11, 10)},\n    {"name": "B", "last_seen": date(2026, 8, 1)},\n    {"name": "C", "last_seen": date(2026, 10, 1)},\n]\n\n# define days_since, flag_stale; set stale = flag_stale(devices, today, threshold)\n`,
@@ -2104,7 +2149,11 @@ d.add_tag("compliant")</pre>
       "__init__ sets per-instance state; self is the instance.",
       "Methods are functions that take self and act on the object.",
     ],
-    references: [{ title: "Python docs — Classes", url: "https://docs.python.org/3/tutorial/classes.html" }],
+    references: [
+      { title: "Python docs — Classes", url: "https://docs.python.org/3/tutorial/classes.html" },
+      { title: "Real Python — OOP in Python", url: "https://realpython.com/python3-object-oriented-programming/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
+    ],
     concept: `<pre>class Device:
     def __init__(self, name, os):
         self.name = name; self.os = os; self.tags = []
@@ -2142,7 +2191,12 @@ else:
       "__repr__ = the object's debug/log string.",
       "Compute derived values; don't store what you can derive.",
     ],
-    references: [{ title: "Python docs — property", url: "https://docs.python.org/3/library/functions.html#property" }],
+    references: [
+      { title: "Python docs — property", url: "https://docs.python.org/3/library/functions.html#property" },
+      { title: "Python docs — classes", url: "https://docs.python.org/3/tutorial/classes.html" },
+      { title: "Real Python — OOP in Python", url: "https://realpython.com/python3-object-oriented-programming/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
+    ],
     concept: `<pre>@property
 def status(self):
     return "ok" if self.compliant else "review"
@@ -2184,7 +2238,12 @@ class Device(Resource):
       "isinstance(obj, Base) is True for subclasses.",
       "Prefer composition over deep inheritance; keep it shallow.",
     ],
-    references: [{ title: "Python docs — Inheritance", url: "https://docs.python.org/3/tutorial/classes.html#inheritance" }],
+    references: [
+      { title: "Python docs — Inheritance", url: "https://docs.python.org/3/tutorial/classes.html#inheritance" },
+      { title: "Python docs — classes", url: "https://docs.python.org/3/tutorial/classes.html" },
+      { title: "Real Python — OOP in Python", url: "https://realpython.com/python3-object-oriented-programming/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
+    ],
     concept: `<pre>class Device(Resource):
     def __init__(self, id, compliant, days):
         super().__init__(id); self.compliant = compliant; self.days = days
@@ -2225,7 +2284,12 @@ Finding("high","h1") == Finding("high","h1")   # True — free __eq__</pre>`,
       "dataclass = known-shape record with free init/repr/eq.",
       "Pick the lightest tool that still gives the guarantees you need.",
     ],
-    references: [{ title: "Python docs — dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" }],
+    references: [
+      { title: "Python docs — dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" },
+      { title: "Python docs — classes", url: "https://docs.python.org/3/tutorial/classes.html" },
+      { title: "Real Python — OOP in Python", url: "https://realpython.com/python3-object-oriented-programming/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
+    ],
     concept: `<pre>@dataclass
 class Finding:
     severity: str
@@ -2254,7 +2318,11 @@ else:
       "Methods mutate state (tag) and derive views (report).",
       "Return useful values so callers can act/verify.",
     ],
-    references: [{ title: "Python docs — Classes", url: "https://docs.python.org/3/tutorial/classes.html" }],
+    references: [
+      { title: "Python docs — Classes", url: "https://docs.python.org/3/tutorial/classes.html" },
+      { title: "Real Python — OOP in Python", url: "https://realpython.com/python3-object-oriented-programming/" },
+      { title: "📺 Corey Schafer — Python tutorials (video)", url: "https://www.youtube.com/@coreyms" },
+    ],
     concept: `Build a <code>TagManager</code> holding device dicts, with <code>add</code>, <code>tag_noncompliant</code>, and <code>report</code> methods.`,
     task: `Write a class <code>TagManager</code>: <code>__init__</code> starts an empty <code>devices</code> list; <code>add(device)</code> appends a device dict; <code>tag_noncompliant()</code> appends <code>"quarantine"</code> to the <code>tags</code> list of every device whose <code>compliant</code> is False (create the list if missing) and returns how many it tagged; <code>report()</code> returns a dict of <code>os</code> → count. Then build the manager with the three given devices and set <code>quarantined</code> = <code>tag_noncompliant()</code> result and <code>rep</code> = <code>report()</code>.`,
     starter: `# class TagManager with __init__, add, tag_noncompliant, report\n# tm = TagManager(); add these three, then set quarantined and rep:\n#   {"name":"A","os":"Windows","compliant":True}\n#   {"name":"B","os":"Windows","compliant":False}\n#   {"name":"C","os":"macOS","compliant":False}\n`,
@@ -2289,6 +2357,7 @@ net.num_addresses                            # 256</pre>
     ],
     references: [
       { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
     ],
     concept: `<pre>import ipaddress
 ipaddress.ip_address("10.0.9.3") in ipaddress.ip_network("10.0.9.0/24")  # True</pre>`,
@@ -2320,6 +2389,8 @@ for row in csv.DictReader(io.StringIO(text)):
     ],
     references: [
       { title: "Python docs — csv", url: "https://docs.python.org/3/library/csv.html" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
     ],
     concept: `<pre>import csv, io
 rows = list(csv.DictReader(io.StringIO(SAMPLE_CSV)))
@@ -2352,6 +2423,8 @@ data = json.loads(SAMPLE_JSON)       # {"detections": [ {...}, ... ]}
     ],
     references: [
       { title: "Python docs — json", url: "https://docs.python.org/3/library/json.html" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
     ],
     concept: `<pre>import json
 data = json.loads(SAMPLE_JSON)
@@ -2387,6 +2460,8 @@ hmac.compare_digest(a, b)     # constant-time compare</pre>
     references: [
       { title: "Python docs — hashlib", url: "https://docs.python.org/3/library/hashlib.html" },
       { title: "Python docs — hmac", url: "https://docs.python.org/3/library/hmac.html" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
     ],
     concept: `<pre>import hashlib, hmac
 hashlib.sha256("x".encode()).hexdigest()
@@ -2425,6 +2500,8 @@ data = resp.json()           # parsed body</pre>
     ],
     references: [
       { title: "requests — Quickstart", url: "https://requests.readthedocs.io/en/latest/user/quickstart/" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
     ],
     concept: `<pre>resp = requests.get(url, timeout=10)
 resp.raise_for_status()
@@ -2462,6 +2539,8 @@ while url:
     ],
     references: [
       { title: "requests — Quickstart", url: "https://requests.readthedocs.io/en/latest/user/quickstart/" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
     ],
     concept: `<pre>while url:
     body = requests.get(url, timeout=10).json()
@@ -2498,6 +2577,8 @@ else:
     ],
     references: [
       { title: "MDN — HTTP 429", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
     ],
     concept: `<pre>for attempt in range(5):
     resp = requests.get(url, timeout=10)
@@ -2530,6 +2611,7 @@ else:
     ],
     references: [
       { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
     ],
     concept: `The buggy check uses <code>ip.startswith(prefix)</code>. Replace its body with a real <code>ipaddress</code> membership test so both assertions below come out right.`,
     task: `Fix <code>in_subnet</code> so that <code>check_a</code> is <code>True</code> and <code>check_b</code> is <code>False</code>. Leave the two check lines exactly as they are.`,
@@ -2557,6 +2639,8 @@ else:
     ],
     references: [
       { title: "Python docs — datetime.strptime", url: "https://docs.python.org/3/library/datetime.html#strftime-and-strptime-behavior" },
+      { title: "Real Python — the requests library", url: "https://realpython.com/python-requests/" },
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
     ],
     concept: `You have <code>SAMPLE_CSV</code> (name, ip, last_seen, compliant) and <code>today</code>. Decide risk, then serialise with <code>json.dumps</code>.`,
     task: `Parse <code>SAMPLE_CSV</code>. A host is <b>at risk</b> if its IP is inside <code>10.0.9.0/24</code> <b>and</b> (it is non-compliant <b>or</b> its <code>last_seen</code> is more than 60 days before <code>today</code>). Build <code>at_risk</code> = the sorted list of at-risk host names, and <code>report_json</code> = a JSON string <code>{"at_risk": [...], "count": N}</code>.`,
@@ -2598,7 +2682,11 @@ ns.host, ns.limit, ns.verbose</pre>
       "parse_args() reads sys.argv; parse_args([...]) is how you unit-test it.",
       "--flag-name is read as ns.flag_name.",
     ],
-    references: [{ title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" }],
+    references: [
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `<pre>p = argparse.ArgumentParser()
 p.add_argument("--limit", type=int, default=10)
 ns = p.parse_args(["--limit", "5"])   # ns.limit == 5</pre>`,
@@ -2631,7 +2719,12 @@ log.info("scan started"); log.warning("host unreachable")</pre>
       "Levels let you keep signal and drop noise without code changes.",
       "Never log secrets, tokens, or full PII.",
     ],
-    references: [{ title: "Python docs — logging", url: "https://docs.python.org/3/library/logging.html" }],
+    references: [
+      { title: "Python docs — logging", url: "https://docs.python.org/3/library/logging.html" },
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `<pre>log = logging.getLogger("audit")
 log.addHandler(logging.StreamHandler(buf))
 log.setLevel(logging.INFO)
@@ -2668,7 +2761,12 @@ def audit_run(events):
       "Write your own with @contextmanager: setup, yield, teardown in finally.",
       "Prevents leaked files/sockets/connections.",
     ],
-    references: [{ title: "Python docs — contextlib", url: "https://docs.python.org/3/library/contextlib.html" }],
+    references: [
+      { title: "Python docs — contextlib", url: "https://docs.python.org/3/library/contextlib.html" },
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `<pre>@contextmanager
 def audit_run(events):
     events.append("start")
@@ -2709,6 +2807,9 @@ itertools.islice(stream, 100)                  # take N from a huge/endless sour
     references: [
       { title: "Python docs — itertools", url: "https://docs.python.org/3/library/itertools.html" },
       { title: "Python docs — functools", url: "https://docs.python.org/3/library/functools.html" },
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
     ],
     concept: `<pre>logins.sort(key=lambda t: t[0])
 for user, grp in itertools.groupby(logins, key=lambda t: t[0]):
@@ -2754,7 +2855,12 @@ KeyError: 'hostname'          &lt;- type: KeyError, at scan.py line 31</pre>
       "The last 'File ... line N' frame in your code is usually the fault.",
       "Locally: venv → pip install → python script.py → read the traceback it prints.",
     ],
-    references: [{ title: "Python docs — venv", url: "https://docs.python.org/3/library/venv.html" }],
+    references: [
+      { title: "Python docs — venv", url: "https://docs.python.org/3/library/venv.html" },
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `The last line is <code>ErrorType: message</code>; each <code>File "...", line N, in func</code> is a stack frame. The deepest frame in your own code is where to look first.`,
     task: `A crashing run's traceback is given as the string <code>tb</code>. Set <code>error_type</code> to the exception type on its last line, and <code>culprit_line</code> to the line number from the <b>last</b> <code>File</code> frame.`,
     starter: `tb = """Traceback (most recent call last):\n  File "scan.py", line 42, in <module>\n    main()\n  File "scan.py", line 31, in main\n    host = record["hostname"]\nKeyError: 'hostname'"""\n\n# error_type = ? ; culprit_line = ?\n`,
@@ -2786,7 +2892,12 @@ results = await asyncio.gather(*[probe(h) for h in hosts])</pre>
       "asyncio.gather(*coros) runs them concurrently, results in order.",
       "Overlapping I/O waits is the whole win for scanners and API clients.",
     ],
-    references: [{ title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio-task.html" }],
+    references: [
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio-task.html" },
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `<pre>results = await asyncio.gather(*[probe(h) for h in hosts])</pre>`,
     task: `A coroutine <code>probe(host)</code> is provided (it awaits ~0.1s then returns <code>"{host}:open"</code>). Write <code>async def scan_all(hosts)</code> that probes <b>all</b> hosts concurrently and returns a dict <code>{host: result}</code>.`,
     starter: `import asyncio\n\nasync def probe(host):\n    await asyncio.sleep(0.1)   # simulates a network round-trip\n    return f"{host}:open"\n\n# async def scan_all(hosts): ...  run every probe concurrently, return {host: result}\n`,
@@ -2825,7 +2936,12 @@ results = await asyncio.gather(*[guarded(h) for h in hosts])</pre>
       "asyncio.Semaphore(limit) + 'async with sem' caps simultaneous work.",
       "Still concurrent (waves), just capped — faster than sequential, safe for the target.",
     ],
-    references: [{ title: "Python docs — asyncio.Semaphore", url: "https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore" }],
+    references: [
+      { title: "Python docs — asyncio.Semaphore", url: "https://docs.python.org/3/library/asyncio-sync.html#asyncio.Semaphore" },
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `<pre>sem = asyncio.Semaphore(limit)
 async def guarded(h):
     async with sem:
@@ -2886,7 +3002,12 @@ with socket.create_connection((host, 80), timeout=1) as s:
       "subprocess with a LIST + shell=False keeps shell metacharacters inert.",
       "Sockets are the primitive behind scanners/servers — build them in the Codespaces labs.",
     ],
-    references: [{ title: "Python docs — concurrent.futures", url: "https://docs.python.org/3/library/concurrent.futures.html" }],
+    references: [
+      { title: "Python docs — concurrent.futures", url: "https://docs.python.org/3/library/concurrent.futures.html" },
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `Pick the right tool: threads for I/O, processes for CPU, arg-list subprocess for safety.`,
     task: `Set <code>io_bound_tool</code> to <code>"threading"</code> or <code>"multiprocessing"</code> (which suits I/O-bound concurrency?), <code>cpu_bound_tool</code> to the one that gives true CPU parallelism, and <code>safe_subprocess</code> to True if passing a <b>list</b> (not a shell string) prevents injection.`,
     starter: `# io_bound_tool = ?\n# cpu_bound_tool = ?\n# safe_subprocess = ?\n`,
@@ -2911,7 +3032,11 @@ else:
       "Reuse the right stdlib for each step.",
       "Emit a clear summary, and log the findings.",
     ],
-    references: [{ title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" }],
+    references: [
+      { title: "Python docs — argparse", url: "https://docs.python.org/3/library/argparse.html" },
+      { title: "Python docs — logging HOWTO", url: "https://docs.python.org/3/howto/logging.html" },
+      { title: "Python docs — asyncio", url: "https://docs.python.org/3/library/asyncio.html" },
+    ],
     concept: `You have <code>argv</code>, <code>SAMPLE_CSV</code>, and <code>today</code>. Build a tool that flags risky hosts and reports how many.`,
     task: `Parse <code>argv</code> for <code>--cidr</code> (default <code>"10.0.9.0/24"</code>) and <code>--max-age</code> (int, default 60). From <code>SAMPLE_CSV</code>, a host is flagged if its IP is in <code>--cidr</code> AND (non-compliant OR <code>last_seen</code> is more than <code>--max-age</code> days before <code>today</code>). Set <code>flagged</code> = sorted flagged names and <code>summary</code> = <code>f"FLAGGED {n} host(s)"</code>.`,
     starter: `import argparse, csv, io, ipaddress\nfrom datetime import date, datetime\ntoday = date(2026, 11, 13)\nargv = ["--cidr", "10.0.9.0/24", "--max-age", "60"]\n\n# Build flagged and summary from scratch.\n`,
@@ -2944,7 +3069,12 @@ secrets.compare_digest(a, b) # constant-time equality</pre>
       "compare_digest for constant-time equality — never == on secrets.",
       "Passwords: slow salted KDF (bcrypt/argon2/pbkdf2), never plain or SHA-only.",
     ],
-    references: [{ title: "Python docs — secrets", url: "https://docs.python.org/3/library/secrets.html" }],
+    references: [
+      { title: "Python docs — secrets", url: "https://docs.python.org/3/library/secrets.html" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>token = secrets.token_hex(16)
 ok = secrets.compare_digest(given, expected)</pre>`,
     task: `Set <code>token</code> to a fresh 16-byte hex token from <code>secrets</code> (32 hex chars), and <code>is_valid</code> to a <b>constant-time</b> comparison of <code>given</code> against <code>expected</code>.`,
@@ -2975,7 +3105,12 @@ data = json.loads(raw)        # safe: only data comes back
       "Use json for untrusted data; yaml.safe_load if you must use YAML.",
       "Deserialization should return data, never run code.",
     ],
-    references: [{ title: "Python docs — pickle (security warning)", url: "https://docs.python.org/3/library/pickle.html" }],
+    references: [
+      { title: "Python docs — pickle (security warning)", url: "https://docs.python.org/3/library/pickle.html" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>data = json.loads(raw)   # safe, data-only
 # pickle.loads(raw)       # unsafe on untrusted input</pre>`,
     task: `<code>raw</code> is a JSON string from an untrusted client. Deserialize it <b>safely</b> into a dict called <code>data</code> (the right tool here is json, not pickle).`,
@@ -3004,7 +3139,12 @@ ast.literal_eval("__import__('os').system('rm -rf /')")  # -> raises, never runs
       "ast.literal_eval parses only literals and raises on code.",
       "If you don't need even literals, prefer json.",
     ],
-    references: [{ title: "Python docs — ast.literal_eval", url: "https://docs.python.org/3/library/ast.html#ast.literal_eval" }],
+    references: [
+      { title: "Python docs — ast.literal_eval", url: "https://docs.python.org/3/library/ast.html#ast.literal_eval" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>parsed = ast.literal_eval("[1, 2, 3]")   # safe
 # eval("[1,2,3]")  works too, but also runs any code -> never on untrusted input</pre>`,
     task: `Parse <code>raw</code> (a literal) into <code>parsed</code> with <code>ast.literal_eval</code>. Then confirm the dangerous string <code>evil</code> is <b>rejected</b>: set <code>evil_blocked</code> True if parsing it raises.`,
@@ -3034,7 +3174,12 @@ cur.execute("... WHERE name = %s", (name,))                  # psycopg
       "Never f-string/format user input into a query.",
       "ORMs/query builders parameterize under the hood.",
     ],
-    references: [{ title: "Python docs — sqlite3 placeholders", url: "https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" }],
+    references: [
+      { title: "Python docs — sqlite3 placeholders", url: "https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `Return the query and its parameters separately: <code>("SELECT ... WHERE name = ?", (name,))</code> — the value never touches the SQL string.`,
     task: `Write <code>build_query(name)</code> returning a <code>(sql, params)</code> tuple that looks up a user by name using a <code>?</code> placeholder — the raw name must NOT appear in <code>sql</code>. Call it with the malicious <code>evil</code> value and capture <code>sql, params</code>.`,
     starter: `evil = "x'; DROP TABLE users;--"\n\n# def build_query(name): return (sql_with_placeholder, params_tuple)\n# sql, params = build_query(evil)\n`,
@@ -3063,7 +3208,12 @@ subprocess.run(["nmap", "-sV", target])     # safe: target is one argument
       "shell=True + interpolated input = command injection.",
       "Validate/allowlist inputs on top for defense in depth.",
     ],
-    references: [{ title: "Python docs — subprocess security", url: "https://docs.python.org/3/library/subprocess.html#security-considerations" }],
+    references: [
+      { title: "Python docs — subprocess security", url: "https://docs.python.org/3/library/subprocess.html#security-considerations" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `Build the command as a list: <code>["nmap", "-sV", target]</code> — never one shell string.`,
     task: `Write <code>scan_cmd(target)</code> that returns the argument <b>list</b> to run <code>nmap -sV &lt;target&gt;</code>. Call it with the malicious <code>evil</code> value; the result must be a 3-element list with <code>evil</code> as a single argument.`,
     starter: `evil = "example.com; rm -rf /"\n\n# def scan_cmd(target): return [...]  (a list, never a shell string)\n# args = scan_cmd(evil)\n`,
@@ -3095,7 +3245,12 @@ return None              # traversal attempt</pre>
       "Reject results that resolve outside the base (../ escapes).",
       "Don't trust the filename — contain it.",
     ],
-    references: [{ title: "OWASP — Path Traversal", url: "https://owasp.org/www-community/attacks/Path_Traversal" }],
+    references: [
+      { title: "OWASP — Path Traversal", url: "https://owasp.org/www-community/attacks/Path_Traversal" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>full = os.path.normpath(os.path.join(base, name))
 inside = full == base or full.startswith(base + os.sep)</pre>`,
     task: `Write <code>safe_join(base, name)</code> that returns the normalised path if it stays inside <code>base</code>, else <code>None</code>. Set <code>ok</code> = <code>safe_join("/srv/data", "report.txt")</code> and <code>escape</code> = <code>safe_join("/srv/data", "../../etc/passwd")</code>.`,
@@ -3128,7 +3283,12 @@ PBKDF2HMAC(...).verify(password_bytes, digest)  # raises on mismatch</pre>
       "PBKDF2HMAC.derive() to hash; .verify() to check (raises on mismatch).",
       "Prefer argon2/bcrypt in prod; never a bare fast hash.",
     ],
-    references: [{ title: "cryptography — PBKDF2HMAC", url: "https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/#pbkdf2" }],
+    references: [
+      { title: "cryptography — PBKDF2HMAC", url: "https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/#pbkdf2" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=100000)
 digest = kdf.derive(password)</pre>`,
     task: `Derive <code>digest</code> (hex) from <code>password</code> with PBKDF2HMAC-SHA256 (length 32, 100000 iterations, the given <code>salt</code>). Then set <code>matches</code> True if verifying the same password succeeds, and <code>rejects</code> True if a wrong password is refused.`,
@@ -3158,7 +3318,12 @@ con.execute("SELECT name FROM users WHERE name = ?", (evil,))   # DROP never run
       "An injection payload becomes a harmless literal — the table is untouched.",
       "This is exactly what ORMs do under the hood.",
     ],
-    references: [{ title: "Python docs — sqlite3 placeholders", url: "https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" }],
+    references: [
+      { title: "Python docs — sqlite3 placeholders", url: "https://docs.python.org/3/library/sqlite3.html#how-to-use-placeholders-to-bind-values-in-sql-queries" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>con.execute("SELECT name FROM users WHERE name = ?", (evil,))
 # table still intact afterwards</pre>`,
     task: `A real in-memory DB is yours to build. Create a <code>users</code> table with <code>alice</code> and <code>bob</code>. Do a parameterized lookup for the malicious <code>evil</code> value, then set <code>found</code> = rows for name <code>"alice"</code> and <code>table_intact</code> = True if the table still holds 2 rows.`,
@@ -3190,7 +3355,12 @@ f.decrypt(token)                     # -> b"secret"; wrong key / tampering raise
       "Wrong key or tampered ciphertext fails to decrypt (authenticated).",
       "Key management (KMS/vault, rotation, never in code) is the hard part.",
     ],
-    references: [{ title: "cryptography — Fernet", url: "https://cryptography.io/en/latest/fernet/" }],
+    references: [
+      { title: "cryptography — Fernet", url: "https://cryptography.io/en/latest/fernet/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>f = Fernet(Fernet.generate_key())
 token = f.encrypt(b"secret"); f.decrypt(token)  # round-trips</pre>`,
     task: `Generate a key, encrypt <code>b"api-key-12345"</code> into <code>token</code>, and decrypt it back into <code>decrypted</code> (a str). Then confirm a <b>different</b> key can't read it: set <code>tamper_blocked</code> True if decrypting <code>token</code> with another key raises.`,
@@ -3224,7 +3394,12 @@ render_template_string("Hello {{ name }}", name=name)   # name shown literally</
       "{{7*7}} -> 49 is the classic confirmation probe.",
       "Fix: constant template + data as context vars; never concatenate input into the template.",
     ],
-    references: [{ title: "PortSwigger — Server-side template injection", url: "https://portswigger.net/web-security/server-side-template-injection" }],
+    references: [
+      { title: "PortSwigger — Server-side template injection", url: "https://portswigger.net/web-security/server-side-template-injection" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `One render call concatenates user input into the template (injectable); the other passes it as a variable (safe).`,
     task: `Given <code>A = render_template_string("Hi " + name)</code> and <code>B = render_template_string("Hi {{ name }}", name=name)</code>: set <code>injectable</code> to the letter of the VULNERABLE one, and set <code>probe</code> to the input that confirms SSTI by evaluating to 49.`,
     starter: `# injectable = ?   # "A" or "B"\n# probe = ?         # the input that comes back as 49\n`,
@@ -3253,7 +3428,12 @@ c1 ^ c2 = (m1 ^ ks) ^ (m2 ^ ks) = m1 ^ m2    # the keystream CANCELS</pre>
       "Same keystream twice -> c1 ^ c2 == m1 ^ m2 (key cancels).",
       "Know one plaintext -> recover the other. Never reuse a keystream/nonce.",
     ],
-    references: [{ title: "Wikipedia — Stream cipher attacks (key reuse)", url: "https://en.wikipedia.org/wiki/Stream_cipher_attacks" }],
+    references: [
+      { title: "Wikipedia — Stream cipher attacks (key reuse)", url: "https://en.wikipedia.org/wiki/Stream_cipher_attacks" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>c1 = xor(m1, ks); c2 = xor(m2, ks)
 xor(c1, c2) == xor(m1, m2)   # keystream cancelled</pre>`,
     task: `A buggy cipher reuses <code>keystream</code> for both messages. Produce <code>c1</code> and <code>c2</code> (XOR each message with the keystream). Set <code>leak</code> True if <code>xor(c1,c2) == xor(m1,m2)</code>. Then, knowing <code>m1</code>, recover the other plaintext into <code>recovered</code> (must equal <code>m2</code>).`,
@@ -3282,7 +3462,12 @@ leaking = len(blocks) != len(set(blocks))   # any duplicates?</pre>
       "Detect ECB by repeated 16-byte ciphertext blocks.",
       "Use AEAD (AES-GCM) with a unique nonce; never ECB.",
     ],
-    references: [{ title: "NIST SP 800-38A — block cipher modes", url: "https://csrc.nist.gov/pubs/sp/800/38/a/final" }],
+    references: [
+      { title: "NIST SP 800-38A — block cipher modes", url: "https://csrc.nist.gov/pubs/sp/800/38/a/final" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `<pre>blocks = [ct[i:i+16] for i in range(0,len(ct),16)]
 ecb = len(blocks) != len(set(blocks))   # duplicates -> ECB</pre>`,
     task: `A system encrypted <code>plaintext</code> (four identical 16-byte blocks) with AES-<b>ECB</b> into <code>ciphertext</code>. Split the ciphertext into 16-byte blocks, set <code>ecb_detected</code> True if any block repeats, and set <code>unique_blocks</code> to the number of distinct blocks.`,
@@ -3308,7 +3493,12 @@ else:
       "Validate presence/types before trusting fields.",
       "Contain the path and mint ids with secrets.",
     ],
-    references: [{ title: "OWASP — Secure Coding Practices", url: "https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/" }],
+    references: [
+      { title: "OWASP — Secure Coding Practices", url: "https://owasp.org/www-project-secure-coding-practices-quick-reference-guide/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "Bandit — Python security linter", url: "https://bandit.readthedocs.io/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
+    ],
     concept: `Parse <code>raw</code> (JSON) safely, require string <code>user</code> and <code>path</code>, safe-join <code>path</code> under <code>/srv/jobs</code>, and generate a <code>secrets</code> job id.`,
     task: `Parse <code>raw</code> safely. If it has string <code>user</code> and <code>path</code> AND the path stays under <code>/srv/jobs</code>, set <code>accepted=True</code>, <code>stored_path</code>=the contained path, and <code>job_id</code>=a 8-byte hex <code>secrets</code> token. Otherwise <code>accepted=False</code>.`,
     starter: `import json, os, secrets\nraw = '{"user": "alice", "path": "reports/nov.json"}'\n\n# Build accepted (bool), stored_path (str or None), job_id (hex str) securely.\n`,
@@ -3341,7 +3531,10 @@ client.get.assert_called()        # verify it was used</pre>
       "patch() swaps a name for the duration of a test; side_effect raises/sequences.",
       "assert_called_with verifies how the dependency was used.",
     ],
-    references: [{ title: "Python docs — unittest.mock", url: "https://docs.python.org/3/library/unittest.mock.html" }],
+    references: [
+      { title: "Python docs — unittest.mock", url: "https://docs.python.org/3/library/unittest.mock.html" },
+      { title: "pytest documentation", url: "https://docs.pytest.org/" },
+    ],
     concept: `<pre>client = Mock()
 client.get.return_value.json.return_value = {"status": "up"}</pre>`,
     task: `<code>get_status(client, host)</code> (provided) calls <code>client.get(url).json()["status"]</code>. Build a <code>Mock</code> client so that <code>result = get_status(client, "h1")</code> equals <code>"up"</code> — with no real network.`,
@@ -3371,7 +3564,11 @@ for pw, expected in cases:
       "pytest.mark.parametrize is the idiomatic form.",
       "Pick boundary and malformed cases deliberately.",
     ],
-    references: [{ title: "pytest — parametrize", url: "https://docs.pytest.org/en/stable/how-to/parametrize.html" }],
+    references: [
+      { title: "pytest — parametrize", url: "https://docs.pytest.org/en/stable/how-to/parametrize.html" },
+      { title: "pytest documentation", url: "https://docs.pytest.org/" },
+      { title: "Python docs — unittest.mock", url: "https://docs.python.org/3/library/unittest.mock.html" },
+    ],
     concept: `<pre>results = [(pw, exp, is_strong(pw)) for pw, exp in cases]
 all_pass = all(exp == act for _, exp, act in results)</pre>`,
     task: `Write <code>is_strong(pw)</code> = True when <code>pw</code> is at least 12 chars AND contains a digit. Run it over <code>cases</code> to build <code>results</code> = list of <code>(pw, expected, actual)</code>, and set <code>all_pass</code> True iff every actual matches expected.`,
@@ -3402,7 +3599,11 @@ counts: dict[str, int] = {}
       "Optional is 'X | None'; containers like list[str], dict[str, int].",
       "mypy/pyright turn hints into real bug-catching.",
     ],
-    references: [{ title: "Python docs — typing", url: "https://docs.python.org/3/library/typing.html" }],
+    references: [
+      { title: "Python docs — typing", url: "https://docs.python.org/3/library/typing.html" },
+      { title: "pytest documentation", url: "https://docs.pytest.org/" },
+      { title: "Python docs — unittest.mock", url: "https://docs.python.org/3/library/unittest.mock.html" },
+    ],
     concept: `<pre>def risk_score(findings: list[dict]) -> int:
     ...</pre>`,
     task: `Write <code>risk_score(findings)</code> <b>with type hints</b> (<code>list[dict]</code> in, <code>int</code> out) that sums severity weights (low=1, med=3, high=5). Set <code>score</code> = the result for the given <code>findings</code> and <code>hints</code> = <code>risk_score.__annotations__</code>.`,
@@ -3433,7 +3634,11 @@ cfg["server"]["port"]</pre>
       "Typed values: ints and booleans come back as real types.",
       "Parse config; never exec it.",
     ],
-    references: [{ title: "Python docs — tomllib", url: "https://docs.python.org/3/library/tomllib.html" }],
+    references: [
+      { title: "Python docs — tomllib", url: "https://docs.python.org/3/library/tomllib.html" },
+      { title: "pytest documentation", url: "https://docs.pytest.org/" },
+      { title: "Python docs — unittest.mock", url: "https://docs.python.org/3/library/unittest.mock.html" },
+    ],
     concept: `<pre>cfg = tomllib.loads("[server]\\nport = 8443\\ntls = true")
 cfg["server"]["port"]   # 8443 (an int)</pre>`,
     task: `Parse the TOML string <code>raw</code> into <code>cfg</code>, then set <code>port</code> = <code>cfg["server"]["port"]</code> and <code>tls</code> = <code>cfg["server"]["tls"]</code>.`,
@@ -3459,7 +3664,11 @@ else:
       "Prove it with a table of (input, expected) cases.",
       "Cover invalid inputs, not just valid ones.",
     ],
-    references: [{ title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" }],
+    references: [
+      { title: "Python docs — ipaddress", url: "https://docs.python.org/3/library/ipaddress.html" },
+      { title: "pytest documentation", url: "https://docs.pytest.org/" },
+      { title: "Python docs — unittest.mock", url: "https://docs.python.org/3/library/unittest.mock.html" },
+    ],
     concept: `Write a type-hinted <code>valid_ip</code> and a table test over <code>cases</code>.`,
     task: `Write <code>valid_ip(s: str) -> bool</code> that is True only for a valid IPv4 address (use <code>ipaddress</code>). Run it over <code>cases</code> and set <code>all_pass</code> True iff every result matches, and <code>annotated</code> = whether the function has a <code>return</code> annotation.`,
     starter: `import ipaddress\ncases = [("10.0.0.1", True), ("999.1.1.1", False), ("not-an-ip", False), ("192.168.1.255", True)]\n\n# def valid_ip(s: str) -> bool: ...\n# all_pass = ? ; annotated = "return" in valid_ip.__annotations__\n`,
@@ -3501,6 +3710,7 @@ intune.get_device("DEV-001")  # one device by id
     references: [
       { title: "Microsoft Graph — managedDevice resource", url: "https://learn.microsoft.com/en-us/graph/api/resources/intune-devices-manageddevice" },
       { title: "Microsoft Graph overview", url: "https://learn.microsoft.com/en-us/graph/overview" },
+      { title: "Microsoft Intune documentation", url: "https://learn.microsoft.com/en-us/mem/intune/" },
     ],
     story: `🖥️ Now it gets real. A live object <code>intune</code> holds your fleet — and the panel below shows it. Let's read it.`,
     concept: `The simulator gives you <code>intune</code>:
@@ -3546,6 +3756,7 @@ intune.get_device("DEV-001")["tags"]      # -> [..., "corporate"]</pre>
     references: [
       { title: "Microsoft Graph — Update managedDevice", url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-update" },
       { title: "Idempotency (REST)", url: "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" },
+      { title: "Microsoft Intune documentation", url: "https://learn.microsoft.com/en-us/mem/intune/" },
     ],
     story: `This is the interview moment: write code, run it, and watch the tag <b>appear on the device</b> in the portal below. ✨`,
     concept: `<pre>intune.add_tag("DEV-001", "corporate")</pre>
@@ -3587,6 +3798,7 @@ else:
     references: [
       { title: "Microsoft Graph — JSON batching ($batch)", url: "https://learn.microsoft.com/en-us/graph/json-batching" },
       { title: "Microsoft Graph — Throttling guidance", url: "https://learn.microsoft.com/en-us/graph/throttling" },
+      { title: "Microsoft Intune documentation", url: "https://learn.microsoft.com/en-us/mem/intune/" },
     ],
     story: `Nobody tags 10,000 devices by hand. Loop the fleet and tag by a rule.`,
     concept: `Combine a loop + condition + the API:
@@ -3632,6 +3844,7 @@ else:
     references: [
       { title: "Intune — Device compliance policies", url: "https://learn.microsoft.com/en-us/mem/intune/protect/device-compliance-get-started" },
       { title: "Intune — Remediations", url: "https://learn.microsoft.com/en-us/mem/intune/fundamentals/remediations" },
+      { title: "Microsoft Intune documentation", url: "https://learn.microsoft.com/en-us/mem/intune/" },
     ],
     story: `IPHONE-22 (DEV-003) got fixed. Flip it to compliant and watch its badge turn green below.`,
     concept: `<pre>intune.set_compliance("DEV-003", True)</pre>`,
@@ -3674,6 +3887,7 @@ for d in intune.list_devices():
     references: [
       { title: "Python docs — datetime", url: "https://docs.python.org/3/library/datetime.html" },
       { title: "Intune — Filter by last check-in / clean up devices", url: "https://learn.microsoft.com/en-us/mem/intune/remote-actions/devices-wipe" },
+      { title: "Microsoft Intune documentation", url: "https://learn.microsoft.com/en-us/mem/intune/" },
     ],
     story: `Stale devices (not seen in 30+ days) are a security risk. Find and tag them — real date math on live data.`,
     concept: `Each device has <code>lastSeen</code> like <code>"2026-09-15"</code>. Parse it and compare to <code>NOW</code> (already defined as today):
@@ -3725,6 +3939,7 @@ for d in intune.list_devices():
     references: [
       { title: "Python docs — csv module", url: "https://docs.python.org/3/library/csv.html" },
       { title: "RFC 4180 — CSV format", url: "https://datatracker.ietf.org/doc/html/rfc4180" },
+      { title: "Microsoft Intune documentation", url: "https://learn.microsoft.com/en-us/mem/intune/" },
     ],
     story: `Management wants a report. Build CSV rows from the live fleet.`,
     concept: `Build a list of lines, header first:
@@ -3756,7 +3971,10 @@ else:
     deepDive: `Real endpoint automation against the <code>intune</code> object: enumerate, decide, act, and record. Use <code>intune.list_devices()</code>, <code>intune.add_tag(id, tag)</code>, <code>intune.set_category(id, cat)</code>.`,
     why: `"Automate a bulk remediation" is the core of an endpoint-engineer interview. Enumerate → act → report is the pattern.`,
     keyPoints: ["Enumerate with intune.list_devices().", "Act with add_tag / set_category using the device id.", "Record exactly what you changed."],
-    references: [{ title: "Microsoft Graph — managed devices", url: "https://learn.microsoft.com/en-us/graph/api/resources/intune-devices-manageddevice" }],
+    references: [
+      { title: "Microsoft Graph — managed devices", url: "https://learn.microsoft.com/en-us/graph/api/resources/intune-devices-manageddevice" },
+      { title: "Microsoft Intune documentation", url: "https://learn.microsoft.com/en-us/mem/intune/" },
+    ],
     concept: `For every non-compliant device: <code>intune.add_tag(id, "quarantine")</code> and <code>intune.set_category(id, "At Risk")</code>, then collect the names.`,
     task: `Tag every non-compliant device (<code>compliant</code> is False) with <code>"quarantine"</code> and set its category to <code>"At Risk"</code>. Set <code>fixed</code> = the sorted names of the devices you changed.`,
     starter: `# Use the live 'intune' object: list_devices(), add_tag(id, tag), set_category(id, category)\n# fixed = ?\n`,
@@ -3799,6 +4017,7 @@ else:
     references: [
       { title: "Graph — Get access without a user (client credentials)", url: "https://learn.microsoft.com/en-us/graph/auth-v2-service" },
       { title: "Microsoft identity platform — OAuth client credentials", url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow" },
+      { title: "Microsoft Graph documentation", url: "https://learn.microsoft.com/en-us/graph/" },
     ],
     story: `🌐 Real Graph calls need auth first (OAuth2 client credentials). No token = 401.`,
     concept: `<pre>token = graph.authenticate(client_id, client_secret, tenant_id)</pre>
@@ -3843,6 +4062,7 @@ data["value"][0]["deviceName"]</pre>
     references: [
       { title: "Graph — Use query parameters ($select, $filter)", url: "https://learn.microsoft.com/en-us/graph/query-parameters" },
       { title: "requests — Quickstart (status/json)", url: "https://requests.readthedocs.io/en/latest/user/quickstart/" },
+      { title: "Microsoft Graph documentation", url: "https://learn.microsoft.com/en-us/graph/" },
     ],
     story: `Call the managedDevices endpoint and read the JSON — the real Intune-via-Graph pattern.`,
     concept: `<pre>resp = graph.get(url)
@@ -3888,6 +4108,7 @@ while url:
     references: [
       { title: "Microsoft Graph — Paging through a collection", url: "https://learn.microsoft.com/en-us/graph/paging" },
       { title: "OData — Server-driven paging", url: "https://learn.microsoft.com/en-us/graph/query-parameters#odatanextlink" },
+      { title: "Microsoft Graph documentation", url: "https://learn.microsoft.com/en-us/graph/" },
     ],
     story: `Graph returns results in pages. Miss the <code>@odata.nextLink</code> and you only see the first few devices — a classic interview trap.`,
     concept: `Keep requesting the next link until it's gone:
@@ -3935,6 +4156,7 @@ resp.status_code     # 204 No Content = success, empty body</pre>
     references: [
       { title: "Graph — Update managedDevice", url: "https://learn.microsoft.com/en-us/graph/api/intune-devices-manageddevice-update" },
       { title: "MDN — HTTP request methods", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods" },
+      { title: "Microsoft Graph documentation", url: "https://learn.microsoft.com/en-us/graph/" },
     ],
     story: `Reading is half the job. Write a change back with PATCH and confirm the 204.`,
     concept: `<pre>resp = graph.patch(url, json={"complianceState": "compliant"})
@@ -3979,6 +4201,7 @@ else:
     references: [
       { title: "Microsoft Graph — Throttling & 429 handling", url: "https://learn.microsoft.com/en-us/graph/throttling" },
       { title: "AWS Architecture Blog — Exponential backoff and jitter", url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" },
+      { title: "Microsoft Graph documentation", url: "https://learn.microsoft.com/en-us/graph/" },
     ],
     story: `Graph throttles you with HTTP 429. Production code retries instead of failing. <code>graph.flaky_get</code> returns 429 twice, then 200.`,
     concept: `Retry in a loop until success (or you run out of tries):
@@ -4007,7 +4230,10 @@ else:
     deepDive: `The full API round-trip: <code>graph.authenticate(client_id, client_secret, tenant_id)</code>, then <code>graph.get(url)</code> following <code>@odata.nextLink</code> until it's gone, then <code>graph.patch(url, json=...)</code>.`,
     why: `Auth + pagination + write-back is the shape of nearly every Graph/REST automation. Doing all three correctly is the interview bar.`,
     keyPoints: ["Authenticate before any call.", "Follow @odata.nextLink until it's falsy.", "Device fields come back as deviceName."],
-    references: [{ title: "Microsoft Graph — paging", url: "https://learn.microsoft.com/en-us/graph/paging" }],
+    references: [
+      { title: "Microsoft Graph — paging", url: "https://learn.microsoft.com/en-us/graph/paging" },
+      { title: "Microsoft Graph documentation", url: "https://learn.microsoft.com/en-us/graph/" },
+    ],
     concept: `Authenticate, loop <code>graph.get</code> following <code>@odata.nextLink</code>, collect every <code>deviceName</code>, then PATCH one device.`,
     task: `Authenticate <code>graph</code> (any non-empty credentials), page through <code>/deviceManagement/managedDevices</code> collecting <code>all_device_names</code>, set <code>total</code> = how many you retrieved, then PATCH device <code>DEV-001</code>.`,
     starter: `# graph.authenticate(client_id, client_secret, tenant_id); graph.get(url); graph.patch(url, json=...)\n# all_device_names, total = ?\n`,
@@ -4049,6 +4275,7 @@ else:
     references: [
       { title: "CrowdStrike — What is EDR?", url: "https://www.crowdstrike.com/en-us/cybersecurity-101/endpoint-security/endpoint-detection-and-response-edr/" },
       { title: "MITRE ATT&CK — Tactics", url: "https://attack.mitre.org/tactics/enterprise/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `🛡️ Switch to CrowdStrike. <code>falcon.list_detections()</code> gives live detections. Surface the serious ones.`,
     concept: `<pre>for det in falcon.list_detections():
@@ -4092,6 +4319,7 @@ else:
     references: [
       { title: "CrowdStrike — What is SOAR?", url: "https://www.crowdstrike.com/en-us/cybersecurity-101/next-gen-siem/security-orchestration-automation-and-response-soar/" },
       { title: "MITRE — Incident response", url: "https://www.cisa.gov/resources-tools/services/incident-response-training" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Automate the response: resolve every critical detection. Watch their status flip below.`,
     concept: `<pre>for det in falcon.list_detections():
@@ -4135,6 +4363,7 @@ h in KNOWN_BAD_HASHES                   # intel match</pre>
     references: [
       { title: "Python docs — hashlib", url: "https://docs.python.org/3/library/hashlib.html" },
       { title: "CrowdStrike — Indicators of Compromise (IOCs)", url: "https://www.crowdstrike.com/en-us/cybersecurity-101/threat-intelligence/indicators-of-compromise-ioc/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Threat intel works on hashes. Compute MD5s and match against known-bad indicators.`,
     concept: `<code>hashlib</code> hashes text:
@@ -4184,6 +4413,7 @@ else:
     references: [
       { title: "Intune — Remediations (policy as code)", url: "https://learn.microsoft.com/en-us/mem/intune/fundamentals/remediations" },
       { title: "Open Policy Agent — Policy as code", url: "https://www.openpolicyagent.org/docs/latest/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `🏆 Final boss. Write one pass over the fleet that applies your whole security policy — the capstone automation an interviewer dreams of.`,
     concept: `Apply ALL these rules to every device in <code>intune</code>:
@@ -4254,6 +4484,8 @@ list(compliant_names())            # force all at once</pre>
     references: [
       { title: "Python Tutorial — Generators", url: "https://docs.python.org/3/tutorial/classes.html#generators" },
       { title: "PEP 255 — Simple generators", url: "https://peps.python.org/pep-0255/" },
+      { title: "Python docs — functional programming HOWTO", url: "https://docs.python.org/3/howto/functional.html" },
+      { title: "Real Python — generators", url: "https://realpython.com/introduction-to-python-generators/" },
     ],
     story: `🧠 Processing 100k devices? Don't build a giant list — <b>yield</b> them one at a time with a generator. Memory-friendly and fast.`,
     concept: `A function with <code>yield</code> is a generator — it produces values lazily:
@@ -4311,6 +4543,8 @@ def ping(): ...</pre>
     references: [
       { title: "Python docs — functools (wraps, cache)", url: "https://docs.python.org/3/library/functools.html" },
       { title: "PEP 318 — Decorators", url: "https://peps.python.org/pep-0318/" },
+      { title: "Python docs — functional programming HOWTO", url: "https://docs.python.org/3/howto/functional.html" },
+      { title: "Real Python — generators", url: "https://realpython.com/introduction-to-python-generators/" },
     ],
     story: `Want to add logging, retries, or auditing to many functions without touching each one? That's a <b>decorator</b>.`,
     concept: `A decorator is a function that wraps another function:
@@ -4367,6 +4601,8 @@ d == Device("LAPTOP-01", "Windows", True)   # True (value equality)</pre>`,
     references: [
       { title: "Python docs — dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" },
       { title: "PEP 557 — Data Classes", url: "https://peps.python.org/pep-0557/" },
+      { title: "Python docs — functional programming HOWTO", url: "https://docs.python.org/3/howto/functional.html" },
+      { title: "Real Python — generators", url: "https://realpython.com/introduction-to-python-generators/" },
     ],
     story: `Dictionaries are loose. A <b>dataclass</b> gives you a typed, self-documenting object with almost no boilerplate.`,
     concept: `<pre>from dataclasses import dataclass
@@ -4423,6 +4659,8 @@ re.match(pattern, text)      # match at the start only
     references: [
       { title: "Python docs — re module", url: "https://docs.python.org/3/library/re.html" },
       { title: "Python HOWTO — Regular expressions", url: "https://docs.python.org/3/howto/regex.html" },
+      { title: "Python docs — functional programming HOWTO", url: "https://docs.python.org/3/howto/functional.html" },
+      { title: "Real Python — generators", url: "https://realpython.com/introduction-to-python-generators/" },
     ],
     story: `Log parsing is bread-and-butter security work. Pull every IP out of a log line with <code>re</code>.`,
     concept: `<pre>import re
@@ -4475,6 +4713,8 @@ except ComplianceError as e:
     references: [
       { title: "Python Tutorial — User-defined exceptions", url: "https://docs.python.org/3/tutorial/errors.html#user-defined-exceptions" },
       { title: "Python docs — Exception hierarchy", url: "https://docs.python.org/3/library/exceptions.html#exception-hierarchy" },
+      { title: "Python docs — functional programming HOWTO", url: "https://docs.python.org/3/howto/functional.html" },
+      { title: "Real Python — generators", url: "https://realpython.com/introduction-to-python-generators/" },
     ],
     story: `Good automation fails loudly and specifically. Define your own exception type and handle it.`,
     concept: `<pre>class ComplianceError(Exception):
@@ -4512,7 +4752,11 @@ else:
     deepDive: `Compose advanced-Python pieces: a <code>@dataclass</code> for structure, a <b>generator</b> to stream lines lazily, and parsing (split or <code>re</code>) to extract fields. Then tally the results.`,
     why: `Streaming + structured records + parsing is exactly how real log processors are built, and it shows command of the advanced stdlib.`,
     keyPoints: ["@dataclass gives a clean typed record.", "A generator streams lines without loading all into memory.", "Aggregate into a dict tally."],
-    references: [{ title: "Python docs — dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" }],
+    references: [
+      { title: "Python docs — dataclasses", url: "https://docs.python.org/3/library/dataclasses.html" },
+      { title: "Python docs — functional programming HOWTO", url: "https://docs.python.org/3/howto/functional.html" },
+      { title: "Real Python — generators", url: "https://realpython.com/introduction-to-python-generators/" },
+    ],
     concept: `Parse lines like <code>"WARNING db-1"</code> into dataclass records via a generator, then count by level.`,
     task: `Each line in <code>raw</code> is <code>"LEVEL host"</code>. Using a <code>@dataclass</code> and a generator, parse them and build <code>by_level</code> = dict of level → count.`,
     starter: `import re\nfrom dataclasses import dataclass\nraw = ["INFO web-1", "WARNING db-1", "ERROR db-1", "WARNING web-2", "INFO web-1"]\n\n# by_level = ?\n`,
@@ -4556,6 +4800,8 @@ claims = json.loads(base64.urlsafe_b64decode(part))</pre>`,
     references: [
       { title: "RFC 7519 — JSON Web Token", url: "https://datatracker.ietf.org/doc/html/rfc7519" },
       { title: "jwt.io — JWT debugger & intro", url: "https://jwt.io/introduction" },
+      { title: "jwt.io — JSON Web Tokens", url: "https://jwt.io/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
     ],
     story: `🔑 APIs hand you a JWT. Its middle segment is just base64 JSON — let's read the claims.`,
     concept: `A JWT is <code>header.payload.signature</code>. Decode the payload (segment 1) — remember base64 needs padding:
@@ -4604,6 +4850,8 @@ else:
     references: [
       { title: "OWASP API Security Top 10", url: "https://owasp.org/API-Security/editions/2023/en/0x11-t10/" },
       { title: "Auth0 — JWT best current practices", url: "https://auth0.com/docs/secure/tokens/json-web-tokens/json-web-token-best-practices" },
+      { title: "jwt.io — JSON Web Tokens", url: "https://jwt.io/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
     ],
     story: `Decoding a JWT proves nothing — anyone can forge the payload. You must validate claims (and, really, the signature). Start with expiry + audience.`,
     concept: `Never trust an unverified token. At minimum check it hasn't expired and is meant for your API:
@@ -4647,6 +4895,8 @@ requests.get(url, headers=headers)   # real-world</pre>
     references: [
       { title: "RFC 6750 — Bearer Token Usage", url: "https://datatracker.ietf.org/doc/html/rfc6750" },
       { title: "OWASP — Secrets in logs (Logging cheat sheet)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
+      { title: "jwt.io — JSON Web Tokens", url: "https://jwt.io/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
     ],
     story: `To call a protected API you attach your token as a Bearer header. Get a token, build the header.`,
     concept: `<pre>token = graph.authenticate(client_id, secret, tenant)
@@ -4692,6 +4942,8 @@ require_scope(token_scopes, "DeviceManagementManagedDevices.ReadWrite.All")</pre
     references: [
       { title: "OAuth 2.0 — Scopes", url: "https://oauth.net/2/scope/" },
       { title: "OWASP API5 — Broken Function Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/" },
+      { title: "jwt.io — JSON Web Tokens", url: "https://jwt.io/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
     ],
     story: `A valid token still shouldn't do everything. Enforce least privilege by checking granted scopes.`,
     concept: `<pre>def require_scope(granted, needed):
@@ -4737,6 +4989,8 @@ def validate(payload):
     references: [
       { title: "OWASP — Input Validation Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" },
       { title: "pydantic — Data validation", url: "https://docs.pydantic.dev/latest/" },
+      { title: "jwt.io — JSON Web Tokens", url: "https://jwt.io/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
     ],
     story: `Never trust client input. Reject unexpected fields (mass-assignment) and wrong types before acting on a payload.`,
     concept: `Allowlist the fields you accept:
@@ -4770,7 +5024,11 @@ else:
     deepDive: `Real authZ fails closed and checks three things: the token exists, it hasn't expired (compare its expiry to now), and it carries the required scope. Any failure → deny.`,
     why: `"Write the check that authorizes this request" is a core API-security question. Presence + expiry + scope, defaulting to deny, is the expected answer.`,
     keyPoints: ["Fail closed: deny unless all checks pass.", "Compare token expiry against 'now'.", "Require the specific scope, not just any token."],
-    references: [{ title: "OAuth 2.0 — scopes", url: "https://oauth.net/2/scope/" }],
+    references: [
+      { title: "OAuth 2.0 — scopes", url: "https://oauth.net/2/scope/" },
+      { title: "jwt.io — JSON Web Tokens", url: "https://jwt.io/" },
+      { title: "OWASP API Security Top 10", url: "https://owasp.org/www-project-api-security/" },
+    ],
     concept: `Write <code>is_allowed(token, scope, now)</code>: True only if token is non-empty, <code>token["exp"] &gt; now</code>, and <code>scope</code> is in <code>token["scopes"]</code>.`,
     task: `Write <code>is_allowed(token, required_scope, now)</code> enforcing presence, expiry and scope. Set <code>allowed</code> = the result for <code>token</code> with scope <code>"devices.write"</code>, and <code>blocked</code> = the result for <code>expired_token</code> with the same scope.`,
     starter: `from datetime import datetime\nnow = datetime(2026, 11, 13)\ntoken = {"sub": "svc-1", "scopes": ["devices.read", "devices.write"], "exp": datetime(2027, 1, 1)}\nexpired_token = {"sub": "svc-1", "scopes": ["devices.write"], "exp": datetime(2026, 1, 1)}\n\n# define is_allowed; set allowed and blocked\n`,
@@ -4815,6 +5073,8 @@ def test_is_strong():
     references: [
       { title: "pytest — Getting started", url: "https://docs.pytest.org/en/stable/getting-started.html" },
       { title: "Python docs — unittest", url: "https://docs.python.org/3/library/unittest.html" },
+      { title: "GitHub Actions documentation", url: "https://docs.github.com/en/actions" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `⚙️ Automation you don't test is automation you can't trust. Assertions are the simplest tests.`,
     concept: `<pre>assert is_strong("x" * 12) is True
@@ -4862,6 +5122,8 @@ else:
     references: [
       { title: "AWS — Exponential backoff and jitter", url: "https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/" },
       { title: "Google SRE — Handling overload / retries", url: "https://sre.google/sre-book/handling-overload/" },
+      { title: "GitHub Actions documentation", url: "https://docs.github.com/en/actions" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Pipelines hit flaky APIs. Robust automation retries instead of failing. The simulator's <code>graph.flaky_get</code> fails twice, then succeeds.`,
     concept: `<pre>def fetch_with_retry(url, max_tries=5):
@@ -4908,6 +5170,8 @@ re.search(r"AKIA[0-9A-Z]{16}|sk_live_\\w+", line)
     references: [
       { title: "gitleaks — Secret scanning", url: "https://github.com/gitleaks/gitleaks" },
       { title: "GitHub — About secret scanning", url: "https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning" },
+      { title: "GitHub Actions documentation", url: "https://docs.github.com/en/actions" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `A hardcoded AWS key or API token in a repo is a breach. Build a mini secret-scanner with regex.`,
     concept: `Match known secret shapes:
@@ -4951,6 +5215,8 @@ else:
     references: [
       { title: "pip-audit — Audit Python environments", url: "https://pypi.org/project/pip-audit/" },
       { title: "OWASP — Dependency-Check", url: "https://owasp.org/www-project-dependency-check/" },
+      { title: "GitHub Actions documentation", url: "https://docs.github.com/en/actions" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Most breaches ride in via a vulnerable library. Compare installed packages against a known-vulnerable list — that's SCA.`,
     concept: `<pre>vulnerable = [pkg for pkg, ver in installed.items()
@@ -4995,6 +5261,8 @@ else:
     references: [
       { title: "OWASP — CI/CD Security Top 10", url: "https://owasp.org/www-project-top-10-ci-cd-security-risks/" },
       { title: "SLSA — Supply-chain levels", url: "https://slsa.dev/" },
+      { title: "GitHub Actions documentation", url: "https://docs.github.com/en/actions" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `🏆 Final boss. Build the CI/CD gate that fails a build if it finds vulnerable dependencies OR leaked secrets — the capstone of secure automation.`,
     concept: `Combine SCA + secret scanning into one gate that returns a report and a pass/fail:
@@ -5054,6 +5322,8 @@ c.most_common(3)   # top 3 as (value, count) pairs</pre>
     references: [
       { title: "Python docs — collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" },
       { title: "Python HOWTO — Sorting (for ranking)", url: "https://docs.python.org/3/howto/sorting.html" },
+      { title: "Python docs — re (regex)", url: "https://docs.python.org/3/library/re.html" },
+      { title: "Python docs — collections", url: "https://docs.python.org/3/library/collections.html" },
     ],
     story: `📊 Security = finding the needle in millions of log lines. <code>collections.Counter</code> tallies things instantly.`,
     concept: `<pre>from collections import Counter
@@ -5097,6 +5367,8 @@ Counter(ips).most_common(1)[0][0]  # '10.0.0.9'  (just the value)</pre>
     references: [
       { title: "Python docs — Counter.most_common", url: "https://docs.python.org/3/library/collections.html#collections.Counter.most_common" },
       { title: "MITRE ATT&CK — Brute Force (T1110)", url: "https://attack.mitre.org/techniques/T1110/" },
+      { title: "Python docs — re (regex)", url: "https://docs.python.org/3/library/re.html" },
+      { title: "Python docs — collections", url: "https://docs.python.org/3/library/collections.html" },
     ],
     story: `Which source IP is hammering you hardest? <code>most_common</code> ranks them for you.`,
     concept: `<pre>Counter(ips).most_common(1)   # [('10.0.0.9', 4)]
@@ -5142,6 +5414,8 @@ offenders = [u for u, n in fails.items() if n >= 3]   # threshold</pre>
     references: [
       { title: "Python docs — str.split", url: "https://docs.python.org/3/library/stdtypes.html#str.split" },
       { title: "Python docs — json module", url: "https://docs.python.org/3/library/json.html" },
+      { title: "Python docs — re (regex)", url: "https://docs.python.org/3/library/re.html" },
+      { title: "Python docs — collections", url: "https://docs.python.org/3/library/collections.html" },
     ],
     story: `Real logs are text. Split each line, then count what matters — failed logins per user.`,
     concept: `<pre>for line in log_lines:
@@ -5185,6 +5459,7 @@ else:
     references: [
       { title: "Python docs — collections", url: "https://docs.python.org/3/library/collections.html" },
       { title: "Python Tutorial — Looping techniques", url: "https://docs.python.org/3/tutorial/datastructures.html#looping-techniques" },
+      { title: "Python docs — re (regex)", url: "https://docs.python.org/3/library/re.html" },
     ],
     story: `A good report shows the top offenders, ranked. Build one.`,
     concept: `<code>Counter.most_common(n)</code> returns the top <code>n</code> entries as <code>(value, count)</code> tuples, already sorted high→low:
@@ -5231,6 +5506,8 @@ flagged = sorted(ip for ip, n in fails.items() if n >= 5)</pre>
     references: [
       { title: "MITRE ATT&CK — Brute Force (T1110)", url: "https://attack.mitre.org/techniques/T1110/" },
       { title: "Sigma — Generic detection rules", url: "https://github.com/SigmaHQ/sigma" },
+      { title: "Python docs — re (regex)", url: "https://docs.python.org/3/library/re.html" },
+      { title: "Python docs — collections", url: "https://docs.python.org/3/library/collections.html" },
     ],
     story: `🏆 Final boss of analytics. Scan an auth log and flag any source IP with 5+ failed logins — a real brute-force detection you could run against production logs tomorrow.`,
     concept: `Each line is <code>"IP user RESULT"</code>. Parse, count FAILs per IP, flag the noisy ones:
@@ -5282,6 +5559,8 @@ public = [b["name"] for b in aws.list_buckets() if b["public"]]</pre>
     references: [
       { title: "AWS — Blocking public access to S3", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" },
       { title: "CrowdStrike — What is CSPM?", url: "https://www.crowdstrike.com/en-us/cybersecurity-101/cloud-security/cloud-security-posture-management-cspm/" },
+      { title: "OWASP — Server-Side Request Forgery", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `☁️ A live mock AWS account is available as <code>aws</code> (boto3-style). The #1 cloud leak is a public object store — go find them.`,
     concept: `The <code>aws</code> client lists resources:
@@ -5326,6 +5605,8 @@ else:
     references: [
       { title: "AWS — S3 Block Public Access", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html" },
       { title: "AWS — Security best practices for S3", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html" },
+      { title: "OWASP — Server-Side Request Forgery", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Don't just report — remediate. Block public access on every exposed bucket.`,
     concept: `<pre>for b in aws.list_buckets():
@@ -5366,6 +5647,8 @@ else:
     references: [
       { title: "AWS — Protecting data with encryption (S3)", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingEncryption.html" },
       { title: "CIS Benchmarks", url: "https://www.cisecurity.org/cis-benchmarks" },
+      { title: "OWASP — Server-Side Request Forgery", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Data at rest must be encrypted. Find the buckets that aren't.`,
     concept: `Same list, different flag: <code>b["encrypted"]</code>.`,
@@ -5407,6 +5690,8 @@ else:
     references: [
       { title: "AWS — Default encryption for S3 buckets", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html" },
       { title: "AWS — Service control policies (SCPs)", url: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html" },
+      { title: "OWASP — Server-Side Request Forgery", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Turn on encryption everywhere it's missing.`,
     concept: `<pre>aws.enable_encryption(name)</pre>`,
@@ -5446,6 +5731,8 @@ else:
     references: [
       { title: "AWS — IAM security best practices (least privilege)", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
       { title: "AWS — IAM Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html" },
+      { title: "OWASP — Server-Side Request Forgery", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `Wildcard IAM policies are a breach multiplier. Flag any policy granting <code>*</code> actions.`,
     concept: `Each policy has an <code>actions</code> list. A wildcard like <code>"*"</code> or <code>"s3:*"</code> is over-permissive:
@@ -5493,6 +5780,8 @@ else:
     references: [
       { title: "CIS Benchmarks (cloud baselines)", url: "https://www.cisecurity.org/cis-benchmarks" },
       { title: "AWS Config — Rules & remediation", url: "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html" },
+      { title: "OWASP — Server-Side Request Forgery", url: "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
     ],
     story: `🏆 Final boss. Write one function that audits the whole cloud account — finds public buckets, unencrypted data, and wildcard IAM — then auto-remediates the buckets. This is a real CSPM tool in miniature.`,
     concept: `Collect findings, then remediate:
@@ -5557,6 +5846,7 @@ privileged = [p["name"] for p in k8s.list_pods() if p["privileged"]]</pre>
     references: [
       { title: "Kubernetes — Pod Security Standards", url: "https://kubernetes.io/docs/concepts/security/pod-security-standards/" },
       { title: "Kubernetes — Security context for a pod", url: "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/" },
+      { title: "Kubernetes — Security concepts", url: "https://kubernetes.io/docs/concepts/security/" },
     ],
     story: `🐳 A live mock cluster is available as <code>k8s</code>. A privileged container can escape to the host — hunt them down.`,
     concept: `<pre>for p in k8s.list_pods():
@@ -5602,6 +5892,7 @@ else:
     references: [
       { title: "Kubernetes — Configure resource limits", url: "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" },
       { title: "Kubernetes — Pod Security Standards (restricted)", url: "https://kubernetes.io/docs/concepts/security/pod-security-standards/" },
+      { title: "Kubernetes — Security concepts", url: "https://kubernetes.io/docs/concepts/security/" },
     ],
     story: `Pods should run as non-root with resource limits. Flag the ones that break both rules.`,
     concept: `Combine two conditions with <code>and</code>/<code>or</code>. Here: running as root OR missing resource limits is a finding.`,
@@ -5642,6 +5933,7 @@ else:
     references: [
       { title: "Kubernetes — Images & imagePullPolicy", url: "https://kubernetes.io/docs/concepts/containers/images/" },
       { title: "SLSA — Supply-chain integrity", url: "https://slsa.dev/" },
+      { title: "Kubernetes — Security concepts", url: "https://kubernetes.io/docs/concepts/security/" },
     ],
     story: `Mutable <code>:latest</code> image tags break reproducibility and let unreviewed code into prod. Find them.`,
     concept: `A string ends with a suffix via <code>.endswith(...)</code>:
@@ -5682,6 +5974,7 @@ else:
     references: [
       { title: "Kubernetes — Secrets", url: "https://kubernetes.io/docs/concepts/configuration/secret/" },
       { title: "Kubernetes — Encrypt secret data at rest", url: "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/" },
+      { title: "Kubernetes — Security concepts", url: "https://kubernetes.io/docs/concepts/security/" },
     ],
     story: `Secrets in plain environment variables leak into logs, crash dumps, and <code>kubectl describe</code>. Find pods doing it.`,
     concept: `A non-empty list is truthy:
@@ -5729,6 +6022,7 @@ else:
     references: [
       { title: "OPA Gatekeeper", url: "https://open-policy-agent.github.io/gatekeeper/website/docs/" },
       { title: "Kyverno — Kubernetes policy", url: "https://kyverno.io/docs/" },
+      { title: "Kubernetes — Security concepts", url: "https://kubernetes.io/docs/concepts/security/" },
     ],
     story: `🏆 Final boss. Write one admission-style auditor that scans every pod and reports all four classes of finding. This is what a Pod Security / OPA policy engine does.`,
     concept: `Return a dict with four sorted lists:
@@ -5792,6 +6086,8 @@ fails = [e for e in siem.list_events()
     references: [
       { title: "Elastic Common Schema (ECS)", url: "https://www.elastic.co/guide/en/ecs/current/index.html" },
       { title: "OCSF — Open Cybersecurity Schema Framework", url: "https://schema.ocsf.io/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `🚨 Raw events are available as <code>siem</code>. Detection starts with filtering the firehose down to what matters.`,
     concept: `Each event is a dict:
@@ -5837,6 +6133,7 @@ brute = [u for u, n in fails.items() if n >= 5]</pre>
     references: [
       { title: "Sigma — Detection rule format", url: "https://github.com/SigmaHQ/sigma" },
       { title: "MITRE ATT&CK — Brute Force (T1110)", url: "https://attack.mitre.org/techniques/T1110/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
     ],
     story: `A single failed login is noise. Many from one user is a brute-force attempt. Alert on the threshold.`,
     concept: `Tally per user, then keep those over the line:
@@ -5881,6 +6178,8 @@ compromised = [u for u in success if fails[u] >= 5]</pre>
     references: [
       { title: "MITRE ATT&CK — Enterprise matrix", url: "https://attack.mitre.org/matrices/enterprise/" },
       { title: "MITRE ATT&CK — Brute Force (T1110)", url: "https://attack.mitre.org/techniques/T1110/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `The real signal isn't fails OR a success — it's many fails <b>followed by</b> a success (a brute-force that worked). Correlate the two.`,
     concept: `Combine a count rule with a set membership:
@@ -5924,6 +6223,8 @@ else:
     references: [
       { title: "YARA — Pattern matching for malware", url: "https://virustotal.github.io/yara/" },
       { title: "CrowdStrike — IOCs", url: "https://www.crowdstrike.com/en-us/cybersecurity-101/threat-intelligence/indicators-of-compromise-ioc/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `Some things are bad on sight. Match process events against a known-bad list.`,
     concept: `<code>KNOWN_BAD_PROCESSES</code> is provided by the environment (<code>mimikatz.exe</code>, <code>nc.exe</code>, <code>psexec.exe</code>).`,
@@ -5966,6 +6267,8 @@ else:
     references: [
       { title: "Sigma — Rule creation", url: "https://sigmahq.io/docs/basics/rules.html" },
       { title: "Detection Engineering (Elastic overview)", url: "https://www.elastic.co/security/detection-engineering" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `Package detection logic as a reusable rule that emits structured alerts with a severity.`,
     concept: `A rule is a function returning alert dicts:
@@ -6016,6 +6319,8 @@ else:
     references: [
       { title: "Elastic — Detection engineering", url: "https://www.elastic.co/security/detection-engineering" },
       { title: "CrowdStrike — Next-Gen SIEM", url: "https://www.crowdstrike.com/en-us/platform/next-gen-siem/" },
+      { title: "MITRE ATT&CK", url: "https://attack.mitre.org/" },
+      { title: "Sigma — detection rules", url: "https://github.com/SigmaHQ/sigma" },
     ],
     story: `🏆 Final boss. Run multiple detection rules over the event stream and emit a single <b>prioritized</b> alert list — exactly what a SIEM correlation engine does.`,
     concept: `Combine two rules and sort critical-first:
@@ -6079,6 +6384,7 @@ else:
     references: [
       { title: "HashiCorp Vault — Secrets & rotation", url: "https://developer.hashicorp.com/vault/docs/secrets" },
       { title: "AWS — Rotate Secrets Manager secrets", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `🔑 A secrets vault is available as <code>vault</code>. Credentials that haven't rotated in ages are a standing risk — find them.`,
     concept: `<pre>for s in vault.list_secrets():
@@ -6122,6 +6428,7 @@ else:
     references: [
       { title: "AWS — How rotation works", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotate-secrets_how.html" },
       { title: "HashiCorp Vault — Dynamic secrets", url: "https://developer.hashicorp.com/vault/docs/secrets/databases" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `Don't just report — rotate. Automated rotation shrinks the window a leaked key is useful.`,
     concept: `<pre>for s in vault.list_secrets():
@@ -6162,6 +6469,7 @@ else:
     references: [
       { title: "GitHub — Remediating a leaked secret", url: "https://docs.github.com/en/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/remediating-a-leaked-secret" },
       { title: "NIST SP 800-61 — Incident handling", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `A secret just leaked in a public repo. Rotation isn't enough — you must <b>revoke</b> it immediately so the old value is dead.`,
     concept: `<pre>vault.revoke("legacy-token")   # old value no longer valid</pre>
@@ -6210,6 +6518,7 @@ else:
     references: [
       { title: "HashiCorp Vault docs", url: "https://developer.hashicorp.com/vault/docs" },
       { title: "AWS Secrets Manager — Best practices", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/best-practices.html" },
+      { title: "OWASP — Secrets Management Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
     ],
     story: `🏆 Write the secrets-hygiene job: find stale secrets, rotate them all, and revoke a known-leaked one — then report what you did.`,
     concept: `<pre>def secrets_hygiene(vault, leaked):
@@ -6271,6 +6580,7 @@ timeline = [e["id"] for e in ordered]</pre>
     references: [
       { title: "Plaso / log2timeline", url: "https://plaso.readthedocs.io/en/latest/" },
       { title: "SANS — Incident handling", url: "https://www.sans.org/cyber-security-courses/hacker-techniques-incident-handling/" },
+      { title: "NIST SP 800-61r2 — Incident Handling Guide", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" },
     ],
     story: `🧭 First move in any investigation: order the events. A timeline turns chaos into a story.`,
     concept: `Sort by a key with <code>sorted(..., key=...)</code>:
@@ -6351,6 +6661,7 @@ else:
     references: [
       { title: "David Bianco — The Pyramid of Pain", url: "https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html" },
       { title: "CrowdStrike — Indicators of Compromise", url: "https://www.crowdstrike.com/en-us/cybersecurity-101/threat-intelligence/indicators-of-compromise-ioc/" },
+      { title: "NIST SP 800-61r2 — Incident Handling Guide", url: "https://csrc.nist.gov/pubs/sp/800/61/r2/final" },
     ],
     story: `Pull indicators of compromise from the evidence so you can hunt for them everywhere else.`,
     concept: `Indicators here are the malicious process names seen in events (matched against <code>KNOWN_BAD_PROCESSES</code>).`,
@@ -6495,6 +6806,7 @@ else:
     references: [
       { title: "AWS — Rotating KMS keys", url: "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html" },
       { title: "CIS AWS Foundations Benchmark", url: "https://www.cisecurity.org/benchmark/amazon_web_services" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `🔐 The <code>aws</code> client now exposes KMS keys and IAM users. Encryption keys should auto-rotate — find the ones that don't.`,
     concept: `<pre>for k in aws.list_keys():
@@ -6539,6 +6851,7 @@ else:
     references: [
       { title: "AWS Config — Managed rules (cmk rotation)", url: "https://docs.aws.amazon.com/config/latest/developerguide/cmk-backing-key-rotation-enabled.html" },
       { title: "AWS — Rotating KMS keys", url: "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `Remediate: enable automatic rotation on every key that lacks it.`,
     concept: `<pre>for k in aws.list_keys():
@@ -6579,6 +6892,7 @@ else:
     references: [
       { title: "AWS — Key policies in KMS", url: "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html" },
       { title: "AWS — KMS best practices", url: "https://docs.aws.amazon.com/kms/latest/developerguide/best-practices.html" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `A KMS key whose policy allows everyone to use it undoes the encryption. Flag them.`,
     concept: `The <code>public</code> flag means the key policy grants usage broadly (e.g., Principal <code>*</code>).`,
@@ -6619,6 +6933,7 @@ else:
     references: [
       { title: "AWS — MFA in IAM", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html" },
       { title: "CISA — Phishing-resistant MFA", url: "https://www.cisa.gov/resources-tools/resources/implementing-phishing-resistant-mfa" },
+      { title: "AWS — IAM security best practices", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html" },
     ],
     story: `A privileged account without MFA is the softest target in the account. Find them.`,
     concept: `Combine two conditions: admin AND no MFA.`,
@@ -6771,6 +7086,7 @@ else:
     references: [
       { title: "OWASP — Transport Layer Security Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html" },
       { title: "OWASP — Cryptographic Storage Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `<b>T</b>ampering and <b>I</b>nformation disclosure are both countered by encryption (integrity + confidentiality in transit/at rest).`,
     concept: `A component with <code>encrypted=False</code> is exposed to tampering and eavesdropping.`,
@@ -6810,6 +7126,7 @@ else:
     references: [
       { title: "OWASP — Injection", url: "https://owasp.org/Top10/A03_2021-Injection/" },
       { title: "OWASP — Input Validation Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `<b>E</b>levation of privilege often rides in through unvalidated input (injection). Flag components that don't validate input.`,
     concept: `Missing input validation (<code>validates_input=False</code>) opens injection → potential privilege escalation.`,
@@ -6849,6 +7166,7 @@ else:
     references: [
       { title: "OWASP — Logging Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
       { title: "OWASP — Security Logging & Monitoring Failures", url: "https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `<b>R</b>epudiation — "I didn't do it" — is countered by logging/audit. Find components that don't log.`,
     concept: `No logging (<code>logs=False</code>) means no accountability or forensic trail.`,
@@ -6897,6 +7215,7 @@ else:
     references: [
       { title: "Microsoft — Threat Modeling Tool & STRIDE", url: "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool" },
       { title: "OWASP — Threat Modeling Process", url: "https://owasp.org/www-community/Threat_Modeling_Process" },
+      { title: "OWASP — Threat Modeling", url: "https://owasp.org/www-community/Threat_Modeling" },
     ],
     story: `🏆 The grand finale. Produce a full STRIDE threat model: for each threat class, list the exposed components, and give each component a risk score (number of controls it's missing).`,
     concept: `Map every STRIDE-relevant gap and score risk:
@@ -6965,6 +7284,8 @@ else:
     references: [
       { title: "OWASP API1 — Broken Object Level Authorization", url: "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/" },
       { title: "OWASP — Access Control Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
     ],
     story: `🕷️ The web-exploit labs. First: IDOR (Insecure Direct Object Reference) — the server returns an object without checking you own it. Detect it in the request log.`,
     concept: `Each request names the requesting <code>user</code> and the resource's <code>owner</code>. If they differ and it's allowed, that's IDOR.`,
@@ -7008,6 +7329,8 @@ else:
     references: [
       { title: "OWASP — Server-Side Request Forgery", url: "https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/" },
       { title: "OWASP — SSRF Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
     ],
     story: `SSRF tricks your server into requesting internal URLs (cloud metadata, localhost, private ranges). Write the URL allow-check.`,
     concept: `Reject internal/metadata targets; allow normal public http(s):
@@ -7055,6 +7378,8 @@ else:
     references: [
       { title: "OWASP — Unvalidated Redirects & Forwards Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html" },
       { title: "CWE-601 — Open Redirect", url: "https://cwe.mitre.org/data/definitions/601.html" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
     ],
     story: `Open redirects send users to attacker sites via a trusted link. Only allow same-site relative paths.`,
     concept: `A safe redirect target is a relative path starting with a single <code>/</code> — not <code>//evil.com</code> (protocol-relative) and not an absolute <code>http(s)://</code> URL.`,
@@ -7099,6 +7424,8 @@ else:
     references: [
       { title: "OWASP — CSRF Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" },
       { title: "Python docs — hmac.compare_digest", url: "https://docs.python.org/3/library/hmac.html#hmac.compare_digest" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
     ],
     story: `CSRF forces a logged-in user's browser to submit a forged request. The defense: a secret token the attacker can't know.`,
     concept: `The submitted form token must be present AND match the session token:
@@ -7150,6 +7477,8 @@ else:
     references: [
       { title: "OWASP — Application Security Verification Standard (ASVS)", url: "https://owasp.org/www-project-application-security-verification-standard/" },
       { title: "OWASP Top 10 (2021)", url: "https://owasp.org/Top10/" },
+      { title: "OWASP Top 10", url: "https://owasp.org/www-project-top-ten/" },
+      { title: "PortSwigger Web Security Academy", url: "https://portswigger.net/web-security" },
     ],
     story: `🏆 Combine every web defense into one request gate that returns a verdict and the exact reasons it blocked — an application-layer guard.`,
     concept: `Check all four classes and collect reasons:
@@ -7207,6 +7536,8 @@ re.search(r"\\w+@\\w+\\.\\w+|\\d{3}-\\d{2}-\\d{4}", text)</pre>
     references: [
       { title: "AWS Macie — Sensitive data discovery", url: "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html" },
       { title: "GDPR — What is personal data?", url: "https://commission.europa.eu/law/law-topic/data-protection/reform/what-personal-data_en" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `📋 Compliance automation. GDPR/PCI start with knowing where personal data lives. Scan records for emails and SSNs.`,
     concept: `Use regex alternation to match either pattern:
@@ -7248,6 +7579,8 @@ else:
     references: [
       { title: "GDPR — Principles (storage limitation)", url: "https://gdpr-info.eu/art-5-gdpr/" },
       { title: "AWS — S3 Lifecycle / expiration", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `Keeping data longer than policy is a compliance violation (and extra breach risk). Find records to purge.`,
     concept: `A retention policy caps age. Anything older must go.`,
@@ -7288,6 +7621,8 @@ else:
     references: [
       { title: "NIST — Access control (AC) family", url: "https://csrc.nist.gov/projects/risk-management/sp800-53-controls/release-search#!/families" },
       { title: "Microsoft Entra — Access reviews", url: "https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `Periodic access reviews catch permission creep. Find users holding scopes beyond their role.`,
     concept: `Set subtraction finds the excess:
@@ -7328,6 +7663,8 @@ else:
     references: [
       { title: "AICPA — SOC 2 / Trust Services Criteria", url: "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services" },
       { title: "ISO/IEC 27001", url: "https://www.iso.org/standard/27001" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `An audit compares required controls to what's implemented. Report the gaps.`,
     concept: `Set difference again — required minus implemented:
@@ -7374,6 +7711,8 @@ else:
     references: [
       { title: "AWS — Compliance as code (Config conformance packs)", url: "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html" },
       { title: "NIST — OSCAL (compliance as code)", url: "https://pages.nist.gov/OSCAL/" },
+      { title: "GDPR — official text & summaries", url: "https://gdpr.eu/" },
+      { title: "PCI Security Standards Council", url: "https://www.pcisecuritystandards.org/" },
     ],
     story: `🏆 The final world's boss. Produce an automated compliance report: over-retained records, over-privileged users, and missing controls — with an overall pass/fail.`,
     concept: `Combine the three checks and compute compliance:
