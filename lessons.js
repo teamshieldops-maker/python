@@ -1879,6 +1879,54 @@ else:
     solution: `import asyncio\n\nasync def probe(host):\n    await asyncio.sleep(0.1)\n    return f"{host}:open"\n\nasync def scan_bounded(hosts, limit):\n    sem = asyncio.Semaphore(limit)\n    async def guarded(h):\n        async with sem:\n            return await probe(h)\n    results = await asyncio.gather(*[guarded(h) for h in hosts])\n    return dict(zip(hosts, results))`,
   },
   {
+    id: "q9", world: "w22", title: "Real-OS: Threads, Processes & Sockets 🖥", xp: 150,
+    story: `Some things a browser literally cannot do — spawn OS threads, fork processes, run a subprocess, or open a raw socket. That's exactly what the hands-on <b>Codespaces labs</b> are for. Here's the pattern for each so the lab isn't a cold start.`,
+    deepDive: `Pyodide (browser Python) has no OS process model, so these run in the labs, not here. The patterns you'll implement:
+<pre># 1) OS THREADS — overlap blocking I/O (network / disk)
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=8) as pool:
+    results = list(pool.map(probe, hosts))   # N slow calls take ~1x, not Nx
+
+# 2) PROCESSES — true CPU parallelism (bypass the GIL)
+from multiprocessing import Pool
+with Pool(4) as pool:
+    hits = pool.map(crack_one, candidates)   # separate interpreters & cores
+
+# 3) SUBPROCESS — run a real program SAFELY (no shell)
+import subprocess
+subprocess.run(["ping", "-c", "1", host])    # arg list => metacharacters inert
+# NEVER: subprocess.run(f"ping {host}", shell=True)   # injectable!
+
+# 4) SOCKETS — a real TCP client
+import socket
+with socket.create_connection((host, 80), timeout=1) as s:
+    s.sendall(b"GET / HTTP/1.0\\r\\n\\r\\n"); data = s.recv(1024)</pre>
+<p><b>Threads vs processes:</b> threads win for I/O-bound work (waiting on the network/disk); processes win for CPU-bound work (the GIL serialises threads). Subprocess with an <b>argument list</b> is the safe way to shell out. Sockets are the primitive every scanner and server is built on.</p>
+<p><b>👉 Do it for real</b> in your Codespace (these can't run in the browser):</p>
+<pre>cd labs &amp;&amp; python check.py    # implement lab1_threads, lab2_multiprocessing,
+                               # lab3_subprocess, lab4_sockets  (then net-labs/)</pre>`,
+    why: `"Speed up 1,000 slow API calls?" → threads. "A CPU-bound hash crack?" → processes. "Shell out without command injection?" → an argument list with shell=False. These are classic interview splits, and the labs make you write each one.`,
+    keyPoints: [
+      "Threads = I/O-bound concurrency; multiprocessing = CPU-bound parallelism (GIL).",
+      "subprocess with a LIST + shell=False keeps shell metacharacters inert.",
+      "Sockets are the primitive behind scanners/servers — build them in the Codespaces labs.",
+    ],
+    references: [{ title: "Python docs — concurrent.futures", url: "https://docs.python.org/3/library/concurrent.futures.html" }],
+    concept: `Pick the right tool: threads for I/O, processes for CPU, arg-list subprocess for safety.`,
+    task: `Set <code>io_bound_tool</code> to <code>"threading"</code> or <code>"multiprocessing"</code> (which suits I/O-bound concurrency?), <code>cpu_bound_tool</code> to the one that gives true CPU parallelism, and <code>safe_subprocess</code> to True if passing a <b>list</b> (not a shell string) prevents injection.`,
+    starter: `# io_bound_tool = ?\n# cpu_bound_tool = ?\n# safe_subprocess = ?\n`,
+    check: `
+if any(k not in globals() for k in ('io_bound_tool','cpu_bound_tool','safe_subprocess')):
+    _feedback = "Set io_bound_tool, cpu_bound_tool and safe_subprocess."
+elif str(io_bound_tool).lower() == "threading" and str(cpu_bound_tool).lower() == "multiprocessing" and safe_subprocess is True:
+    _passed = True; _feedback = "✅ Right tool for each job. Now run the real labs in a Codespace: cd labs && python check.py"
+else:
+    _feedback = f"Expected io_bound_tool 'threading', cpu_bound_tool 'multiprocessing', safe_subprocess True. Got {globals().get('io_bound_tool')!r}, {globals().get('cpu_bound_tool')!r}, {globals().get('safe_subprocess')!r}."
+`,
+    hints: ["Threads overlap time spent WAITING (network/disk) — that's I/O-bound.", "multiprocessing runs separate interpreters on separate cores, bypassing the GIL — that's CPU-bound.", "A list arg like ['ping','-c','1',host] with shell=False makes ';' and '|' inert."],
+    solution: `io_bound_tool = "threading"\ncpu_bound_tool = "multiprocessing"\nsafe_subprocess = True\nprint(io_bound_tool, cpu_bound_tool, safe_subprocess)`,
+  },
+  {
     id: "q6", world: "w22", title: "Capstone: a CLI Audit Tool", xp: 200,
     story: `No hints. Combine everything from this tier into one runnable tool — argparse, csv, ipaddress, dates and logging.`,
     deepDive: `This is a realistic take-home: a clear brief, a blank editor, and a definition of done. Decompose it — parse args, parse data, apply the rule, log findings, summarise.`,

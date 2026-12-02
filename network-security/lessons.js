@@ -231,6 +231,39 @@ L1 Physical     — cables, radio, bits</pre>
   },
 
   {
+    id: "nlab1", world: "w1", title: "🖥 Lab: Scan Ports with Sockets", xp: 80, kind: "quiz",
+    story: `You know ports and TCP. Now build the tool that finds open ones — a port scanner — in the hands-on Codespaces lab.`,
+    deepDive: `A TCP <b>connect scan</b> is the simplest recon: try to open a socket to each port; if the connection succeeds, something is listening.
+<pre>import socket
+def is_open(host, port, timeout=0.5):
+    try:
+        s = socket.create_connection((host, port), timeout=timeout)
+        s.close(); return True          # port OPEN (a service is listening)
+    except Exception:
+        return False                    # closed / filtered
+
+# banner grab: many services announce themselves on connect
+s = socket.create_connection((host, port)); print(s.recv(256))</pre>
+<p>Run many ports concurrently with a thread pool and you have a scanner — exactly what <code>nmap</code> automates. A browser can't open sockets, so you build this in a <b>Codespace lab</b> (open the 🖥 Labs button for the one-click link):</p>
+<pre>cd net-labs &amp;&amp; python check.py          # real-OS: sockets, scapy, protocol framing
+cd net-labs/recon &amp;&amp; python grade.py    # scan + banner-grab + fingerprint a host</pre>`,
+    why: `Interviewers ask "how does a port scanner actually work?" The answer is a TCP connect() per port plus a banner read — and being able to write it in ~10 lines of sockets is the credibility signal.`,
+    keyPoints: [
+      "A successful TCP connect() means the port is open (service listening).",
+      "Banner-grabbing (recv on connect) fingerprints the service/version.",
+      "Sockets can't run in a browser — do it in the net-labs Codespace lab.",
+    ],
+    options: [
+      "The port is open — a service is listening there",
+      "The port is permanently closed",
+      "The target host is offline",
+      "Nothing useful can be inferred",
+    ],
+    answer: 0,
+    solutionText: "The port is open — a service is listening there",
+    references: [{ title: "nmap — port scanning techniques", url: "https://nmap.org/book/man-port-scanning-techniques.html" }],
+  },
+  {
     id: "cap1", world: "w1", title: "Capstone: Read the 5-Tuple", xp: 150, kind: "fill",
     story: `A laptop browses to an HTTPS site, resolving the name first. Place each piece of that exchange on the right layer, transport and port.`,
     deepDive: `Every control you design keys off the 5-tuple and the OSI layer a protocol lives at: routing is <b>L3</b> (IP), ports are <b>L4</b>, a DNS query normally rides <b>UDP/53</b>, and HTTPS is <b>TCP/443</b>.`,
@@ -1176,6 +1209,37 @@ allow tcp any dmz 443         # then the general service rule</pre>
     solutionText: `deny tcp attacker dmz any\nallow tcp any dmz 443`,
   },
 
+  {
+    id: "nlab2", world: "w6", title: "🖥 Lab: Craft & Read Packets (scapy)", xp: 100, kind: "quiz",
+    story: `Detection and analysis mean reading raw packets. scapy lets you craft and dissect any protocol — the skill behind the packet-analysis labs.`,
+    deepDive: `<b>scapy</b> builds and parses packets layer by layer:
+<pre>from scapy.all import IP, TCP, DNS, DNSQR, rdpcap
+pkt = IP(dst="10.0.0.1")/TCP(dport=443, flags="S")   # craft a SYN probe
+fields = IP(raw_bytes)                                 # dissect raw bytes back
+caps = rdpcap("capture.pcap")                          # read a capture file
+for p in caps:
+    if p.haslayer(DNSQR):
+        print(p[DNSQR].qname)                          # pull out DNS queries</pre>
+<p>This is how you analyse captures (find leaked creds, a C2 beacon, DNS exfiltration), craft SYN scans, and detect ARP/DNS spoofing. A browser has no packet stack, so you do it in the <b>Codespace labs</b> (open the 🖥 Labs button):</p>
+<pre>cd net-labs/pcap  &amp;&amp; python grade.py   # analyse a real .pcap
+cd net-labs/arp   &amp;&amp; python grade.py   # craft + detect ARP spoofing (Layer 2)
+cd net-labs/dns   &amp;&amp; python grade.py   # catch DNS cache poisoning</pre>`,
+    why: `"How would you pull credentials out of a packet capture?" — read it with scapy/tshark, walk the layers, extract the fields. Being able to craft and dissect packets is core to detection engineering and red-team tooling alike.`,
+    keyPoints: [
+      "scapy stacks layers with '/': IP()/TCP()/… and parses raw bytes back.",
+      "rdpcap() reads a .pcap; p.haslayer(X) / p[X].field extract data.",
+      "No packet stack in a browser — run the scapy labs in a Codespace.",
+    ],
+    options: [
+      "rdpcap('capture.pcap')",
+      "open('capture.pcap').read()",
+      "socket.recv(1024)",
+      "json.load(open('capture.pcap'))",
+    ],
+    answer: 0,
+    solutionText: "rdpcap('capture.pcap')",
+    references: [{ title: "scapy documentation", url: "https://scapy.readthedocs.io/" }],
+  },
   {
     id: "cap6", world: "w6", title: "Capstone: Read the Alert Stream", xp: 180, kind: "quiz",
     story: `🏆 Three overnight events land on your desk. Spot the exfiltration and make the right first move.`,
